@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+{% load ikony odmiana %}
+{% comment %}
+Wyniki wyszukiwania — przeniesione 1:1 z komponentu `SearchPage`, razem
+z `CategoryMultiSelect` i `PriceRangeSlider`.
+
+Filtry są zwykłym formularzem GET: stan siedzi w adresie, więc wynik da się
+podać linkiem, odtworzyć w teście i otworzyć bez JavaScriptu. Alpine dokłada
+tylko to, czego HTML sam nie umie — rozwinięcie listy kategorii i podgląd
+położenia uchwytów suwaka.
+{% endcomment %}
+
+{% block title %}{% if query %}Wyniki wyszukiwania: {{ query }}{% else %}Wyszukiwarka{% endif %} — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+  <div class="mb-6">
+    <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-2xl text-[#0A1628] mb-0.5">
+      Wyniki wyszukiwania: <span class="text-[#D0021B]">„{{ query }}"</span>
+    </h1>
+    <p class="text-gray-500 text-[14px]">Znaleziono {{ total_count }} {{ total_count|odmien:"wynik,wyniki,wyników" }}</p>
+  </div>
+
+  <div class="flex flex-col lg:flex-row gap-6 lg:gap-8 items-stretch lg:items-start">
+    <form action="{% url 'search:results' %}" method="get" class="w-full lg:w-64 lg:flex-shrink-0 space-y-6">
+      {% for name, value in hidden_filter_pairs %}
+        <input type="hidden" name="{{ name }}" value="{{ value }}">
+      {% endfor %}
+
+      <div class="bg-white border border-gray-200 p-5">
+        <h3 class="font-black text-[13px] text-[#0A1628] uppercase tracking-widest mb-4" style="font-family: 'Outfit', sans-serif;">
+          Typ treści
+        </h3>
+        <div class="space-y-1">
+          {% for option in type_options %}
+            <a href="{{ option.querystring }}"
+               class="w-full flex items-center justify-between px-3 py-2 text-left text-[13px] transition-colors {% if option.is_active %}bg-[#0A1628] text-white font-bold{% else %}text-gray-600 hover:bg-gray-50{% endif %}">
+              <span class="flex items-center gap-2">{% ikona option.icon rozmiar=15 %}{{ option.label }}</span>
+              <span class="text-[11px] font-bold px-1.5 py-0.5 {% if option.is_active %}bg-white/20 text-white{% else %}bg-gray-100 text-gray-500{% endif %}">
+                {{ option.count }}
+              </span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="bg-white border border-gray-200 p-5">
+        <h3 class="font-black text-[13px] text-[#0A1628] uppercase tracking-widest mb-3" style="font-family: 'Outfit', sans-serif;">
+          Sortowanie
+        </h3>
+        <select name="sortowanie" x-on:change="$el.form.requestSubmit()"
+                class="w-full border border-gray-200 px-3 py-2 text-[13px] focus:outline-none focus:border-[#D0021B] bg-white">
+          {% for value, label in sort_choices %}
+            <option value="{{ value }}" {% if value == sort_by %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      {% if ads_filter_visible %}
+        <div class="bg-white border border-gray-200 p-5 space-y-5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-black text-[13px] text-[#0A1628] uppercase tracking-widest" style="font-family: 'Outfit', sans-serif;">
+              Filtr ogłoszeń
+            </h3>
+            {% if has_active_ads_filter %}
+              <a href="{% url 'search:results' %}?q={{ query|urlencode }}"
+                 class="text-[11px] text-[#D0021B] font-bold hover:underline">
+                Wyczyść
+              </a>
+            {% endif %}
+          </div>
+
+          <div>
+            <div class="text-[11px] font-bold text-gray-600 uppercase tracking-widest mb-2">Kategoria</div>
+            <div class="relative"
+                 x-data="{ otwarta: {% if categories_panel_open %}true{% else %}false{% endif %} }"
+                 @click.outside="otwarta = false">
+              <input type="hidden" name="kategorie_otwarte" :value="otwarta ? '1' : '0'">
+              <button type="button" @click="otwarta = !otwarta"
+                      class="w-full flex items-center justify-between px-3 py-2.5 border-2 bg-white text-left transition-colors {% if selected_categories %}border-[#D0021B]{% else %}border-gray-200 hover:border-gray-400{% endif %}"
+                      :class="otwarta ? 'border-[#D0021B]' : ''">
+                <span class="text-[13px] {% if selected_categories %}font-semibold text-[#0A1628]{% else %}text-gray-600{% endif %}">
+                  {% if not selected_categories %}Wszystkie kategorie{% elif selected_category_labels|length == 1 %}{{ selected_category_labels.0 }}{% else %}{{ selected_category_labels|length }} kategorii{% endif %}
+                </span>
+                <span class="flex-shrink-0 transition-transform text-gray-600" :class="otwarta ? 'rotate-180' : ''">{% ikona "chevron-down" rozmiar=16 %}</span>
+              </button>
+
+              {% if selected_category_labels %}
+                <div class="flex flex-wrap gap-1 mt-2">
+                  {% for label in selected_category_labels %}
+                    <span class="inline-flex items-center gap-1 bg-[#D0021B] text-white text-[11px] font-bold px-2 py-0.5">
+                      {{ label }}
+                    </span>
+                  {% endfor %}
+                  <a href="{% url 'search:results' %}?q={{ query|urlencode }}"
+                     class="text-[11px] text-gray-600 hover:text-[#D0021B] font-bold self-center ml-1">
+                    Wyczyść
+                  </a>
+                </div>
+              {% endif %}
+
+              <div x-show="otwarta" x-cloak
+                   class="absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 shadow-2xl z-[100] overflow-hidden">
+                <div class="flex items-center justify-between px-3 py-2 bg-gray-50 border-b border-gray-200">
+                  <span class="text-[11px] font-bold text-gray-500 uppercase tracking-widest">
+                    {% if selected_category_labels %}{{ selected_category_labels|length }} zaznaczono{% else %}Wybierz kategorie{% endif %}
+                  </span>
+                  {% if selected_category_labels %}
+                    <a href="{% url 'search:results' %}?q={{ query|urlencode }}&amp;kategorie_otwarte=1"
+                       class="text-[11px] text-[#D0021B] font-bold hover:underline">
+                      Wyczyść wszystko
+                    </a>
+                  {% endif %}
+                </div>
+                <div class="max-h-64 overflow-y-auto">
+                  {% for category in listing_categories %}
+                    {% if category.slug in selected_categories %}
+                      <label class="w-full flex items-center justify-between px-3 py-2.5 text-left border-b border-gray-50 transition-colors bg-red-50 cursor-pointer">
+                        <span class="flex items-center gap-2.5">
+                          <input type="checkbox" name="kategoria" value="{{ category.slug }}" checked class="sr-only"
+                                 x-on:change="$el.form.requestSubmit()">
+                          <span class="w-4 h-4 border-2 flex items-center justify-center flex-shrink-0 transition-colors bg-[#D0021B] border-[#D0021B]">
+                            {% ikona "check" rozmiar=10 klasa="w-2.5 h-2.5 text-white" %}
+                          </span>
+                          <span class="text-[13px] font-semibold text-[#D0021B]">{{ category.name }}</span>
+                        </span>
+                        <span class="text-[11px] text-gray-600 bg-gray-100 px-1.5 py-0.5 flex-shrink-0">{{ category.popularity }}</span>
+                      </label>
+                    {% else %}
+                      <label class="w-full flex items-center justify-between px-3 py-2.5 text-left border-b border-gray-50 transition-colors hover:bg-gray-50 cursor-pointer">
+                        <span class="flex items-center gap-2.5">
+                          <input type="checkbox" name="kategoria" value="{{ category.slug }}" class="sr-only"
+                                 x-on:change="$el.form.requestSubmit()">
+                          <span class="w-4 h-4 border-2 flex items-center justify-center flex-shrink-0 transition-colors border-gray-300"></span>
+                          <span class="text-[13px] text-gray-700">{{ category.name }}</span>
+                        </span>
+                        <span class="text-[11px] text-gray-600 bg-gray-100 px-1.5 py-0.5 flex-shrink-0">{{ category.popularity }}</span>
+                      </label>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-bold text-gray-600 uppercase tracking-widest mb-3">Cena (PLN)</div>
+            <div class="space-y-4" x-data="suwakCeny({{ price_low }}, {{ price_high }}, {{ price_max }}, {{ price_step }})">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex-1 bg-gray-50 border border-gray-200 px-2.5 py-1.5 text-center">
+                  <div class="text-[9px] font-bold text-gray-600 uppercase tracking-widest">Od</div>
+                  <div class="text-[13px] font-black text-[#0A1628]" style="font-family: 'Outfit', sans-serif;" x-text="lowLabel()">{% if price_low == 0 %}Dowolna{% else %}{{ price_low }}{% endif %}</div>
+                </div>
+                <div class="w-4 h-px bg-gray-300 flex-shrink-0"></div>
+                <div class="flex-1 bg-gray-50 border border-gray-200 px-2.5 py-1.5 text-center">
+                  <div class="text-[9px] font-bold text-gray-600 uppercase tracking-widest">Do</div>
+                  <div class="text-[13px] font-black text-[#0A1628]" style="font-family: 'Outfit', sans-serif;" x-text="highLabel()">{% if price_high < price_max %}{{ price_high }}{% else %}Bez limitu{% endif %}</div>
+                </div>
+              </div>
+
+              <div class="relative h-10 select-none">
+                <div class="absolute left-0 right-0 h-1.5 top-1/2 -translate-y-1/2 bg-gray-200"></div>
+                <div class="absolute h-1.5 top-1/2 -translate-y-1/2 bg-[#D0021B] transition-none"
+                     style="left: {{ price_low_percent }}%; right: {{ price_high_remainder }}%;"
+                     :style="{ left: lowPercent() + '%', right: highRemainder() + '%' }"></div>
+                <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-5 h-5 bg-white border-2 border-[#D0021B] shadow-md pointer-events-none z-10"
+                     style="left: {{ price_low_percent }}%;" :style="{ left: lowPercent() + '%' }"></div>
+                <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-5 h-5 bg-white border-2 border-[#D0021B] shadow-md pointer-events-none z-10"
+                     style="left: {{ price_high_percent }}%;" :style="{ left: highPercent() + '%' }"></div>
+                <input type="range" name="cena_od" min="0" max="{{ price_max }}" step="{{ price_step }}"
+                       class="dual-range" x-model.number="low" @input="clampLow()"
+                       :style="{ zIndex: low > max * 0.9 ? 6 : 4 }"
+                       x-on:change="$el.form.requestSubmit()" aria-label="Cena od">
+                <input type="range" name="cena_do" min="0" max="{{ price_max }}" step="{{ price_step }}"
+                       class="dual-range" x-model.number="high" @input="clampHigh()"
+                       style="z-index: 5;"
+                       x-on:change="$el.form.requestSubmit()" aria-label="Cena do">
+              </div>
+
+              <div class="flex justify-between text-[10px] text-gray-600 px-0.5">
+                <span>0</span><span>250k</span><span>500k</span><span>750k</span><span>1M+</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    </form>
+
+    <div class="flex-1 min-w-0">
+      {% if query_too_short %}
+        <div class="text-center py-20 bg-white border border-gray-200">
+          <div class="text-5xl mb-4">{% ikona "search" rozmiar=48 %}</div>
+          <p class="text-gray-500 text-[16px]">Wpisz co najmniej dwa znaki</p>
+          <p class="text-gray-600 text-[13px] mt-1">Krótsze hasło pasowałoby do prawie wszystkiego</p>
+        </div>
+      {% elif total_count == 0 %}
+        <div class="text-center py-20 bg-white border border-gray-200">
+          <div class="text-5xl mb-4">{% ikona "search" rozmiar=48 %}</div>
+          <p class="text-gray-500 text-[16px]">Brak wyników dla „{{ query }}"</p>
+          <p class="text-gray-600 text-[13px] mt-1">Spróbuj zmienić filtry lub wpisz inne hasło</p>
+        </div>
+      {% endif %}
+
+      {% if articles %}
+        <div class="mb-8">
+          {% include "includes/section_head.html" with color="bg-[#D0021B]" title=articles_title %}
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for article in articles %}{% include "includes/news_card.html" with article=article large=False %}{% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if businesses %}
+        <div class="mb-8">
+          {% include "includes/section_head.html" with color="bg-[#3A4653]" title=businesses_title %}
+          <div class="space-y-3">
+            {% for business in businesses %}
+              <a href="{{ business.get_absolute_url }}"
+                 class="w-full bg-white p-4 shadow-sm border border-gray-200 hover:border-[#D0021B] transition-colors text-left flex items-center gap-4">
+                <div class="w-12 h-12 bg-[#0A1628] flex items-center justify-center text-white font-black text-xl flex-shrink-0">
+                  {{ business.name|first }}
+                </div>
+                <div class="flex-1">
+                  <h3 class="font-bold text-[#0A1628] text-[15px]">{{ business.name }}</h3>
+                  <div class="text-[13px] text-gray-500">{{ business.category.name }} · {{ business.address }}</div>
+                </div>
+                <div class="flex items-center gap-1 flex-shrink-0">
+                  <span class="text-amber-400 font-black">{{ business.rating_average }}</span>
+                  <span class="text-amber-400">{% ikona "star" %}</span>
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if listings %}
+        <div class="mb-8">
+          {% include "includes/section_head.html" with color="bg-orange-500" title=listings_title %}
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for listing in listings %}
+              <a href="{{ listing.get_absolute_url }}"
+                 class="bg-white p-4 border border-gray-200 hover:border-[#D0021B] transition-colors text-left flex gap-4">
+                {% comment %}
+                Kadr powstaje zawsze — ogłoszenie bez zdjęcia dostaje zastępnik,
+                tak jak na liście ogłoszeń. Wcześniej stał tu warunek bez gałęzi
+                przeciwnej i wiersz wyniku rozjeżdżał się o szerokość miniatury.
+                {% endcomment %}
+                {% with photo=listing.photos.first %}
+                  {% include "includes/obraz.html" with src=photo.display_image alt=photo.seo_alt|default:listing.title tytul=photo.seo_title klasa="w-20 h-20 object-cover flex-shrink-0" ikona=18 %}
+                {% endwith %}
+                <div class="flex-1 min-w-0">
+                  {% with category=listing.categories.first %}
+                    {% if category %}
+                      <span class="text-[10px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 uppercase">{{ category.name }}</span>
+                    {% endif %}
+                  {% endwith %}
+                  <h4 class="font-bold text-[14px] text-[#0A1628] mt-1.5 leading-snug line-clamp-2">{{ listing.title }}</h4>
+                  <div class="text-[#D0021B] font-black mt-1.5">{{ listing.price_label }}</div>
+                  <div class="text-[11px] text-gray-600 mt-1">{% ikona "map-pin" rozmiar=11 %} {{ listing.location }}</div>
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if events %}
+        <div class="mb-8">
+          {% include "includes/section_head.html" with color="bg-[#1B5E4B]" title=events_title %}
+          <div class="space-y-3">
+            {% for event in events %}
+              <a href="{{ event.get_absolute_url }}"
+                 class="w-full bg-white p-4 border border-gray-200 hover:border-[#D0021B] transition-colors text-left flex items-center gap-4">
+                <div class="bg-[#0A1628] text-white px-3 py-2 text-center flex-shrink-0">
+                  <div class="font-black text-lg" style="font-family: 'Outfit', sans-serif;">{{ event.starts_at|date:"j" }}</div>
+                  <div class="text-[10px] text-blue-300">{{ event.starts_at|date:"M" }}</div>
+                </div>
+                <div>
+                  <h3 class="font-bold text-[15px] text-[#0A1628]">{{ event.title }}</h3>
+                  <div class="text-[13px] text-gray-500">{% ikona "map-pin" rozmiar=13 %} {{ event.location }}</div>
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if threads %}
+        <div class="mb-8">
+          {% include "includes/section_head.html" with color="bg-[#0A1628]" title=threads_title %}
+          <div class="space-y-3">
+            {% for thread in threads %}
+              <a href="{{ thread.get_absolute_url }}"
+                 class="w-full bg-white p-4 border border-gray-200 hover:border-[#D0021B] transition-colors text-left flex items-start gap-4">
+                <div class="w-10 h-10 bg-[#0A1628] flex items-center justify-center text-white text-lg flex-shrink-0">{% ikona "message-circle" rozmiar=18 %}</div>
+                <div class="flex-1">
+                  <h3 class="font-bold text-[15px] text-[#0A1628]">{{ thread.title }}</h3>
+                  <p class="text-[13px] text-gray-500 mt-0.5 line-clamp-1">{{ thread.content }}</p>
+                  <div class="text-[11px] text-gray-600 mt-1">{{ thread.category.name }} · {{ thread.reply_count }} odpowiedzi · {{ thread.view_count }} wyświetleń</div>
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if albums %}
+        <div class="mb-8">
+          {% include "includes/section_head.html" with color="bg-[#8A0413]" title=albums_title %}
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            {% for album in albums %}
+              <a href="{{ album.get_absolute_url }}" class="relative group overflow-hidden text-left block">
+                {% include "includes/obraz.html" with src=album.display_cover alt=album.seo_alt tytul=album.seo_title klasa="w-full h-32 object-cover" ikona=24 %}
+                <div class="absolute inset-0 bg-black/40 group-hover:bg-black/60 transition-colors flex items-end p-3">
+                  <div>
+                    <div class="text-white font-bold text-[13px] leading-tight">{{ album.title }}</div>
+                    <div class="text-white/70 text-[11px]">{{ album.photo_count }} {{ album.photo_count|odmien:"zdjęcie,zdjęcia,zdjęć" }}</div>
+                  </div>
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

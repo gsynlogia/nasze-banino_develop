@@ -1,0 +1,1011 @@
+{
+  "NEWS": [
+    {
+      "id": 1,
+      "cat": "Inwestycje",
+      "catColor": "bg-blue-700",
+      "hot": true,
+      "title": "Nowa obwodnica Banina — prace ruszają w październiku",
+      "excerpt": "Gmina Żukowo podpisała umowę z Budimex S.A. Wartość kontraktu: 12,4 mln zł. Inwestycja odciąży centrum miejscowości.",
+      "img": "https://images.unsplash.com/photo-1545160277-b035b25fd070?w=900&h=600&fit=crop&auto=format",
+      "date": "28 lip 2026",
+      "views": 1842,
+      "author": "Red. Katarzyna Wójcik",
+      "content": [
+        "Władze Gminy Żukowo podpisały w poniedziałek umowę z firmą Budimex S.A. na budowę nowej obwodnicy Banina. Wartość kontraktu wynosi 12,4 mln zł, a prace mają się rozpocząć w październiku bieżącego roku.",
+        "Inwestycja obejmuje budowę 3,2 km nowej drogi łączącej ul. Gdańską z drogą krajową nr 20. Dzięki temu ruch tranzytowy zostanie wyprowadzony poza centrum miejscowości, co znacząco poprawi bezpieczeństwo pieszych i komfort życia mieszkańców.",
+        "\"To inwestycja, na którą mieszkańcy Banina czekali od ponad 15 lat. Jestem przekonany, że poprawi ona jakość życia w naszej gminie\" — powiedział Wójt Gminy Żukowo, Marek Piekarczyk.",
+        "Zakończenie prac planowane jest na czerwiec 2027 roku. W ramach inwestycji powstanie też ścieżka rowerowa wzdłuż nowej drogi oraz dwa nowe przejazdy kolejowe."
+      ]
+    },
+    {
+      "id": 2,
+      "cat": "Kultura",
+      "catColor": "bg-purple-700",
+      "hot": true,
+      "title": "Dożynki Gminne 2026 — wielkie święto żniw przyciągnie tłumy",
+      "excerpt": "W sobotę 17 sierpnia rynek Banina zamieni się w centrum gminnych dożynek. Występy zespołów ludowych, degustacje i pokaz fajerwerków.",
+      "img": "https://images.unsplash.com/photo-1765510103179-0c2f628d2ff2?w=900&h=600&fit=crop&auto=format",
+      "date": "27 lip 2026",
+      "views": 3201,
+      "author": "Red. Tomasz Błaszczyk",
+      "content": [
+        "Tegoroczne Dożynki Gminne odbędą się 17 sierpnia na Rynku w Baninie. Organizatorzy zapowiadają największą edycję imprezy w historii — na gości czeka kilkanaście godzin atrakcji, kilkadziesiąt stoisk z regionalną żywnością i wieczorny pokaz fajerwerków.",
+        "Na scenie głównej wystąpią: Kapela Banińska, Zespół Pieśni i Tańca \"Żukowiak\" oraz goście specjalni. Gwiazdą wieczoru będzie znany artysta z Trójmiasta — organizatorzy zapowiadają niespodzianki.",
+        "Wstęp na dożynki jest wolny. Impreza trwa od godz. 12:00 do 23:00. Organizatorzy proszą o przybycie komunikacją miejską ze względu na ograniczoną liczbę miejsc parkingowych."
+      ]
+    },
+    {
+      "id": 3,
+      "cat": "Sport",
+      "catColor": "bg-red-700",
+      "hot": true,
+      "title": "LKS Banino awansował do IV ligi — historyczny sukces",
+      "excerpt": "Po dramatycznym barażu z Gedanią Gdańsk, piłkarze LKS Banino awansowali do IV ligi. To największy sukces w historii klubu.",
+      "img": "https://images.unsplash.com/photo-1607627000458-210e8d2bdb1d?w=900&h=600&fit=crop&auto=format",
+      "date": "26 lip 2026",
+      "views": 4321,
+      "author": "Red. sportowy Piotr Nowak",
+      "content": [
+        "W niedzielnym meczu barażowym LKS Banino pokonał Gedanię Gdańsk II wynikiem 2:1 i historycznie awansował do IV ligi pomorskiej. To największy sukces w 35-letniej historii klubu.",
+        "Bramki dla Banina zdobyli: Krzysztof Szymański (23 min.) i Mateusz Lewandowski (89 min.). Mecz oglądało na trybunach ponad 800 kibiców. Atmosfera była niesamowita.",
+        "\"Jesteśmy niesamowicie szczęśliwi. Przez ostatnie dwa lata ciężko pracowaliśmy na ten awans i w końcu się udało\" — powiedział po meczu trener Andrzej Wiśniewski.",
+        "W nowym sezonie LKS Banino zmierzy się z czołowymi drużynami województwa pomorskiego. Pierwsze mecze już w sierpniu. Kibice mogą nabyć karnety w siedzibie klubu."
+      ]
+    },
+    {
+      "id": 4,
+      "cat": "Oświata",
+      "catColor": "bg-emerald-700",
+      "hot": true,
+      "title": "Rozbudowa SP w Baninie — przetarg ogłoszony do 20 sierpnia",
+      "excerpt": "Gmina Żukowo ogłosiła przetarg na rozbudowę Szkoły Podstawowej nr 1 o nowe skrzydło z 12 salami lekcyjnymi.",
+      "img": "https://images.unsplash.com/photo-1783023225049-edd68db58d00?w=900&h=600&fit=crop&auto=format",
+      "date": "25 lip 2026",
+      "views": 984,
+      "author": "Red. Anna Kowalczyk",
+      "content": [
+        "Gmina Żukowo ogłosiła przetarg na rozbudowę Szkoły Podstawowej nr 1 w Baninie. Nowe skrzydło ma obejmować 12 sal lekcyjnych, nowoczesną halę sportową oraz stołówkę.",
+        "Termin składania ofert mija 20 sierpnia. Budowa ma się rozpocząć we wrześniu, a zakończyć do wakacji 2028. Wartość szacunkowa projektu to 8,5 mln zł z dofinansowaniem UE."
+      ]
+    },
+    {
+      "id": 5,
+      "cat": "Komunikacja",
+      "catColor": "bg-orange-600",
+      "hot": true,
+      "title": "Linia 183 zmienia trasę — nowy rozkład od 1 września",
+      "excerpt": "ZKM Gdańsk ogłosił zmiany w trasie autobusu 183. Pojazd będzie kursował przez Otomin, skracając przejazd do Gdańska.",
+      "img": "https://images.unsplash.com/photo-1709015381697-86df9f2e82fc?w=900&h=600&fit=crop&auto=format",
+      "date": "24 lip 2026",
+      "views": 2156,
+      "author": "Red. Marek Jabłoński",
+      "content": [
+        "ZKM Gdańsk ogłosił, że od 1 września linia autobusowa 183 zmieni trasę. Nowy wariant zakłada kursowanie przez Otomin i Al. Grunwaldzką, co skróci przejazd do centrum Gdańska o około 8 minut.",
+        "Rozkład jazdy zostanie zaktualizowany na stronie zkm.gdansk.pl oraz w aplikacji mobilnej. Pasażerów prosimy o śledzenie komunikatów."
+      ]
+    },
+    {
+      "id": 6,
+      "cat": "Bezpieczeństwo",
+      "catColor": "bg-yellow-600",
+      "hot": false,
+      "title": "Nowe kamery monitoringu w centrum Banina — projekt z funduszy UE",
+      "excerpt": "Dzięki dofinansowaniu UE gmina zamontuje 24 kamery HD w centrum Banina i przy szkole. System uruchomiony do końca 2026.",
+      "img": "https://images.unsplash.com/photo-1747057582469-4781f9c6a922?w=900&h=600&fit=crop&auto=format",
+      "date": "20 lip 2026",
+      "views": 1203,
+      "author": "Red. Katarzyna Wójcik",
+      "content": [
+        "Gmina Żukowo otrzymała dofinansowanie z funduszy europejskich na instalację 24 kamer monitoringu w centrum Banina. Kamery zostaną zamontowane przy szkole, na rynku i przy głównych skrzyżowaniach.",
+        "System CCTV będzie podłączony do centrum monitoringu w komisariacie policji w Żukowie. Planowane uruchomienie: grudzień 2026."
+      ]
+    },
+    {
+      "cat": "Oświata",
+      "title": "Nowa sala gimnastyczna przy szkole w Baninie — otwarcie po wakacjach",
+      "excerpt": "Prace wykończeniowe kończą się w sierpniu. Sala pomieści 150 osób na trybunach i będzie dostępna także dla klubów po lekcjach.",
+      "img": "https://images.unsplash.com/photo-1518611012118-696072aa579a?w=900&h=600&fit=crop&auto=format",
+      "date": "19 lip 2026",
+      "views": 876,
+      "author": "Red. Katarzyna Wójcik",
+      "content": [
+        "Budowa sali gimnastycznej przy Szkole Podstawowej w Baninie wchodzi w ostatnią fazę. Wykonawca kończy prace wykończeniowe i montaż wyposażenia sportowego.",
+        "Obiekt ma 640 metrów kwadratowych powierzchni, trybuny na 150 osób i zaplecze z czterema przebieralniami. Po lekcjach sala będzie udostępniana klubom i grupom mieszkańców — harmonogram ustali gmina we wrześniu."
+      ],
+      "id": 7,
+      "hot": false,
+      "catColor": ""
+    },
+    {
+      "cat": "Komunikacja",
+      "title": "Remont ul. Lipowej: objazd przez Miszewo do końca sierpnia",
+      "excerpt": "Wymiana nawierzchni na odcinku 700 metrów. Dojazd do posesji zostaje, ruch tranzytowy pojedzie objazdem.",
+      "img": "https://images.unsplash.com/photo-1516216628859-9bccecab13ca?w=900&h=600&fit=crop&auto=format",
+      "date": "17 lip 2026",
+      "views": 1544,
+      "author": "Red. Marek Lewandowski",
+      "content": [
+        "Od poniedziałku ulica Lipowa w Baninie jest zamknięta dla ruchu tranzytowego. Trwa wymiana nawierzchni na odcinku 700 metrów, od skrzyżowania z ul. Gdańską do granicy miejscowości.",
+        "Objazd wyznaczono przez Miszewo. Dojazd do posesji pozostaje możliwy, a mieszkańcy proszeni są o parkowanie poza pasem robót. Zakończenie prac zaplanowano na koniec sierpnia."
+      ],
+      "id": 8,
+      "hot": false,
+      "catColor": ""
+    },
+    {
+      "cat": "Kultura",
+      "title": "Kino letnie na Rynku — trzy seanse w sierpniowe piątki",
+      "excerpt": "Wstęp wolny, leżaki od organizatora. Repertuar wybrali mieszkańcy w głosowaniu na profilu gminy.",
+      "img": "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=900&h=600&fit=crop&auto=format",
+      "date": "15 lip 2026",
+      "views": 1122,
+      "author": "Red. Anna Nowak",
+      "content": [
+        "Gminny Ośrodek Kultury zaprasza na trzy seanse kina letniego na Rynku w Baninie. Projekcje zaczynają się po zmroku, około 21:00, w piątki 7, 14 i 21 sierpnia.",
+        "Wstęp jest wolny, organizator zapewnia leżaki dla pierwszych stu osób. Repertuar wybrali mieszkańcy w głosowaniu na profilu gminy — w programie dwie komedie i jeden film dokumentalny o Kaszubach."
+      ],
+      "id": 9,
+      "hot": false,
+      "catColor": ""
+    },
+    {
+      "cat": "Bezpieczeństwo",
+      "title": "Nowe przejście dla pieszych przy przedszkolu z aktywnym oznakowaniem",
+      "excerpt": "Lampy błyskowe włączają się, gdy pieszy wchodzi na przejście. Koszt: 46 tys. zł z budżetu gminy.",
+      "img": "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=900&h=600&fit=crop&auto=format",
+      "date": "12 lip 2026",
+      "views": 1310,
+      "author": "Red. Marek Lewandowski",
+      "content": [
+        "Przy przedszkolu Maluszek w Baninie powstało przejście dla pieszych z aktywnym oznakowaniem. Lampy błyskowe w jezdni włączają się automatycznie, gdy czujnik wykryje pieszego przy krawężniku.",
+        "Inwestycja kosztowała 46 tysięcy złotych i została w całości pokryta z budżetu gminy. To trzecie takie przejście w gminie Żukowo."
+      ],
+      "id": 10,
+      "hot": false,
+      "catColor": ""
+    },
+    {
+      "cat": "Inwestycje",
+      "title": "Kanalizacja na ul. Polnej i Słonecznej — przetarg rozstrzygnięty",
+      "excerpt": "Do sieci podłączy się 68 posesji. Prace potrwają od września do maja przyszłego roku.",
+      "img": "https://images.unsplash.com/photo-1581094794329-c8112a89af12?w=900&h=600&fit=crop&auto=format",
+      "date": "9 lip 2026",
+      "views": 934,
+      "author": "Red. Katarzyna Wójcik",
+      "content": [
+        "Gmina Żukowo rozstrzygnęła przetarg na budowę sieci kanalizacyjnej w ulicach Polnej i Słonecznej w Baninie. Do sieci podłączonych zostanie 68 posesji.",
+        "Prace rozpoczną się w drugiej połowie września i potrwają do maja przyszłego roku. W tym czasie mieszkańcy muszą liczyć się z utrudnieniami w dojazdach."
+      ],
+      "id": 11,
+      "hot": false,
+      "catColor": ""
+    },
+    {
+      "cat": "Oświata",
+      "title": "Rekrutacja do żłobka gminnego: 40 miejsc, nabór do 20 sierpnia",
+      "excerpt": "Wnioski przyjmuje urząd i system elektroniczny. Pierwszeństwo mają dzieci obojga rodziców pracujących.",
+      "img": "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=900&h=600&fit=crop&auto=format",
+      "date": "6 lip 2026",
+      "views": 1408,
+      "author": "Red. Anna Nowak",
+      "content": [
+        "Ruszył nabór do żłobka gminnego w Baninie. Do dyspozycji jest 40 miejsc, a wnioski można składać do 20 sierpnia — w urzędzie gminy albo przez system elektroniczny.",
+        "Pierwszeństwo mają dzieci, których oboje rodzice pracują, oraz rodzeństwo dzieci już zapisanych. Wyniki naboru zostaną ogłoszone do końca sierpnia."
+      ],
+      "id": 12,
+      "hot": false,
+      "catColor": ""
+    },
+    {
+      "cat": "Kultura",
+      "title": "Biblioteka w Baninie zbiera wspomnienia mieszkańców z lat 70. i 80.",
+      "excerpt": "Nagrania i zdjęcia trafią do cyfrowego archiwum gminy. Zgłoszenia przyjmuje bibliotekarka.",
+      "img": "https://images.unsplash.com/photo-1524578271613-d550eacf6090?w=900&h=600&fit=crop&auto=format",
+      "date": "3 lip 2026",
+      "views": 702,
+      "author": "Red. Anna Nowak",
+      "content": [
+        "Biblioteka publiczna w Baninie rozpoczęła zbieranie wspomnień mieszkańców z lat siedemdziesiątych i osiemdziesiątych. Chodzi o relacje o codziennym życiu, pracy i szkole.",
+        "Rozmowy są nagrywane, a stare zdjęcia skanowane na miejscu i zwracane właścicielom. Całość trafi do cyfrowego archiwum gminy, dostępnego bezpłatnie."
+      ],
+      "id": 13,
+      "hot": false,
+      "catColor": ""
+    },
+    {
+      "cat": "Komunikacja",
+      "title": "Nowe wiaty przystankowe na trasie linii 183",
+      "excerpt": "Cztery przystanki dostały zadaszenie, ławkę i oświetlenie zasilane panelem słonecznym.",
+      "img": "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=900&h=600&fit=crop&auto=format",
+      "date": "1 lip 2026",
+      "views": 611,
+      "author": "Red. Marek Lewandowski",
+      "content": [
+        "Na trasie linii 183 w Baninie stanęły cztery nowe wiaty przystankowe. Każda ma zadaszenie, ławkę i oświetlenie zasilane panelem słonecznym.",
+        "Wiaty zastąpiły konstrukcje z lat dziewięćdziesiątych. Gmina planuje wymianę kolejnych sześciu przystanków w przyszłym roku."
+      ],
+      "id": 14,
+      "hot": false,
+      "catColor": ""
+    }
+  ],
+  "EVENTS": [
+    {
+      "id": 1,
+      "date": "17 Sie",
+      "day": "Sob",
+      "title": "Dożynki Gminne 2026",
+      "location": "Rynek Banino",
+      "cat": "Kultura",
+      "free": true,
+      "price": "Wstęp wolny",
+      "desc": "Coroczne święto plonów z udziałem zespołów ludowych, degustacją regionalnych potraw, kiermaszem rękodzieła i wieczornym pokazem fajerwerków. Impreza trwa od godz. 12:00 do 23:00.",
+      "organizer": "UG Żukowo / GOK Banino",
+      "contact": "gok@banino.pl · 58 681 90 11"
+    },
+    {
+      "id": 2,
+      "date": "24 Sie",
+      "day": "Sob",
+      "title": "Turniej Piłki Nożnej U-15",
+      "location": "Orlik ul. Sportowa",
+      "cat": "Sport",
+      "free": true,
+      "price": "Wstęp wolny",
+      "desc": "Gminny turniej piłkarski dla roczników 2011–2012. Do udziału zaproszone drużyny z całego powiatu kartuskiego. W turnieju bierze udział 8 drużyn, mecze od godz. 9:00.",
+      "organizer": "LKS Banino",
+      "contact": "lks@banino.pl · 604 001 002"
+    },
+    {
+      "id": 3,
+      "date": "31 Sie",
+      "day": "Nie",
+      "title": "Piknik Rodzinny „Koniec Wakacji\"",
+      "location": "Park Gminny Banino",
+      "cat": "Rodzina",
+      "free": true,
+      "price": "Wstęp wolny",
+      "desc": "Ostatni piknik sezonu letniego z atrakcjami dla dzieci: dmuchańce, malowanie twarzy, kino plenerowe i gry terenowe. Zapraszamy rodziny z dziećmi od godz. 14:00.",
+      "organizer": "Rada Sołecka Banino",
+      "contact": "rada.banino@gminazukowo.pl"
+    },
+    {
+      "id": 4,
+      "date": "5 Wrz",
+      "day": "Sob",
+      "title": "Zebranie wiejskie — konsultacje MPZP",
+      "location": "GOK Banino",
+      "cat": "Urząd",
+      "free": true,
+      "price": "Wstęp wolny",
+      "desc": "Otwarte konsultacje społeczne dotyczące zmiany miejscowego planu zagospodarowania przestrzennego. Udział w zebraniu jest kluczowy dla przyszłości zabudowy w gminie.",
+      "organizer": "Urząd Gminy Żukowo",
+      "contact": "mpzp@gminazukowo.pl · 58 681 50 00"
+    },
+    {
+      "id": 5,
+      "date": "14 Wrz",
+      "day": "Nie",
+      "title": "III Bieg im. Kazimierza Deyny",
+      "location": "Start: Szkoła Podstawowa",
+      "cat": "Sport",
+      "free": false,
+      "price": "25 zł",
+      "desc": "Trzecia edycja biegu ulicznego im. Kazimierza Deyny na dystansie 5 km i 10 km. Zapisy online do 10 września. W cenie wpisowego: medal, koszulka i posiłek.",
+      "organizer": "Klub Biegacza Banino",
+      "contact": "bieg@banino.pl · 512 345 678"
+    },
+    {
+      "id": 6,
+      "date": "20 Wrz",
+      "day": "Nie",
+      "title": "Festyn Jesieni w Baninie",
+      "location": "Rynek Banino",
+      "cat": "Kultura",
+      "free": true,
+      "price": "Wstęp wolny",
+      "desc": "Tradycyjny festyn witający jesień: warsztaty przetwórstwa owoców, targi warzyw, konkurs na największą dynię oraz muzyka na żywo. Godz. 11:00–18:00.",
+      "organizer": "GOK Banino",
+      "contact": "gok@banino.pl"
+    }
+  ],
+  "BUSINESSES": [
+    {
+      "id": 1,
+      "name": "Sklep spożywczy „Pod Lipą\"",
+      "cat": "Handel",
+      "addr": "ul. Lipowa 12, Banino",
+      "phone": "58 300 12 34",
+      "rating": 4.8,
+      "reviews": 142,
+      "img": "https://images.unsplash.com/photo-1731316392480-292c584d943e?w=900&h=600&fit=crop&auto=format",
+      "desc": "Lokalny sklep spożywczy z szerokim wyborem produktów regionalnych, świeżych warzyw i nabiału od okolicznych dostawców. Działamy od 1992 roku.",
+      "hours": [
+        "Pon–Pt: 7:00–20:00",
+        "Sob: 8:00–18:00",
+        "Nd: 9:00–14:00"
+      ],
+      "tags": [
+        "Warzywa i owoce",
+        "Nabiał",
+        "Pieczywo",
+        "Dostawy lokalne"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "AUTO-SERWIS Nowak",
+      "cat": "Motoryzacja",
+      "addr": "ul. Gdańska 78, Banino",
+      "phone": "503 211 456",
+      "rating": 4.9,
+      "reviews": 89,
+      "img": "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=900&h=600&fit=crop&auto=format",
+      "desc": "Rodzinny warsztat samochodowy z ponad 20-letnią tradycją. Serwis wszystkich marek, diagnostyka komputerowa, klimatyzacja, opony. Uczciwe ceny, terminowość.",
+      "hours": [
+        "Pon–Pt: 8:00–17:00",
+        "Sob: 8:00–13:00",
+        "Nd: Nieczynne"
+      ],
+      "tags": [
+        "Serwis ogólny",
+        "Klimatyzacja",
+        "Opony",
+        "Diagnostyka"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Pizzeria Bella Banino",
+      "cat": "Gastronomia",
+      "addr": "ul. Rynkowa 3, Banino",
+      "phone": "58 301 99 10",
+      "rating": 4.7,
+      "reviews": 234,
+      "img": "https://images.unsplash.com/photo-1782312386589-3a68b20a9ea2?w=900&h=600&fit=crop&auto=format",
+      "desc": "Najlepsza pizza w gminie Żukowo! Ciasto wypiekane na kamieniu, składniki prosto od lokalnych dostawców. Dostawa w promieniu 10 km. Zamów przez telefon lub aplikację.",
+      "hours": [
+        "Pon–Czw: 12:00–21:00",
+        "Pt–Sob: 12:00–22:00",
+        "Nd: 13:00–21:00"
+      ],
+      "tags": [
+        "Pizza",
+        "Makarony",
+        "Sałatki",
+        "Dostawa gratis od 40 zł"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "KOWALSKI Usługi Budowlane",
+      "cat": "Budownictwo",
+      "addr": "ul. Polna 5, Banino",
+      "phone": "604 123 789",
+      "rating": 4.6,
+      "reviews": 67,
+      "img": "https://images.unsplash.com/photo-1783023225049-edd68db58d00?w=900&h=600&fit=crop&auto=format",
+      "desc": "Kompleksowe usługi budowlane i remontowe. Murowanie, tynki, glazurnictwo, malowanie, wykończenia wnętrz. Realizacje na terenie całej gminy Żukowo. Bezpłatne wyceny.",
+      "hours": [
+        "Pon–Pt: 7:00–16:00",
+        "Sob: Na zlecenie",
+        "Nd: Nieczynne"
+      ],
+      "tags": [
+        "Murowanie",
+        "Tynki",
+        "Glazura",
+        "Malowanie",
+        "Remonty"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Przedszkole „Maluszek\"",
+      "cat": "Edukacja",
+      "addr": "ul. Szkolna 2, Banino",
+      "phone": "58 302 44 55",
+      "rating": 5,
+      "reviews": 31,
+      "img": "https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=900&h=600&fit=crop&auto=format",
+      "desc": "Prywatne przedszkole z 25-letnią tradycją. Grupy do 12 dzieci, wykwalifikowana kadra, program edukacyjny, język angielski i rytmika. Rekrutacja na rok 2026/2027 trwa.",
+      "hours": [
+        "Pon–Pt: 6:30–17:30",
+        "Sob–Nd: Nieczynne"
+      ],
+      "tags": [
+        "Wiek 2,5–6 lat",
+        "Język angielski",
+        "Rytmika",
+        "Kuchnia na miejscu"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Apteka Zdrowie",
+      "cat": "Zdrowie",
+      "addr": "ul. Główna 15, Banino",
+      "phone": "58 303 22 11",
+      "rating": 4.5,
+      "reviews": 98,
+      "img": "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=900&h=600&fit=crop&auto=format",
+      "desc": "Apteka ogólnodostępna z pełnym asortymentem leków i suplementów. Dyżury całodobowe w weekendy. Konsultacje farmaceuty w godz. 9:00–17:00.",
+      "hours": [
+        "Pon–Pt: 8:00–19:00",
+        "Sob: 9:00–14:00",
+        "Nd (dyżur): 10:00–13:00"
+      ],
+      "tags": [
+        "Leki na receptę",
+        "OTC",
+        "Suplementy",
+        "Kosmetyki apteczne"
+      ]
+    }
+  ],
+  "ADS_DATA": [
+    {
+      "id": 1,
+      "type": "Nieruchomości",
+      "title": "Sprzedam działkę budowlaną 800 m²",
+      "location": "Banino",
+      "price": "285 000 zł",
+      "date": "28 lip",
+      "img": "https://images.unsplash.com/photo-1747547359890-795e4c8a30b1?w=900&h=600&fit=crop&auto=format",
+      "premium": false,
+      "phone": "600 111 222",
+      "desc": "Działka budowlana 800 m² z pozwoleniem na budowę. Media w drodze: prąd, gaz, woda. Spokojna okolica, blisko szkoły i sklepu. Wjazd od ul. Słonecznej. Szybka transakcja możliwa.",
+      "seller": "Jan K."
+    },
+    {
+      "id": 2,
+      "type": "Nieruchomości",
+      "title": "Wynajem mieszkania 3-pokojowego",
+      "location": "Banino",
+      "price": "3 200 zł/mies",
+      "date": "27 lip",
+      "img": "https://images.unsplash.com/photo-1783023225049-edd68db58d00?w=900&h=600&fit=crop&auto=format",
+      "premium": true,
+      "phone": "501 222 333",
+      "desc": "Mieszkanie 68 m², 3 pokoje, 2 piętro, winda. Stan bardzo dobry, ogrzewanie gazowe. Balkon 8 m². Miejsce parkingowe w garażu podziemnym. Dostępne od 1 września 2026.",
+      "seller": "Agencja Nieruchomości TOP"
+    },
+    {
+      "id": 3,
+      "type": "Usługi",
+      "title": "Korepetycje z matematyki i fizyki — mgr inż.",
+      "location": "Banino/online",
+      "price": "60 zł/h",
+      "date": "26 lip",
+      "img": null,
+      "premium": false,
+      "phone": "512 333 444",
+      "desc": "Korepetycje z matematyki i fizyki — klasy 7–8 SP, szkoła średnia, matura. Mgr inż. Politechniki Gdańskiej z 10-letnim doświadczeniem. Możliwość zajęć online lub stacjonarnie.",
+      "seller": "Andrzej M."
+    },
+    {
+      "id": 4,
+      "type": "Motoryzacja",
+      "title": "Ford Focus 2019, 85 tys. km, bezwypadkowy",
+      "location": "Banino",
+      "price": "52 900 zł",
+      "date": "25 lip",
+      "img": "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=900&h=600&fit=crop&auto=format",
+      "premium": false,
+      "phone": "604 444 555",
+      "desc": "Ford Focus Hatchback, rocznik 2019. Silnik 1.5 EcoBoost 150 KM, skrzynia automatyczna. 85 000 km, jeden właściciel, bezwypadkowy, serwisowany w ASO. Pełna dokumentacja.",
+      "seller": "Piotr W."
+    },
+    {
+      "id": 5,
+      "type": "Praca",
+      "title": "Zatrudnię kasjerkę na 3/4 etatu",
+      "location": "Banino",
+      "price": "do ustalenia",
+      "date": "24 lip",
+      "img": null,
+      "premium": false,
+      "phone": "58 300 12 34",
+      "desc": "Sklep spożywczy \"Pod Lipą\" zatrudni kasjerkę/kasjera na 3/4 etatu. Wymagana dyspozycyjność w weekendy. Doświadczenie mile widziane, wdrożenie zapewnione. Umowa o pracę.",
+      "seller": "Sklep Pod Lipą"
+    },
+    {
+      "id": 6,
+      "type": "Różne",
+      "title": "Odstąpię miejsce w żłobku od września 2026",
+      "location": "Żukowo",
+      "price": "kontakt",
+      "date": "23 lip",
+      "img": null,
+      "premium": false,
+      "phone": "503 555 666",
+      "desc": "Odstąpię zarezerwowane miejsce w żłobku przy ul. Różanej w Żukowie. Dziecko odchodzi do krewnych. Termin od 1 września 2026. Kontakt tylko telefoniczny.",
+      "seller": "Mama_Zukowo"
+    }
+  ],
+  "STANDINGS": [
+    {
+      "pos": 1,
+      "team": "LKS Banino",
+      "p": 5,
+      "w": 4,
+      "d": 1,
+      "l": 0,
+      "g": "14:3",
+      "pts": 13,
+      "highlight": true
+    },
+    {
+      "pos": 2,
+      "team": "Gedania Gdańsk II",
+      "p": 5,
+      "w": 3,
+      "d": 1,
+      "l": 1,
+      "g": "11:5",
+      "pts": 10
+    },
+    {
+      "pos": 3,
+      "team": "Lechia Gdańsk III",
+      "p": 5,
+      "w": 3,
+      "d": 0,
+      "l": 2,
+      "g": "9:7",
+      "pts": 9
+    },
+    {
+      "pos": 4,
+      "team": "Olimpia Elbląg II",
+      "p": 5,
+      "w": 2,
+      "d": 2,
+      "l": 1,
+      "g": "8:6",
+      "pts": 8
+    },
+    {
+      "pos": 5,
+      "team": "Bałtyk Gdynia II",
+      "p": 5,
+      "w": 2,
+      "d": 1,
+      "l": 2,
+      "g": "7:8",
+      "pts": 7
+    },
+    {
+      "pos": 6,
+      "team": "Cartusia Kartuzy",
+      "p": 5,
+      "w": 1,
+      "d": 1,
+      "l": 3,
+      "g": "5:11",
+      "pts": 4
+    }
+  ],
+  "MATCHES": [
+    {
+      "home": "LKS Banino",
+      "away": "Olimpia Elbląg II",
+      "date": "3 Sie 2026",
+      "time": "16:00",
+      "location": "Banino, ul. Sportowa"
+    },
+    {
+      "home": "Bałtyk Gdynia II",
+      "away": "LKS Banino",
+      "date": "10 Sie 2026",
+      "time": "15:00",
+      "location": "Gdynia, Stanica"
+    },
+    {
+      "home": "LKS Banino",
+      "away": "Gedania Gdańsk II",
+      "date": "17 Sie 2026",
+      "time": "17:00",
+      "location": "Banino, ul. Sportowa"
+    }
+  ],
+  "THREADS": [
+    {
+      "id": 1,
+      "cat": "Infrastruktura",
+      "title": "Kiedy wreszcie naprawią ul. Kwiatową? Dziury są od trzech lat",
+      "author": "Marek_Banino",
+      "replies": 34,
+      "views": 812,
+      "time": "2 godz. temu",
+      "hot": true,
+      "content": "Szanowni mieszkańcy, zwracam się do Was z pytaniem o stan ul. Kwiatowej. Dziury w asfalcie mają już ponad 3 lata. Wielokrotnie zgłaszałem to do urzędu gminy, ale bez skutku. Czy ktoś z Was miał podobne doświadczenia? Może wspólnie uda nam się wywrzeć presję na włodarzach gminy."
+    },
+    {
+      "id": 2,
+      "cat": "Gastronomia",
+      "title": "Nowa restauracja przy Rynku — byłeś/byłaś już?",
+      "author": "lokalny_foodie",
+      "replies": 18,
+      "views": 543,
+      "time": "5 godz. temu",
+      "hot": false,
+      "content": "Słyszałem, że przy Rynku w Baninie otworzyła się nowa restauracja — chyba \"Przy Lipie\" albo coś podobnego. Ktoś już był? Jak jedzenie, ceny, obsługa? Chętnie wybieram się tam z rodziną w ten weekend."
+    },
+    {
+      "id": 3,
+      "cat": "Edukacja",
+      "title": "Zapisy do przedszkola na rok 2026/2027 — terminy i listy",
+      "author": "mama_z_banina",
+      "replies": 52,
+      "views": 1204,
+      "time": "8 godz. temu",
+      "hot": true,
+      "content": "Hej! Szukam informacji o zapisach do przedszkola w Baninie i okolicach na rok 2026/2027. Mój syn kończy 3 lata we wrześniu. Czy ktoś wie, gdzie można się zapisać i jakie są terminy? Czy przedszkole \"Maluszek\" ma jeszcze wolne miejsca?"
+    },
+    {
+      "id": 4,
+      "cat": "Sport",
+      "title": "Gratulacje dla LKS Banino! Witamy w IV lidze!",
+      "author": "navijac_LKS",
+      "replies": 87,
+      "views": 2341,
+      "time": "1 dzień temu",
+      "hot": true,
+      "content": "Byłem na barażowym meczu i PŁAKAŁEM ZE SZCZĘŚCIA! 35 lat klub czekał na ten awans. Szymański i Lewandowski to bohaterowie! Dziękuję trenerowi Wiśniewskiemu za pracę. Kto jak kto, ale Banino idzie do góry! 🔴⚫"
+    },
+    {
+      "id": 5,
+      "cat": "Ogłoszenia",
+      "title": "Kto poleci solidnego hydraulika w Baninie?",
+      "author": "nowy_mieszkaniec",
+      "replies": 11,
+      "views": 389,
+      "time": "1 dzień temu",
+      "hot": false,
+      "content": "Cześć, niedawno przeprowadziłem się do Banina i mam problem z instalacją wodną. Szukam solidnego hydraulika, który nie policzy 500 zł za wizytę. Ktoś może polecić kogoś sprawdzonego w okolicy?"
+    },
+    {
+      "id": 6,
+      "cat": "Sąsiedzi",
+      "title": "Osiedle Słoneczne — organizujemy spotkanie integracyjne",
+      "author": "osiedle_admin",
+      "replies": 29,
+      "views": 671,
+      "time": "2 dni temu",
+      "hot": false,
+      "content": "Drodzy sąsiedzi z Osiedla Słonecznego! Chcielibyśmy zorganizować pierwsze spotkanie integracyjne — grill, zabawa dla dzieci i rozmowy. Planowany termin: ostatni weekend sierpnia. Kto chętny? Zapraszamy do udziału!"
+    }
+  ],
+  "THREAD_REPLIES": {
+    "1": [
+      {
+        "author": "JanKowalski",
+        "time": "2 godz. temu",
+        "likes": 12,
+        "content": "Zgłaszałem to samo wielokrotnie. Odpowiedź zawsze ta sama — \"wniosek przyjęty do rozpatrzenia\". Rok w rok nic się nie dzieje."
+      },
+      {
+        "author": "WójcikPiotr",
+        "time": "2 godz. temu",
+        "likes": 8,
+        "content": "To skandal. Za co płacimy podatki? W centrum Żukowa remontują co roku, a w Baninie zapomnieli, że jesteśmy częścią gminy."
+      },
+      {
+        "author": "mama_z_banina",
+        "time": "1 godz. 45 min temu",
+        "likes": 5,
+        "content": "Słyszałam że jest planowany przetarg na Q4 2026. Trzymam kciuki że tym razem coś z tego wyjdzie."
+      },
+      {
+        "author": "Marek_Banino",
+        "time": "1 godz. 30 min temu",
+        "likes": 3,
+        "content": "Dziękuję wszystkim za odpowiedzi. Napiszę zbiorowe pismo i zaproszę Was do podpisania. Im więcej podpisów tym lepiej."
+      },
+      {
+        "author": "sołtys_banino",
+        "time": "45 min temu",
+        "likes": 19,
+        "content": "Jako sołtys potwierdzam że temat jest na agendzie zebrania wiejskiego 5 września. Proszę o obecność — im więcej mieszkańców tym silniejszy głos do UG."
+      }
+    ],
+    "4": [
+      {
+        "author": "kibic_od_dziecka",
+        "time": "23 godz. temu",
+        "likes": 34,
+        "content": "Niesamowity mecz! Kiedy Lewandowski strzelił w 89. minucie myślałem że zemdleję. Banino idzie do góry!"
+      },
+      {
+        "author": "trener_junior",
+        "time": "22 godz. temu",
+        "likes": 18,
+        "content": "Brawo dla całej drużyny i sztabu szkoleniowego. Wiem ile pracy włożyli w ten sezon. To zasłużony awans."
+      },
+      {
+        "author": "lokalny_foodie",
+        "time": "20 godz. temu",
+        "likes": 7,
+        "content": "Widziałem jak po meczu gracze świętowali na rynku. Niesamowita atmosfera! Mam nadzieję że w IV lidze też będziemy kibicować razem."
+      },
+      {
+        "author": "navijac_LKS",
+        "time": "18 godz. temu",
+        "likes": 22,
+        "content": "Karnet na nowy sezon już kupiony! Chodźcie na mecze, potrzebujemy Was na trybunach. Pierwsze spotkanie 3 sierpnia!"
+      }
+    ]
+  },
+  "GALLERY_ALBUMS": [
+    {
+      "id": 1,
+      "title": "Lato w Baninie 2026",
+      "count": 24,
+      "img": "https://images.unsplash.com/photo-1765510103179-0c2f628d2ff2?w=900&h=600&fit=crop&auto=format",
+      "tag": "Reportaż"
+    },
+    {
+      "id": 2,
+      "title": "LKS Banino — awans do IV ligi",
+      "count": 38,
+      "img": "https://images.unsplash.com/photo-1607627000458-210e8d2bdb1d?w=900&h=600&fit=crop&auto=format",
+      "tag": "Sport"
+    },
+    {
+      "id": 3,
+      "title": "Budowa obwodnicy — etap I",
+      "count": 12,
+      "img": "https://images.unsplash.com/photo-1545160277-b035b25fd070?w=900&h=600&fit=crop&auto=format",
+      "tag": "Inwestycje"
+    },
+    {
+      "id": 4,
+      "title": "Banino z lotu ptaka — maj 2026",
+      "count": 18,
+      "img": "https://images.unsplash.com/photo-1747057582469-4781f9c6a922?w=900&h=600&fit=crop&auto=format",
+      "tag": "Aerial"
+    },
+    {
+      "id": 5,
+      "title": "Festyn rodzinny — czerwiec 2026",
+      "count": 56,
+      "img": "https://images.unsplash.com/photo-1560472355-536de3962603?w=900&h=600&fit=crop&auto=format",
+      "tag": "Wydarzenie"
+    },
+    {
+      "id": 6,
+      "title": "Osiedle Słoneczne — nowe domy",
+      "count": 9,
+      "img": "https://images.unsplash.com/photo-1783023225049-edd68db58d00?w=900&h=600&fit=crop&auto=format",
+      "tag": "Architektura"
+    },
+    {
+      "id": 7,
+      "title": "Rynek Banina — wiosna 2026",
+      "count": 21,
+      "img": "https://images.unsplash.com/photo-1760416404713-0e1802e5f53a?w=900&h=600&fit=crop&auto=format",
+      "tag": "Reportaż"
+    },
+    {
+      "id": 8,
+      "title": "Mecz derbowy Banino vs Żukowo",
+      "count": 44,
+      "img": "https://images.unsplash.com/photo-1550881111-7cfde14b8073?w=900&h=600&fit=crop&auto=format",
+      "tag": "Sport"
+    }
+  ],
+  "ALBUM_PHOTOS": {
+    "1": [
+      {
+        "img": "https://images.unsplash.com/photo-1765510103179-0c2f628d2ff2?w=900&h=600&fit=crop&auto=format",
+        "caption": "Centrum Banina podczas letniego pikniku"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1731316392480-292c584d943e?w=900&h=600&fit=crop&auto=format",
+        "caption": "Jarmark przy ul. Rynkowej"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=900&h=600&fit=crop&auto=format",
+        "caption": "Park Gminny — letnie popołudnie"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1560472355-536de3962603?w=900&h=600&fit=crop&auto=format",
+        "caption": "Mieszkańcy podczas festynu rodzinnego"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=900&h=600&fit=crop&auto=format",
+        "caption": "Zajęcia dla dzieci na pikniku"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=900&h=600&fit=crop&auto=format",
+        "caption": "Banino nocą — widok z wieży kościoła"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1760416404713-0e1802e5f53a?w=900&h=600&fit=crop&auto=format",
+        "caption": "Okolice Banina — panorama letnia"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=900&h=600&fit=crop&auto=format",
+        "caption": "Zabytkowy kościół w centrum Banina"
+      }
+    ],
+    "2": [
+      {
+        "img": "https://images.unsplash.com/photo-1607627000458-210e8d2bdb1d?w=900&h=600&fit=crop&auto=format",
+        "caption": "Gol Szymańskiego w 23. minucie barażu"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1550881111-7cfde14b8073?w=900&h=600&fit=crop&auto=format",
+        "caption": "Boisko przy ul. Sportowej podczas meczu"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1560472355-536de3962603?w=900&h=600&fit=crop&auto=format",
+        "caption": "Ponad 800 kibiców na trybunach"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1571019613914-85f342c6a11e?w=900&h=600&fit=crop&auto=format",
+        "caption": "Drużyna LKS Banino po końcowym gwizdku"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1607627000458-210e8d2bdb1d?w=900&h=600&fit=crop&auto=format",
+        "caption": "Zawodnicy świętują awans z kibicami"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1550881111-7cfde14b8073?w=900&h=600&fit=crop&auto=format",
+        "caption": "Trener Wiśniewski omawia taktykę"
+      }
+    ],
+    "3": [
+      {
+        "img": "https://images.unsplash.com/photo-1545160277-b035b25fd070?w=900&h=600&fit=crop&auto=format",
+        "caption": "Teren budowy obwodnicy — widok z drona"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=900&h=600&fit=crop&auto=format",
+        "caption": "Pierwsze prace ziemne przy ul. Gdańskiej"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1747547359890-795e4c8a30b1?w=900&h=600&fit=crop&auto=format",
+        "caption": "Nowa trasa przebiegu — zaznaczona na mapie"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1747057582469-4781f9c6a922?w=900&h=600&fit=crop&auto=format",
+        "caption": "Skrzyżowanie z DK20 po przebudowie"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=900&h=600&fit=crop&auto=format",
+        "caption": "Maszyny budowlane Budimex S.A. na placu"
+      }
+    ],
+    "4": [
+      {
+        "img": "https://images.unsplash.com/photo-1747057582469-4781f9c6a922?w=900&h=600&fit=crop&auto=format",
+        "caption": "Banino z lotu ptaka — centrum"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1545160277-b035b25fd070?w=900&h=600&fit=crop&auto=format",
+        "caption": "Osiedla mieszkaniowe — widok dronowy"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1747547359890-795e4c8a30b1?w=900&h=600&fit=crop&auto=format",
+        "caption": "Rzeka i tereny zielone wokół Banina"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1760416404713-0e1802e5f53a?w=900&h=600&fit=crop&auto=format",
+        "caption": "Panorama gminy Żukowo — wiosna"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=900&h=600&fit=crop&auto=format",
+        "caption": "Park przy szkole z lotu ptaka"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=900&h=600&fit=crop&auto=format",
+        "caption": "Banino nocą — oświetlenie ulic"
+      }
+    ],
+    "5": [
+      {
+        "img": "https://images.unsplash.com/photo-1560472355-536de3962603?w=900&h=600&fit=crop&auto=format",
+        "caption": "Tłumy na festynie rodzinnym"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=900&h=600&fit=crop&auto=format",
+        "caption": "Konkursy dla dzieci na boisku"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1765510103179-0c2f628d2ff2?w=900&h=600&fit=crop&auto=format",
+        "caption": "Scena główna — zespół muzyczny"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1782312386589-3a68b20a9ea2?w=900&h=600&fit=crop&auto=format",
+        "caption": "Stoiska z lokalną żywnością"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=900&h=600&fit=crop&auto=format",
+        "caption": "Piknik w Parku Gminnym"
+      },
+      {
+        "img": "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=900&h=600&fit=crop&auto=format",
+        "caption": "Wystawy rękodzieła"
+      }
+    ]
+  },
+  "AD_CATS_WITH_COUNT": [
+    {
+      "name": "Nieruchomości",
+      "count": 142
+    },
+    {
+      "name": "Motoryzacja",
+      "count": 118
+    },
+    {
+      "name": "Praca",
+      "count": 96
+    },
+    {
+      "name": "Elektronika",
+      "count": 84
+    },
+    {
+      "name": "Dom i ogród",
+      "count": 71
+    },
+    {
+      "name": "Usługi",
+      "count": 63
+    },
+    {
+      "name": "Ogłoszenia drobne",
+      "count": 47
+    },
+    {
+      "name": "Dla dzieci",
+      "count": 39
+    },
+    {
+      "name": "Moda i uroda",
+      "count": 33
+    },
+    {
+      "name": "Sport i hobby",
+      "count": 29
+    },
+    {
+      "name": "Budownictwo",
+      "count": 24
+    },
+    {
+      "name": "Zwierzęta",
+      "count": 21
+    },
+    {
+      "name": "Zdrowie",
+      "count": 18
+    },
+    {
+      "name": "Turystyka",
+      "count": 13
+    },
+    {
+      "name": "Edukacja",
+      "count": 11
+    },
+    {
+      "name": "Rolnictwo",
+      "count": 9
+    },
+    {
+      "name": "Inne",
+      "count": 7
+    }
+  ],
+  "AD_CATS_FREE": [
+    "Nieruchomości",
+    "Motoryzacja",
+    "Praca",
+    "Usługi"
+  ]
+}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% comment %}Zgłoszenie wydarzenia przez mieszkańca — trafia do redakcji.{% endcomment %}
+
+{% block title %}Zgłoś wydarzenie — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-8">
+  <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628] mb-1">Zgłoś wydarzenie</h1>
+  <p class="text-gray-500 text-[14px] mb-6">Zgłoszenie jest bezpłatne. Wydarzenie pojawi się po zatwierdzeniu przez redakcję.</p>
+  <form method="post" class="bg-white shadow-sm border border-gray-100 p-6 space-y-5">
+    {% csrf_token %}
+    {% include "includes/form_fields.html" with form=form %}
+    <button type="submit" class="bg-[#D0021B] text-white px-6 py-3 font-bold text-[15px] hover:bg-red-800 transition-colors">
+      Wyślij zgłoszenie
+    </button>
+  </form>
+</div>
+{% endblock %}

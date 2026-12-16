@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% load ikony %}
+{% comment %}
+Rejestracja klienta — przeniesiona 1:1 z komponentu `RegisterPage`: dwie kolumny
+z panelem marki, wskaźnik trzech kroków i kreator (dane osobowe → dane logowania
+→ podsumowanie). Stopki nie ma, tak jak w szablonie.
+
+Kroki prowadzi Alpine, ale wysyłka jest jedna i cała walidacja jest serwerowa.
+Rodzaj konta ustawia serwer — nie da się tą drogą uzyskać uprawnień panelu, nawet
+podstawiając własne pola w żądaniu.
+{% endcomment %}
+
+{% block title %}Utwórz konto — {{ site.site_name }}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen grid lg:grid-cols-2">
+  {% include "includes/auth_brand_panel.html" %}
+  <div class="flex items-center justify-center bg-gray-50 px-6 py-12">
+    <div class="w-full max-w-md"
+         x-data="{ krok: {{ initial_step }}, pokazHaslo: false, imie: '{{ form.display_name.value|default:''|escapejs }}', email: '{{ form.email.value|default:''|escapejs }}', login: '{{ form.username.value|default:''|escapejs }}' }">
+      <div class="lg:hidden flex justify-center mb-8">{% include "includes/logo.html" %}</div>
+      <div class="mb-8">
+        <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628] mb-1">Utwórz konto</h1>
+        <p class="text-gray-500 text-[15px]">Dołącz do społeczności {{ site.site_name }}</p>
+      </div>
+
+      <div class="flex items-center mb-8">
+        {% for label in step_labels %}
+          <div class="flex items-center flex-1 last:flex-none">
+            <div class="flex-shrink-0 w-7 h-7 flex items-center justify-center text-[12px] font-black border-2 transition-colors"
+                 :class="{{ forloop.counter0 }} <= krok ? 'bg-[#D0021B] border-[#D0021B] text-white' : 'border-gray-300 text-gray-600'"
+                 title="{{ label }}">
+              {% comment %}
+              Krok zaliczony pokazuje ikonę, krok przed nami — swój numer. Ikona nie może
+              siedzieć w wartości `x-text`, bo `<svg>` w łańcuchu znaków rozwala atrybut;
+              dlatego są to dwa osobne elementy przełączane przez `x-show`.
+              {% endcomment %}
+              <span x-show="{{ forloop.counter0 }} < krok" x-cloak>{% ikona "check" rozmiar=14 %}</span>
+              <span x-show="{{ forloop.counter0 }} >= krok">{{ forloop.counter }}</span>
+            </div>
+            <div class="flex-1 mx-2 last:hidden h-px bg-gray-200"></div>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if form.errors %}
+        <div class="bg-red-50 border-l-4 border-[#D0021B] px-4 py-3 mb-5 text-[14px] text-red-700 font-medium">
+          {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+          {% for field in form %}
+            {% for error in field.errors %}<div>{{ field.label }}: {{ error }}</div>{% endfor %}
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" class="space-y-5">
+        {% csrf_token %}
+
+        <div x-show="krok === 0" class="space-y-5">
+          <div>
+            <label for="{{ form.display_name.id_for_label }}" class="block text-[13px] font-bold text-gray-500 uppercase tracking-widest mb-2">
+              Imię i nazwisko <span class="text-[#D0021B]">*</span>
+            </label>
+            <input type="text" name="display_name" id="{{ form.display_name.id_for_label }}" x-model="imie"
+                   placeholder="Jan Kowalski" maxlength="80" required autofocus
+                   class="w-full px-4 py-3.5 border-2 border-gray-200 text-[15px] bg-white focus:outline-none focus:border-[#D0021B] transition-colors">
+          </div>
+          <div>
+            <label for="{{ form.email.id_for_label }}" class="block text-[13px] font-bold text-gray-500 uppercase tracking-widest mb-2">
+              Adres e-mail <span class="text-[#D0021B]">*</span>
+            </label>
+            <input type="email" name="email" id="{{ form.email.id_for_label }}" x-model="email"
+                   placeholder="jan@email.pl" required
+                   class="w-full px-4 py-3.5 border-2 border-gray-200 text-[15px] bg-white focus:outline-none focus:border-[#D0021B] transition-colors">
+          </div>
+          <button type="button" @click="krok = 1" style="font-family: 'Outfit', sans-serif;"
+                  :disabled="imie.trim() === '' || email.trim() === ''"
+                  class="w-full bg-[#0A1628] text-white py-4 font-black text-[16px] hover:bg-[#1a2a48] transition-colors disabled:opacity-50">
+            Dalej {% ikona "arrow-right" %}
+          </button>
+        </div>
+
+        <div x-show="krok === 1" x-cloak class="space-y-5">
+          <div>
+            <label for="{{ form.username.id_for_label }}" class="block text-[13px] font-bold text-gray-500 uppercase tracking-widest mb-2">
+              Nazwa użytkownika <span class="text-[#D0021B]">*</span>
+            </label>
+            <input type="text" name="username" id="{{ form.username.id_for_label }}" x-model="login"
+                   placeholder="jan_banino" required
+                   class="w-full px-4 py-3.5 border-2 border-gray-200 text-[15px] bg-white focus:outline-none focus:border-[#D0021B] transition-colors">
+            <p class="text-[11px] text-gray-600 mt-1">Widoczna dla innych użytkowników</p>
+          </div>
+          <div>
+            <div class="flex justify-between mb-2">
+              <label for="{{ form.password1.id_for_label }}" class="text-[13px] font-bold text-gray-500 uppercase tracking-widest">
+                Hasło <span class="text-[#D0021B]">*</span>
+              </label>
+              <button type="button" @click="pokazHaslo = !pokazHaslo"
+                      class="dotyk text-[12px] text-gray-600 hover:text-[#D0021B]"
+                      x-text="pokazHaslo ? 'Ukryj' : 'Pokaż'">Pokaż</button>
+            </div>
+            <input name="password1" id="{{ form.password1.id_for_label }}" required autocomplete="new-password"
+                   type="password" :type="pokazHaslo ? 'text' : 'password'" placeholder="min. 8 znaków"
+                   class="w-full px-4 py-3.5 border-2 border-gray-200 text-[15px] bg-white focus:outline-none focus:border-[#D0021B] transition-colors">
+          </div>
+          <div>
+            <label for="{{ form.password2.id_for_label }}" class="block text-[13px] font-bold text-gray-500 uppercase tracking-widest mb-2">
+              Powtórz hasło <span class="text-[#D0021B]">*</span>
+            </label>
+            <input name="password2" id="{{ form.password2.id_for_label }}" required autocomplete="new-password"
+                   type="password" :type="pokazHaslo ? 'text' : 'password'" placeholder="••••••••"
+                   class="w-full px-4 py-3.5 border-2 border-gray-200 text-[15px] bg-white focus:outline-none focus:border-[#D0021B] transition-colors">
+          </div>
+          <div class="flex gap-3">
+            <button type="button" @click="krok = 0"
+                    class="flex-none px-5 py-4 border-2 border-gray-200 text-gray-500 font-bold hover:border-gray-400 transition-colors">{% ikona "arrow-left" %}</button>
+            <button type="button" @click="krok = 2" style="font-family: 'Outfit', sans-serif;"
+                    :disabled="login.trim() === ''"
+                    class="flex-1 bg-[#0A1628] text-white py-4 font-black text-[16px] hover:bg-[#1a2a48] transition-colors disabled:opacity-50">
+              Dalej {% ikona "arrow-right" %}
+            </button>
+          </div>
+        </div>
+
+        <div x-show="krok === 2" x-cloak class="space-y-5">
+          <div class="bg-white border-2 border-gray-200 p-5 space-y-3 text-[14px]">
+            <div class="flex justify-between">
+              <span class="text-gray-500">Imię i nazwisko</span>
+              <span class="font-bold text-[#0A1628]" x-text="imie"></span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-500">E-mail</span>
+              <span class="font-bold text-[#0A1628]" x-text="email"></span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-500">Nazwa użytkownika</span>
+              <span class="font-bold text-[#0A1628]" x-text="login"></span>
+            </div>
+          </div>
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" name="accepts_terms" required
+                   class="w-4 h-4 mt-0.5 accent-[#D0021B] flex-shrink-0"
+                   {% if form.accepts_terms.value %}checked{% endif %}>
+            <span class="text-[13px] text-gray-600">
+              Akceptuję <a href="{% url 'core:info_page' slug='regulamin' %}" class="text-[#D0021B] hover:underline">Regulamin serwisu</a>
+              i <a href="{% url 'core:info_page' slug='prywatnosc' %}" class="text-[#D0021B] hover:underline">Politykę prywatności</a> {{ site.site_name }}
+            </span>
+          </label>
+          {% include "includes/turnstile.html" %}
+          {% for error in form.turnstile_errors %}
+            <p class="text-[13px] text-[#D0021B] font-semibold">{{ error }}</p>
+          {% endfor %}
+          <div class="flex gap-3">
+            <button type="button" @click="krok = 1"
+                    class="flex-none px-5 py-4 border-2 border-gray-200 text-gray-500 font-bold hover:border-gray-400 transition-colors">{% ikona "arrow-left" %}</button>
+            <button type="submit" style="font-family: 'Outfit', sans-serif;"
+                    class="flex-1 bg-[#D0021B] text-white py-4 font-black text-[16px] hover:bg-red-800 transition-colors">
+              Utwórz konto
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div x-show="krok === 0" class="text-center mt-6">
+        <span class="text-[14px] text-gray-500">Masz już konto? </span>
+        <a href="{% url 'accounts:login' %}" class="dotyk text-[#D0021B] font-black text-[14px] hover:underline">Zaloguj się</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

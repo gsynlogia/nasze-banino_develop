@@ -1,0 +1,51 @@
+{% load ikony %}{% comment %}
+Gwiazdki oceny — odpowiednik komponentu `StarRating`, z tym samym podziałem na wariant
+do czytania i wariant do klikania (`interactive`). Jeden szablon, nie dwie kopie.
+
+Znak jest **pełny**, nie obrysowany: szablon React używał tu znaku ★ z czcionki.
+Sama obwódka czytała się jako „gwiazdka nieprzyznana”, więc ocena 4/5 wyglądała
+jak pięć pustych gwiazdek w dwóch kolorach.
+
+Kolor początkowy wpisuje serwer, a nie przeglądarka — dzięki temu ocena widoczna
+jest od pierwszej chwili, jeszcze przed uruchomieniem Alpine. Alpine dokłada tylko
+podświetlenie pod kursorem, bo tego serwer wiedzieć nie może.
+
+Parametry:
+  score        — ocena do pokazania (liczba 0–5),
+  interactive  — czy wystawiamy ocenę (radia w formularzu, podświetlenie kursorem),
+  login_url    — adres logowania; podany, gdy ocenianie wymaga konta.
+{% endcomment %}
+{% if interactive %}
+  <div class="flex items-center gap-0.5"
+       x-data="{ wybrana: {{ score|default:0 }}, podswietlona: 0 }"
+       @mouseleave="podswietlona = 0">
+    {% for value in "12345"|make_list %}
+      <label class="cursor-pointer leading-none" @mouseenter="podswietlona = {{ forloop.counter }}">
+        <input type="radio" name="score" value="{{ value }}" class="sr-only peer"
+               x-model.number="wybrana"
+               {% if forloop.counter == score %}checked{% endif %}>
+        <span class="transition-transform select-none inline-flex hover:scale-110 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#D0021B] {% if forloop.counter <= score %}text-amber-400{% else %}text-gray-300{% endif %}"
+              :class="{ 'text-amber-400': {{ forloop.counter }} <= (podswietlona || wybrana), 'text-gray-300': {{ forloop.counter }} > (podswietlona || wybrana) }"
+              >{% ikona "star" rozmiar=20 wypelnienie="currentColor" %}</span>
+      </label>
+    {% endfor %}
+  </div>
+{% elif login_url %}
+  {% comment %}
+  Bez konta gwiazdki nie są martwą ozdobą — kliknięcie prowadzi do logowania
+  i wraca na tę samą wizytówkę. Wcześniej najechanie kursorem nie robiło nic,
+  co wyglądało na zepsute.
+  {% endcomment %}
+  <a href="{{ login_url }}" class="dotyk group flex items-center gap-0.5"
+     title="Zaloguj się, aby ocenić">
+    {% for value in "12345"|make_list %}
+      <span class="text-gray-300 group-hover:text-amber-400 transition-colors select-none inline-flex">{% ikona "star" rozmiar=20 wypelnienie="currentColor" %}</span>
+    {% endfor %}
+  </a>
+{% else %}
+  <div class="flex items-center gap-0.5">
+    {% for value in "12345"|make_list %}
+      <span class="transition-colors select-none inline-flex cursor-default {% if forloop.counter <= score %}text-amber-400{% else %}text-gray-300{% endif %}">{% ikona "star" rozmiar=20 wypelnienie="currentColor" %}</span>
+    {% endfor %}
+  </div>
+{% endif %}

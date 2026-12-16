@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% comment %}Zakładanie wątku na forum.{% endcomment %}
+
+{% block title %}Nowy wątek — Forum — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-8">
+  <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628] mb-6">Nowy wątek</h1>
+  <form method="post" class="bg-white p-6 shadow-sm border border-gray-100 space-y-5">
+    {% csrf_token %}
+    {% include "includes/form_fields.html" with form=form %}
+    <button type="submit" class="bg-[#D0021B] text-white px-6 py-3 font-bold text-[15px] hover:bg-red-800 transition-colors">
+      Załóż wątek
+    </button>
+  </form>
+</div>
+{% endblock %}

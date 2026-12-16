@@ -1,0 +1,37 @@
+{% load ikony %}{% comment %}
+Moduł „Najczęściej czytane" w pasku z prawej — numer, **miniatura** i tytuł.
+
+Pierwsza wersja była suchą listą na całą szerokość i Szymon słusznie ją odrzucił
+(2026-08-03): „jeżeli to zajedziesz suchym tekstem, to na pewno nie będzie zrobione
+zwycięsko". Tak ten moduł wygląda w portalach — wąska kolumna, duża czerwona cyfra,
+kwadratowa miniatura, tytuł na dwie linijki.
+{% endcomment %}
+<div class="bg-white shadow-sm">
+  <div class="flex items-center gap-2.5 px-4 py-3 bg-[#0A1628]">
+    <span class="w-1 h-5 bg-[#D0021B] flex-shrink-0"></span>
+    <h2 class="text-white font-black text-[15px]" style="font-family: 'Outfit', sans-serif;">{{ blok.naglowek }}</h2>
+  </div>
+  <ol class="divide-y divide-gray-100">
+    {% for article in blok.pozycje %}
+      <li>
+        <a href="{{ article.get_absolute_url }}" class="flex items-stretch gap-3 p-3 hover:bg-[#D0021B]/4 transition-colors group">
+          <span class="text-[#D0021B] font-black text-[18px] tabular-nums w-5 flex-shrink-0 leading-none pt-0.5"
+                style="font-family: 'Outfit', sans-serif;">{{ forloop.counter }}</span>
+          <span class="w-16 h-16 flex-shrink-0 overflow-hidden bg-gray-200">
+            {% include "includes/obraz.html" with src=article.display_image alt=article.seo_alt tytul=article.seo_title klasa="w-full h-full object-cover" ikona=18 %}
+          </span>
+          <span class="min-w-0 flex-1 flex flex-col justify-center">
+            <span class="block font-bold text-[13px] text-[#0A1628] leading-snug line-clamp-3 group-hover:text-[#D0021B] transition-colors"
+                  style="font-family: 'Outfit', sans-serif;">{{ article.title }}</span>
+            <span class="block text-[11px] text-gray-600 mt-1 tabular-nums">{% ikona "eye" rozmiar=11 %} {{ article.view_count }}</span>
+          </span>
+        </a>
+      </li>
+    {% endfor %}
+  </ol>
+  {% if blok.adres_wiecej %}
+    <a href="{{ blok.adres_wiecej }}" class="dotyk justify-center w-full border-t border-gray-100 px-4 py-2.5 text-[13px] font-bold text-gray-500 hover:text-[#D0021B] transition-colors">
+      {{ blok.etykieta_wiecej|default:"Wszystkie wiadomości" }}
+    </a>
+  {% endif %}
+</div>

@@ -1,0 +1,19 @@
+{% comment %}
+Captcha Cloudflare Turnstile. Jedno miejsce dla całego portalu — kontener i skrypt
+razem, żeby żaden formularz nie dostał jednego bez drugiego.
+
+Skrypt sam wstawia do formularza ukryte pole `cf-turnstile-response`; nasze pole
+formularza świadomie nic nie rysuje (patrz `apps/core/turnstile.py`), bo dwie
+wartości o tej samej nazwie kończą się sprawdzaniem pustego tokenu.
+
+Gdy klucze nie są wpisane w panelu, nie pokazujemy nic i formularz działa bez
+captchy. Świeżo postawiony portal nie może blokować rejestracji dlatego, że nikt
+jeszcze nie zajrzał do Cloudflare.
+{% endcomment %}
+{% if site.turnstile_ready %}
+  <div class="cf-turnstile mt-1"
+       data-sitekey="{{ site.turnstile_site_key }}"
+       data-language="pl"
+       data-theme="light"></div>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}

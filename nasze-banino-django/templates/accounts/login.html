@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load ikony %}
+{% comment %}
+Logowanie klienta — przeniesione 1:1 z komponentu `LoginPage`: dwie kolumny,
+granatowy panel marki po lewej, formularz po prawej, przełącznik „Pokaż” przy
+haśle. Stopki nie ma, tak jak w szablonie.
+
+Adres panelu administratora jest tu świadomie nieobecny — to osobny świat.
+{% endcomment %}
+
+{% block title %}Zaloguj się — {{ site.site_name }}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen grid lg:grid-cols-2">
+  {% include "includes/auth_brand_panel.html" %}
+  <div class="flex items-center justify-center bg-gray-50 px-6 py-12">
+    <div class="w-full max-w-md" x-data="{ pokazHaslo: false }">
+      <div class="lg:hidden flex justify-center mb-8">{% include "includes/logo.html" %}</div>
+      <div class="mb-8">
+        <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628] mb-1">Zaloguj się</h1>
+        <p class="text-gray-500 text-[15px]">Wróć do swojego konta {{ site.site_name }}</p>
+      </div>
+
+      {% comment %}
+      Niebieski pasek informacyjny w tym samym miejscu, co w szablonie React.
+      Tam podawał login i hasło konta testowego — tego nie powtarzamy, bo dane
+      dostępowe na publicznej stronie logowania to zaproszenie dla obcych.
+      Zamiast tego mówimy prawdę, która komuś pomoże.
+      {% endcomment %}
+      <div class="bg-blue-50 border-l-4 border-blue-400 px-4 py-3 mb-6 text-[13px] text-blue-700">
+        To logowanie do <strong class="font-black">panelu klienta</strong>.
+        Redakcja i administrator mają osobny adres.
+      </div>
+
+      {% if form.errors %}
+        <div class="bg-red-50 border-l-4 border-[#D0021B] px-4 py-3 mb-5 text-[14px] text-red-700 font-medium">
+          {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+          {% for field in form %}
+            {% for error in field.errors %}<div>{{ error }}</div>{% endfor %}
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" class="space-y-5">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <div>
+          <label for="{{ form.username.id_for_label }}" class="block text-[13px] font-bold text-gray-500 uppercase tracking-widest mb-2">
+            Nazwa użytkownika
+          </label>
+          <input type="text" name="username" id="{{ form.username.id_for_label }}" autofocus autocomplete="username"
+                 value="{{ form.username.value|default:'' }}" placeholder="twoj_login" required
+                 class="w-full px-4 py-3.5 border-2 border-gray-200 text-[15px] bg-white focus:outline-none focus:border-[#D0021B] transition-colors">
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="{{ form.password.id_for_label }}" class="text-[13px] font-bold text-gray-500 uppercase tracking-widest">Hasło</label>
+            <button type="button" @click="pokazHaslo = !pokazHaslo"
+                    class="dotyk text-[12px] text-gray-600 hover:text-[#D0021B] transition-colors"
+                    x-text="pokazHaslo ? 'Ukryj' : 'Pokaż'">Pokaż</button>
+          </div>
+          <input name="password" id="{{ form.password.id_for_label }}" required autocomplete="current-password"
+                 :type="pokazHaslo ? 'text' : 'password'" type="password" placeholder="••••••••"
+                 class="w-full px-4 py-3.5 border-2 border-gray-200 text-[15px] bg-white focus:outline-none focus:border-[#D0021B] transition-colors">
+        </div>
+        <button type="submit" style="font-family: 'Outfit', sans-serif;"
+                class="w-full bg-[#D0021B] text-white py-4 font-black text-[16px] hover:bg-red-800 transition-colors tracking-wide">
+          Zaloguj się {% ikona "arrow-right" %}
+        </button>
+      </form>
+
+      {% if features.registration %}
+        <div class="flex items-center gap-4 my-6">
+          <div class="flex-1 h-px bg-gray-200"></div>
+          <span class="text-[12px] text-gray-600 font-bold uppercase tracking-widest">lub</span>
+          <div class="flex-1 h-px bg-gray-200"></div>
+        </div>
+        <div class="text-center">
+          <span class="text-[14px] text-gray-500">Nie masz jeszcze konta? </span>
+          <a href="{% url 'accounts:register' %}" class="dotyk text-[#D0021B] font-black text-[14px] hover:underline">
+            Zarejestruj się bezpłatnie
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

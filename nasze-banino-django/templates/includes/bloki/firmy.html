@@ -1,0 +1,26 @@
+{% load ikony odmiana %}{% comment %}
+Dział „Firmy i usługi" — wizytówki z katalogu, najlepiej oceniane pierwsze.
+{% endcomment %}
+<section class="max-w-7xl mx-auto px-4 py-10">
+  {% include "includes/section_head.html" with color="bg-[#3A4653]" title=blok.naglowek more_url=blok.adres_wiecej more_label=blok.etykieta_wiecej %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    {% for business in blok.pozycje %}
+      <a href="{{ business.get_absolute_url }}"
+         class="bg-white shadow-sm border border-gray-100 hover:shadow-md transition-all group block overflow-hidden">
+        <span class="block h-36 overflow-hidden bg-gray-200">
+          {% include "includes/obraz.html" with src=business.display_image alt=business.seo_alt tytul=business.seo_title klasa="w-full h-full object-cover" ikona=28 %}
+        </span>
+        <span class="block p-4">
+          <span class="text-[10px] font-bold text-[#0A1628] uppercase tracking-[0.18em] border-l-2 border-[#D0021B] pl-2 inline-block mb-2">{{ business.category.name }}</span>
+          <span class="block font-bold text-[16px] text-[#0A1628] leading-snug group-hover:text-[#D0021B] transition-colors"
+                style="font-family: 'Outfit', sans-serif;">{{ business.name }}</span>
+          <span class="block text-[13px] text-gray-500 mt-1">{% ikona "map-pin" rozmiar=13 %} {{ business.address }}</span>
+          <span class="flex items-center gap-2 mt-2 text-[12px] text-gray-600">
+            <span class="text-amber-700 font-bold tabular-nums">{{ business.rating_average|floatformat:1 }}</span>
+            <span>({{ business.rating_count }} {{ business.rating_count|odmien:"opinia,opinie,opinii" }})</span>
+          </span>
+        </span>
+      </a>
+    {% endfor %}
+  </div>
+</section>

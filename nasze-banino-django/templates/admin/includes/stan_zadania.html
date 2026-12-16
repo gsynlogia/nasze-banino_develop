@@ -1,0 +1,15 @@
+{% comment %}
+Stan zamówienia asystenta jako badge — jedno miejsce, wiele list.
+
+Powstało z uwagi Szymona z 2026-08-04: stan zapisany zwykłym tekstem w komórce tabeli
+jest niewidoczny, dopóki człowiek nie patrzy dokładnie w tę komórkę. Badge ma barwę
+znaczącą, kropkę, a przy pracy — ruch; świeżo zmieniony miga, żeby dało się zauważyć
+samą zmianę, nie tylko stan końcowy.
+
+Wymaga w kontekście `wpis` (obiekt ZadanieAsystenta). Klasy stanu biorą się z kodu
+`stan`, więc nowy stan w modelu wystarczy dopisać w `panel.css`.
+{% endcomment %}
+<span class="stan-badge stan-{{ wpis.stan }}{% if wpis.swiezo_skonczone %} stan-swiezy{% endif %}"
+      {% if wpis.pracuje %}role="status"{% endif %}>
+  <span class="stan-kropka" aria-hidden="true"></span>{{ wpis.get_stan_display }}
+</span>

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load tresc %}
+{% comment %}
+Strona informacyjna (O nas, Kontakt, Reklama, Regulamin, Prywatność). W szablonie
+React te pozycje w stopce były przyciskami bez działania — tutaj prowadzą do
+treści, którą redakcja pisze w panelu.
+{% endcomment %}
+
+{% block title %}{{ page.title }} — {{ site.site_name }}{% endblock %}
+{% block meta_description %}{{ page.lead|default:page.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-10">
+  {% include "includes/breadcrumb.html" with crumbs=crumbs %}
+  <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628] mb-2">{{ page.title }}</h1>
+  {% if page.lead %}<p class="text-gray-500 text-[15px] mb-6">{{ page.lead }}</p>{% endif %}
+  <div class="bg-white shadow-sm border border-gray-100 p-6 space-y-4">
+    <div class="tresc text-[15px] text-gray-700 leading-[1.75]">{{ page.body|tresc }}</div>
+  </div>
+</div>
+{% endblock %}

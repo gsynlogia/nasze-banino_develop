@@ -1,0 +1,595 @@
+/* Arkusz panelu administratora — jeden plik na cały panel.
+ *
+ * Panel nie korzysta z arkusza portalu (ma własny, z biblioteki unfold), więc te
+ * reguły są pisane ręcznie, nie budowane Tailwindem. Wchodzą na **każdą** stronę
+ * panelu przez `UNFOLD["STYLES"]`, żeby kursor, przejścia i okno potwierdzenia
+ * działały wszędzie, a nie tylko na ekranach, które o nie poprosiły.
+ *
+ * Zawartość: sygnały przy przeciąganiu kolejności, szyna z przyciskami wiersza,
+ * kursor i przejścia w całym panelu oraz okno potwierdzenia usunięcia. */
+.panel-wiersz-przeciagany {
+  cursor: grab;
+}
+.panel-wiersz-przeciagany:active {
+  cursor: grabbing;
+}
+.panel-w-ruchu {
+  opacity: 0.45;
+  outline: 2px dashed #d0021b;
+}
+#result_list.panel-kolejnosc-zapisana {
+  box-shadow: 0 0 0 2px rgb(5 150 105 / 0.45);
+}
+#result_list.panel-kolejnosc-bledna {
+  box-shadow: 0 0 0 2px rgb(208 2 27 / 0.6);
+}
+
+/* ── Wiersze formularza: uchwyt zostaje, pole z liczbą znika ─────────────────────
+   Rozkaz Szymona z 2026-08-02: kolejność ustawia się przeciąganiem, „a nie inputem".
+
+   Nie da się tego zrobić przełącznikiem `hide_ordering_field`: unfold rysuje uchwyt
+   w tej samej komórce co pole liczbowe, więc schowanie komórki chowa też uchwyt
+   (sprawdzone — uchwyt miał zerową szerokość i nie dawał się złapać). Zostawiamy
+   komórkę i usuwamy z niej samo pole.
+
+   Wartość kolejności jedzie z formularzem tak jak dotąd — pole jest ukryte, nie
+   usunięte. Wiersz świeżo dołożony („dodaj kolejny") nie ma jeszcze uchwytu, bo nie
+   ma czego przestawiać w bazie; jego numer nadaje zapis. */
+td.field-order input[name$='-order'],
+.field-order input[name$='-order'] {
+  display: none;
+}
+/* Komórka z uchwytem ma być wąska — bez pola liczbowego nie potrzebuje szerokości. */
+td.field-order {
+  width: 3rem;
+}
+/* Nagłówek kolumny „kolejność" nie ma już czego opisywać. */
+th.column-order {
+  font-size: 0;
+}
+
+/* ── Lewa szyna wiersza: uchwyt na górze, kosz pod nim ───────────────────────────
+   Uwaga Szymona z 2026-08-02: ikona usuwania zabierała osobną kolumnę i zwężała
+   edytor treści. Zbieramy oba przyciski wiersza w jedną wąską szynę po lewej —
+   uchwyt do przeciągania, a pod nim kosz. Edytor dostaje całą pozostałą szerokość.
+
+   Kolumna z koszem zostaje w tabeli (usunięcie jej z HTML-u wymagałoby kopiowania
+   szablonu biblioteki), ale przestaje zajmować miejsce: ma zerową szerokość, a sam
+   przycisk jest ustawiony bezwzględnie w szynie. */
+.form-row {
+  position: relative;
+}
+td.delete {
+  width: 0;
+  min-width: 0;
+  padding: 0;
+  border-left: 0;
+  border-right: 0;
+}
+/* Oba przyciski wiersza stoją w szynie jeden pod drugim, licząc od góry wiersza.
+   Uchwyt też ustawiamy bezwzględnie: gdyby został wyśrodkowany w pionie, przy
+   wysokim wierszu z edytorem trafiałby **pod** kosz zamiast nad niego. */
+td.field-order .cursor-move,
+td.field-order .cursor-not-allowed {
+  position: absolute;
+  left: 0.2rem;
+  top: 0.6rem;
+  /* Biblioteka wciąga uchwyt ujemnym marginesem — w szynie wyrównujemy go z koszem. */
+  margin: 0;
+}
+td.delete > label,
+td.delete > div {
+  position: absolute;
+  left: 0.2rem;
+  top: 3.2rem;
+}
+
+/* Uchwyt: **trzy rzędy po trzy kropki** (Szymon: „nie dwie kolumny po trzy wiersze,
+   tylko trzy na trzy"). Znak z zestawu Material, którego używa biblioteka, ma układ
+   2×3, więc podmieniamy go na `grip` z Lucide — tego samego zestawu, co ikony
+   portalu (licencja ISC).
+
+   Kształt wchodzi jako maska, nie jako obrazek: dzięki temu ikona bierze barwę
+   z `currentColor` i dalej reaguje na najechanie i na ciemny motyw panelu.
+   Zgodność kształtu z plikiem `lucide-static` pilnuje test `frontend/tests/panel.test.ts`. */
+td.field-order .material-symbols-outlined {
+  font-size: 0;
+  width: 22px;
+  height: 22px;
+  background-color: currentColor;
+  -webkit-mask: var(--ikona-uchwytu) center / contain no-repeat;
+  mask: var(--ikona-uchwytu) center / contain no-repeat;
+}
+:root {
+  --ikona-uchwytu: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='5' r='1'/%3E%3Ccircle cx='19' cy='5' r='1'/%3E%3Ccircle cx='5' cy='5' r='1'/%3E%3Ccircle cx='12' cy='12' r='1'/%3E%3Ccircle cx='19' cy='12' r='1'/%3E%3Ccircle cx='5' cy='12' r='1'/%3E%3Ccircle cx='12' cy='19' r='1'/%3E%3Ccircle cx='19' cy='19' r='1'/%3E%3Ccircle cx='5' cy='19' r='1'/%3E%3C/svg%3E");
+}
+/* Uchwyt siada u góry komórki, żeby kosz miał miejsce pod nim. */
+td.field-order > div {
+  align-items: flex-start;
+}
+
+/* ── Kursor i przejścia w całym panelu ───────────────────────────────────────────
+   Pytanie Szymona z 2026-08-02: czy animacje i kursory są „zarówno od strony frontu,
+   jak i backendu, z strony panelu klienta, jak i od strony panelu administratora".
+   Na portalu były, w panelu nie — więc te same dwie zasady obowiązują tu.
+
+   Jedna reguła zamiast dopisywania klas do setek elementów biblioteki. Element
+   wyłączony zostaje ze swoim kursorem: tam kliknięcie nic nie da i lepiej, żeby
+   było to widać. */
+button:not(:disabled),
+summary,
+label:has(input[type='checkbox']:not(:disabled)),
+label:has(input[type='radio']:not(:disabled)),
+[role='button']:not([aria-disabled='true']),
+a[href] {
+  cursor: pointer;
+}
+button:disabled,
+[aria-disabled='true'],
+.cursor-not-allowed,
+.cursor-not-allowed * {
+  cursor: not-allowed;
+}
+/* Uchwyt do przeciągania ma mówić „złap mnie", a nie „kliknij mnie". */
+.cursor-move {
+  cursor: grab;
+}
+.cursor-move:active {
+  cursor: grabbing;
+}
+
+/* Przejścia: barwy i obramowania zmieniają się miękko, tak jak na portalu.
+   Nie ruszamy `transform` ani `all` — przy przeciąganiu wierszy animowanie
+   przesunięcia sprawiałoby, że wiersz „dogania" kursor. */
+a,
+button,
+summary,
+input,
+select,
+textarea,
+.cursor-move {
+  transition-property: background-color, border-color, color, box-shadow, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  a,
+  button,
+  summary,
+  input,
+  select,
+  textarea,
+  .cursor-move {
+    transition: none;
+  }
+}
+
+/* ── Okno potwierdzenia usunięcia ────────────────────────────────────────────────
+   Pytanie Szymona z 2026-08-02: „czy jak użyję tego śmietnika, to pojawi się model
+   z rozmytym tłem z pytaniem, czy to usunąć". Wcześniej kliknięcie kosza po cichu
+   zaznaczało wiersz do usunięcia — bez pytania i bez wyraźnego znaku.
+
+   Używamy natywnego `<dialog>`: sam pilnuje ogniska klawiatury, zamyka się
+   klawiszem Escape i ma własne tło (`::backdrop`), które da się rozmyć. Mniej
+   kodu i lepsza obsługa z klawiatury niż własne okno na `<div>`. */
+.panel-pytanie {
+  border: 0;
+  padding: 0;
+  /* 🔴 Te cztery linijki **ustawiają okno na środku** i nie wolno ich skasować.
+     Modalne `<dialog>` przeglądarka centruje własnym `margin: auto`, ale panel stoi
+     na Tailwindzie, a jego preflight zeruje margines **każdemu** elementowi — razem
+     z `<dialog>`. Bez tego okno lądowało w lewym górnym rogu (zmierzone w Chrome:
+     x=0, y=0, margin 0px przy oknie 1400×900). `height: fit-content` jest częścią
+     tego samego mechanizmu: pionowe `margin: auto` centruje tylko wtedy, gdy
+     wysokość nie jest `auto`. */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  width: min(34rem, calc(100vw - 2.5rem));
+  background: transparent;
+  opacity: 0;
+  transform: translateY(-0.75rem) scale(0.97);
+  transition: opacity 180ms ease, transform 180ms ease, overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+.panel-pytanie[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+@starting-style {
+  .panel-pytanie[open] {
+    opacity: 0;
+    transform: translateY(-0.75rem) scale(0.97);
+  }
+}
+.panel-pytanie::backdrop {
+  background: rgb(10 22 40 / 0.45);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 180ms ease, display 180ms allow-discrete, overlay 180ms allow-discrete;
+}
+.panel-pytanie[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .panel-pytanie[open]::backdrop {
+    opacity: 0;
+  }
+}
+.panel-pytanie-wnetrze {
+  background: #fff;
+  border-radius: 0.875rem;
+  box-shadow: 0 20px 45px rgb(10 22 40 / 0.25);
+  padding: 1.75rem;
+  color: #0a1628;
+}
+.panel-pytanie-tytul {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  margin-bottom: 0.625rem;
+}
+/* Treść przewija się osobno, żeby długi akapit nie zepchnął przycisków poza ekran. */
+.panel-pytanie-tresc {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: #52525b;
+  margin-bottom: 1.5rem;
+  max-height: 40vh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.panel-pytanie-przyciski {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.panel-pytanie-przycisk {
+  border-radius: 0.5rem;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.panel-pytanie-anuluj {
+  border: 1px solid #e4e4e7;
+  background: #fff;
+  color: #3f3f46;
+}
+.panel-pytanie-anuluj:hover {
+  background: #f4f4f5;
+}
+.panel-pytanie-usun {
+  background: #dc2626;
+  color: #fff;
+}
+.panel-pytanie-usun:hover {
+  background: #b91c1c;
+}
+/* Wiersz zaznaczony do usunięcia ma to pokazywać, a nie tylko „coś się zmieniło". */
+.panel-wiersz-do-usuniecia {
+  opacity: 0.5;
+  outline: 2px dashed #dc2626;
+  outline-offset: -2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .panel-pytanie-wnetrze {
+    background: #18181b;
+    color: #e4e4e7;
+  }
+  .panel-pytanie-tresc {
+    color: #a1a1aa;
+  }
+  .panel-pytanie-anuluj {
+    background: #27272a;
+    border-color: #3f3f46;
+    color: #e4e4e7;
+  }
+  .panel-pytanie-anuluj:hover {
+    background: #3f3f46;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Widoczna praca asystenta: stany w badżach, pasek pracy, migotanie po zmianie.
+
+   🔴 Powstało po uwadze Szymona z 2026-08-04: „żebym wiedział, że ta strona żyje,
+   pracuje, funkcjonuje". Wcześniej stan zmieniał się w komórce tabeli zwykłym
+   tekstem — nie do zauważenia, jeśli człowiek nie patrzył dokładnie w to miejsce.
+
+   Barwy są tu **znaczące**, nie ozdobne (praca / gotowe / pusto / błąd), więc zakaz
+   domyślnych odcieni z reguły 9 ich nie dotyczy. Ozdobne barwy panelu nadal biorą
+   się z palety marki.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.stan-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.stan-kropka {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: currentColor;
+  flex: 0 0 auto;
+}
+.stan-w_toku {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+.stan-gotowe {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+}
+.stan-puste {
+  background: #e5e7eb;
+  border-color: #9ca3af;
+  color: #374151;
+}
+.stan-blad {
+  background: #fee2e2;
+  border-color: #dc2626;
+  color: #991b1b;
+}
+
+/* Kropka przy pracy pulsuje. Ruch jest tu jedyną rzeczą, która na pewno wpada
+   w oko bez czytania — a odświeżenie strony i tak przychodzi co kilka sekund. */
+.stan-w_toku .stan-kropka {
+  animation: stan-puls 1.1s ease-in-out infinite;
+}
+@keyframes stan-puls {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.35; }
+}
+
+/* Świeżo zmieniony stan miga raz, przechodząc z barwy pracy na swoją własną.
+   Dzięki temu po odświeżeniu widać, **że coś się właśnie zmieniło**, a nie tylko
+   jaki jest stan końcowy. */
+.stan-swiezy {
+  animation: stan-zmiana 1.6s ease-out 2;
+}
+@keyframes stan-zmiana {
+  0% { background: #fef3c7; border-color: #f59e0b; box-shadow: 0 0 0 0 rgb(245 158 11 / 0.7); }
+  60% { box-shadow: 0 0 0 0.6rem rgb(245 158 11 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(245 158 11 / 0); }
+}
+.panel-wiersz-swiezy {
+  animation: wiersz-zmiana 2.4s ease-out 1;
+}
+@keyframes wiersz-zmiana {
+  0% { background: #fef3c7; }
+  100% { background: transparent; }
+}
+
+/* Pasek pracy: nieokreślony postęp. Asystent nie umie powiedzieć „jestem na 40%",
+   bo research idzie w jednym zapytaniu do modelu — więc pasek mówi „trwa", a nie
+   udaje wiedzy, której nie ma. */
+.pasek-pracy {
+  position: relative;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: #fde68a;
+  overflow: hidden;
+}
+.pasek-pracy::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  border-radius: 999px;
+  background: #d97706;
+  animation: pasek-suwak 1.6s ease-in-out infinite;
+}
+@keyframes pasek-suwak {
+  0% { left: -40%; }
+  100% { left: 100%; }
+}
+
+/* Wirujące kółko przy przycisku — natychmiastowa odpowiedź na kliknięcie, jeszcze
+   przed odpowiedzią serwera. Bez tego jedyną informacją, że kliknięcie doszło,
+   było przeładowanie strony po sekundzie. */
+.wirnik {
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 999px;
+  animation: wirnik-obrot 0.7s linear infinite;
+}
+@keyframes wirnik-obrot {
+  to { transform: rotate(360deg); }
+}
+
+/* Szkielet wiersza: miejsce artykułu, który właśnie powstaje. Pokazuje, gdzie ma
+   się pojawić wynik, zamiast zostawiać puste pole i pytanie „czy on w ogóle liczy". */
+.szkielet {
+  height: 0.9rem;
+  border-radius: 0.25rem;
+  background: linear-gradient(90deg, #e4e4e7 25%, #f4f4f5 50%, #e4e4e7 75%);
+  background-size: 200% 100%;
+  animation: szkielet-blysk 1.4s linear infinite;
+}
+@keyframes szkielet-blysk {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Podgląd obrazu w formularzu artykułu. Bez niego redaktor nie wie, jaka grafika
+   jest przypięta — widzi tylko nazwę pliku. */
+.podglad-obrazu {
+  display: block;
+  max-width: 22rem;
+  width: 100%;
+  height: auto;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.25rem;
+}
+.podglad-obrazu-opis {
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  color: #71717a;
+  max-width: 22rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Kto wyłączył animacje w systemie, dostaje stan bez ruchu — barwa i tekst
+     wystarczą, a ruch bywa dla części osób męczący albo wręcz szkodliwy. */
+  .stan-w_toku .stan-kropka,
+  .stan-swiezy,
+  .panel-wiersz-swiezy,
+  .pasek-pracy::after,
+  .wirnik,
+  .szkielet {
+    animation: none;
+  }
+  .pasek-pracy::after { width: 100%; }
+}
+
+@media (prefers-color-scheme: dark) {
+  /* W ciemnym panelu jasna płachta byłaby oślepiająca — tam wraca ciemne tło. */
+  .panel-obraz::backdrop {
+    background: rgb(9 9 11 / 0.82);
+  }
+  .panel-obraz-opis {
+    color: #e4e4e7;
+  }
+  .panel-obraz-zamknij {
+    background: #27272a;
+    border-color: #3f3f46;
+    color: #f4f4f5;
+  }
+  .stan-w_toku { background: #451a03; border-color: #b45309; color: #fcd34d; }
+  .stan-gotowe { background: #052e16; border-color: #15803d; color: #86efac; }
+  .stan-puste { background: #27272a; border-color: #52525b; color: #d4d4d8; }
+  .stan-blad { background: #450a0a; border-color: #b91c1c; color: #fca5a5; }
+  .pasek-pracy { background: #451a03; }
+  .szkielet { background: linear-gradient(90deg, #27272a 25%, #3f3f46 50%, #27272a 75%); background-size: 200% 100%; }
+  @keyframes wiersz-zmiana { 0% { background: #451a03; } 100% { background: transparent; } }
+  .podglad-obrazu { border-color: #3f3f46; }
+  .podglad-obrazu-opis { color: #a1a1aa; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Duży podgląd obrazu w oknie modalnym.
+
+   Uwaga Szymona z 2026-08-05: „po kliknięciu on powinien się pojawić w dużym
+   modalu (…) model ma przysłaniać również wszystko poprzez rozmycie. Mam widzieć
+   sam modal z tym zdjęciem."
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Miniatura staje się przyciskiem — inaczej podgląd istniałby tylko dla myszy. */
+.panel-obraz-otwieracz {
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  line-height: 0;
+  border-radius: 0.25rem;
+}
+.panel-obraz-otwieracz:focus-visible {
+  outline: 2px solid #d0021b;
+  outline-offset: 2px;
+}
+
+.panel-obraz {
+  /* Te cztery linijki ustawiają okno na środku i nie wolno ich skasować — Tailwind
+     zeruje `margin` każdemu elementowi, także `<dialog>`, i bez nich okno ląduje
+     w lewym górnym rogu. Ta sama pułapka co przy oknie pytania. */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  width: fit-content;
+  max-width: calc(100vw - 3rem);
+  max-height: calc(100vh - 3rem);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+}
+.panel-obraz::backdrop {
+  /* 🔴 Rozmycie **całej** strony da się zrobić tylko tutaj. Filtr założony na `<body>`
+     tworzy nowy kontekst nakładania i wyrzuciłby razem z tłem samo okno. Ciemna
+     powłoka pod rozmyciem jest po to, żeby zdjęcie na jasnym panelu miało kontrast. */
+  /* 🔴 Tło **białe**, nie czarne — rozkaz Szymona z 2026-08-05: ciemna powłoka zostaje
+     w powiększeniu zdjęć na portalu (galeria), a panel administratora jest jasny i czarna
+     płachta wyglądała w nim jak awaria. Krycie i promień z pomiaru na zrzucie: przy
+     mniejszych wartościach kształty panelu nadal prześwitywały, a życzenie brzmiało
+     „mam widzieć sam modal z tym zdjęciem". */
+  background: rgb(250 250 250 / 0.82);
+  backdrop-filter: blur(18px) saturate(0.6);
+}
+.panel-obraz-plik {
+  display: block;
+  max-width: calc(100vw - 3rem);
+  /* Miejsce na podpis pod zdjęciem — bez tego wysoki obraz wypychał go za ekran. */
+  max-height: calc(100vh - 6rem);
+  width: auto;
+  height: auto;
+  border-radius: 0.25rem;
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.5);
+  background: #18181b;
+}
+.panel-obraz-opis {
+  margin: 0.6rem auto 0;
+  max-width: 42rem;
+  /* Ciemny tekst, bo tło okna jest jasne. */
+  color: #27272a;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  text-align: center;
+}
+.panel-obraz-zamknij {
+  position: absolute;
+  top: -0.75rem;
+  right: -0.75rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  /* Obwódka, bo na jasnym tle biały krążek zniknąłby. */
+  border: 1px solid #d4d4d8;
+  border-radius: 999px;
+  background: #fff;
+  color: #18181b;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 0.4);
+}
+.panel-obraz-zamknij:hover {
+  background: #fff;
+}
+.panel-obraz-zamknij:focus-visible {
+  outline: 2px solid #d0021b;
+  outline-offset: 2px;
+}
+
+/* Na wąskim ekranie krzyżyk nie może wystawać za krawędź. */
+@media (max-width: 640px) {
+  .panel-obraz-zamknij {
+    top: 0.4rem;
+    right: 0.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel-obraz[open] {
+    animation: obraz-wejscie 0.18s ease-out;
+  }
+  @keyframes obraz-wejscie {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}

@@ -1,0 +1,71 @@
+{% load ikony %}{% comment %}
+Granatowy panel marki na stronach logowania i rejestracji — odpowiednik
+komponentu `AuthBrandPanel`. Jeden plik zamiast dwóch kopii, bo obie strony
+pokazują dokładnie to samo.
+{% endcomment %}
+<div class="hidden lg:flex flex-col bg-[#0A1628] text-white relative overflow-hidden" style="min-height: 100vh;">
+  {% comment %}
+  Zdjęcie tła jest ozdobą i przychodzi z zewnętrznego serwisu, więc tym bardziej
+  idzie przez wspólny szablon obrazka: gdy serwis nie odpowie, zostaje granatowe
+  tło z zastępnikiem, a nie połamana ikonka na całą wysokość ekranu.
+  {% endcomment %}
+  {% include "includes/obraz.html" with src="https://images.unsplash.com/photo-1747057582469-4781f9c6a922?w=900&h=600&fit=crop&auto=format" alt=site.site_name klasa="absolute inset-0 w-full h-full object-cover opacity-20" ikona=48 %}
+  <div class="relative flex flex-col h-full p-10">
+    <a href="{% url 'core:home' %}" class="flex-shrink-0">
+      {% include "includes/logo.html" with inverted=True %}
+    </a>
+    <div class="flex-1 flex flex-col justify-center py-10">
+      <div class="w-1 h-12 bg-[#D0021B] mb-6"></div>
+      <h2 style="font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 2rem;" class="leading-tight mb-4">
+        Bądź na bieżąco<br>z Baninem
+      </h2>
+      <p class="text-blue-200 text-[15px] leading-relaxed mb-8">
+        Dołącz do tysięcy mieszkańców, którzy codziennie śledzą lokalne wiadomości, ogłoszenia i wydarzenia.
+      </p>
+      <div class="space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-white/10 flex items-center justify-center text-xl flex-shrink-0">{% ikona "newspaper" rozmiar=20 %}</div>
+          <div>
+            <div class="font-bold text-[14px]">Wiadomości lokalne</div>
+            <div class="text-blue-400 text-[12px]">Zawsze pierwsze</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-white/10 flex items-center justify-center text-xl flex-shrink-0">{% ikona "pin" rozmiar=20 %}</div>
+          <div>
+            <div class="font-bold text-[14px]">Ogłoszenia bez prowizji</div>
+            <div class="text-blue-400 text-[12px]">Bezpłatne przez {{ site.listing_free_days }} dni</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-white/10 flex items-center justify-center text-xl flex-shrink-0">{% ikona "star" rozmiar=20 %}</div>
+          <div>
+            <div class="font-bold text-[14px]">Oceniaj lokalne firmy</div>
+            <div class="text-blue-400 text-[12px]">Twoja opinia ma znaczenie</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-white/10 flex items-center justify-center text-xl flex-shrink-0">{% ikona "message-circle" rozmiar=20 %}</div>
+          <div>
+            <div class="font-bold text-[14px]">Forum mieszkańców</div>
+            <div class="text-blue-400 text-[12px]">Dyskutuj, pytaj, pomagaj</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="flex gap-6 text-center border-t border-white/10 pt-6">
+      <div>
+        <div class="font-black text-xl text-white" style="font-family: 'Outfit', sans-serif;">12 000+</div>
+        <div class="text-blue-400 text-[11px]">mieszkańców</div>
+      </div>
+      <div>
+        <div class="font-black text-xl text-white" style="font-family: 'Outfit', sans-serif;">{{ business_count }}</div>
+        <div class="text-blue-400 text-[11px]">firm</div>
+      </div>
+      <div>
+        <div class="font-black text-xl text-white" style="font-family: 'Outfit', sans-serif;">{{ event_count }}</div>
+        <div class="text-blue-400 text-[11px]">wydarzeń</div>
+      </div>
+    </div>
+  </div>
+</div>

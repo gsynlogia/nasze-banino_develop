@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load ikony odmiana %}
+{% comment %}
+Forum mieszkańców — przeniesione 1:1 z komponentu `ForumPage`: siatka kafelków
+kategorii, fioletowa gama wątków i prawa kolumna z zaproszeniem oraz banerami.
+
+Kafelki kategorii w szablonie React są martwymi przyciskami. Tutaj filtrują
+listę wątków — wygląd ten sam, a klikanie ma sens.
+{% endcomment %}
+
+{% block title %}Forum Mieszkańców — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+  <div class="flex items-start justify-between mb-8 flex-wrap gap-4">
+    <div>
+      <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628] mb-1">Forum Mieszkańców</h1>
+      <p class="text-gray-500 text-[14px]">Pytania i rozmowy mieszkańców Banina oraz gminy Żukowo</p>
+    </div>
+    {% if user.is_authenticated and user.is_client %}
+      <a href="{% url 'forum:thread_create' %}"
+         class="bg-[#0A1628] text-white px-5 py-2.5 text-[14px] font-bold hover:bg-blue-950 transition-colors">+ Nowy wątek</a>
+    {% else %}
+      <a href="{% url 'accounts:login' %}?next={% url 'forum:thread_create' %}"
+         class="bg-[#0A1628] text-white px-5 py-2.5 text-[14px] font-bold hover:bg-blue-950 transition-colors">+ Nowy wątek</a>
+    {% endif %}
+  </div>
+
+  {% comment %}
+  Indeks działów. Stała tu siatka sześciu kafelków z ikoną w kolorowym kwadracie,
+  nazwą i liczbą pod spodem, wszystko wyśrodkowane — czyli układ, który sztuczna
+  inteligencja stawia na każdej stronie (uwaga Szymona z 2026-08-03). Teraz dział
+  jest **wierszem indeksu**: kreska w barwie działu przy krawędzi, ikona w tej samej
+  barwie, nazwa i liczba wątków w jednej linii. Wybrany dział ma kreskę szerszą
+  i tło, więc widać go bez patrzenia na obwódkę.
+  {% endcomment %}
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 mb-8 border-y border-gray-200 divide-x divide-gray-200">
+    {% for category in categories %}
+      <a href="{% if active_category == category.slug %}{% url 'forum:list' %}{% else %}?kategoria={{ category.slug }}{% endif %}"
+         class="group flex items-center gap-2.5 px-3 py-3 bg-white hover:bg-[#0A1628]/4 transition-colors border-t-2 {% if active_category == category.slug %}border-t-[#D0021B] bg-[#D0021B]/4{% else %}border-t-transparent{% endif %}"
+         {% if active_category == category.slug %}aria-current="page"{% endif %}>
+        <span class="{{ category.color_class }} w-0.5 self-stretch flex-shrink-0"></span>
+        <span class="text-[#0A1628]/45 group-hover:text-[#D0021B] transition-colors flex-shrink-0">{% ikona category.icon rozmiar=16 %}</span>
+        <span class="min-w-0">
+          <span class="block font-bold text-[#0A1628] text-[13px] leading-tight group-hover:text-[#D0021B] transition-colors truncate" style="font-family: 'Outfit', sans-serif;">{{ category.name }}</span>
+          <span class="block text-[11px] text-gray-600 tabular-nums">{{ category.thread_count }} {{ category.thread_count|odmien:"wątek,wątki,wątków" }}</span>
+        </span>
+      </a>
+    {% endfor %}
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="lg:col-span-2">
+      {% include "includes/section_head.html" with color="bg-[#0A1628]" title="Ostatnie dyskusje" %}
+      <div class="space-y-3">
+        {% for thread in threads %}
+          <a href="{{ thread.get_absolute_url }}"
+             class="w-full bg-white p-5 shadow-sm hover:shadow-md transition-shadow cursor-pointer group border border-gray-100 text-left block">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 bg-[#0A1628] flex items-center justify-center text-white font-black flex-shrink-0"
+                   style="font-family: 'Outfit', sans-serif;">{{ thread.author_label|first|upper }}</div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-1 flex-wrap">
+                  <span class="text-[10px] font-bold text-[#0A1628] uppercase tracking-[0.16em] border-l-2 border-[#D0021B] pl-2">{{ thread.category.name }}</span>
+                  {% if thread.is_hot %}<span class="text-[10px] font-bold text-[#D0021B] uppercase tracking-[0.16em]">Żywa dyskusja</span>{% endif %}
+                  {% if thread.is_locked %}<span class="text-[10px] font-bold text-gray-600 bg-gray-100 px-2 py-0.5 uppercase">Zamknięty</span>{% endif %}
+                </div>
+                <h3 class="font-bold text-[15px] text-[#0A1628] group-hover:text-[#D0021B] transition-colors leading-snug"
+                    style="font-family: 'Outfit', sans-serif;">{{ thread.title }}</h3>
+                <div class="flex items-center gap-x-3 gap-y-1 flex-wrap text-[12px] text-gray-600 mt-2">
+                  <span class="font-medium text-gray-600">@{{ thread.author_label }}</span>
+                  <span>·</span><span>{% ikona "message-circle" %} {{ thread.reply_count }} odpowiedzi</span>
+                  <span>·</span><span>{% ikona "eye" %} {{ thread.view_count }}</span>
+                  <span>·</span><span>{{ thread.created_at|timesince }} temu</span>
+                </div>
+              </div>
+            </div>
+          </a>
+        {% empty %}
+          <p class="text-gray-500">Brak wątków w tej kategorii.</p>
+        {% endfor %}
+      </div>
+      {% include "includes/pagination.html" %}
+    </div>
+    <div class="space-y-5">
+      <div class="bg-[#0A1628] p-5 text-white">
+        <h3 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-lg mb-2">Masz pytanie do sąsiadów?</h3>
+        <p class="text-gray-600 text-[14px] mb-4">Załóż wątek — odpowiadają mieszkańcy Banina i okolic.</p>
+        {% if user.is_authenticated and user.is_client %}
+          <a href="{% url 'forum:thread_create' %}"
+             class="bg-white text-[#0A1628] w-full py-2.5 font-black text-[14px] hover:bg-gray-100 transition-colors block text-center">Napisz wątek</a>
+        {% else %}
+          <a href="{% url 'accounts:register' %}"
+             class="bg-white text-[#0A1628] w-full py-2.5 font-black text-[14px] hover:bg-gray-100 transition-colors block text-center">Zarejestruj się</a>
+        {% endif %}
+      </div>
+      {% include "includes/banner_rectangle.html" %}
+      {% include "includes/banner_half_page.html" %}
+    </div>
+  </div>
+</div>
+{% endblock %}

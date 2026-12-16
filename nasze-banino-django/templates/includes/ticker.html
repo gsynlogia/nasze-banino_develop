@@ -1,0 +1,34 @@
+{% comment %}
+Pasek pilnych informacji — zawartość górnego czerwonego paska.
+
+Dwie rzeczy, które warto wiedzieć:
+
+1. **Nie ma tu ikony rozdzielającej.** Szablon React stawiał między nagłówkami
+   romb `◆`. Rozkaz Szymona z 2026-08-02: usunąć. Nagłówki rozdziela odstęp,
+   a to i tak jedyne, co robił ten znak — nie znaczył nic.
+
+2. **Treść jest podwojona, a każda połowa jest osobną grupą.** Animacja przesuwa
+   tor o dokładnie połowę jego szerokości, więc druga grupa wjeżdża w miejsce
+   pierwszej i ruch jest bez szwu. Wcześniej odstęp `gap` liczył się także między
+   grupami, więc połowa szerokości nie wypadała na styku i pasek „przeskakiwał"
+   po każdym obiegu.
+{% endcomment %}
+<span class="bg-white text-[#D0021B] font-black text-[9px] px-2.5 py-0.5 uppercase tracking-widest flex-shrink-0">Pilne</span>
+<div class="overflow-hidden flex-1">
+  <div class="ticker-track">
+    <div class="ticker-group" aria-hidden="false">
+      {% for article in ticker_articles %}
+        <span class="font-medium opacity-95">{{ article.title }}</span>
+      {% endfor %}
+    </div>
+    {% comment %}
+    Kopia dla płynności ruchu. Dla czytnika ekranu ukryta — ta sama lista
+    przeczytana dwa razy brzmi jak dwa razy tyle wiadomości.
+    {% endcomment %}
+    <div class="ticker-group" aria-hidden="true">
+      {% for article in ticker_articles %}
+        <span class="font-medium opacity-95">{{ article.title }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,113 @@
+{% load ikony odmiana %}{% comment %}
+Podpowiedzi pod polem szukania w nagłówku — 1:1 z rozwijaną listą komponentu
+`HeaderWithSearch` w szablonie React. Pusty fragment przy zapytaniu krótszym
+niż trzy znaki wygasza listę bez żadnego kodu w przeglądarce.
+{% endcomment %}
+{% if is_open %}
+<div class="absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 shadow-xl z-[200] max-h-[480px] overflow-y-auto">
+  {% if not has_results %}
+    <div class="px-4 py-8 text-center text-[13px] text-gray-600">Brak wyników dla „{{ query }}"</div>
+  {% else %}
+    {% if sections.articles %}
+      <div>
+        <div class="px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-gray-600 bg-gray-50 border-b border-gray-100">Wiadomości</div>
+        {% for article in sections.articles %}
+          <a href="{{ article.get_absolute_url }}" class="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-red-50 border-b border-gray-50 text-left transition-colors">
+            {% include "includes/obraz.html" with src=article.display_image alt=article.seo_alt tytul=article.seo_title klasa="w-12 h-9 object-cover flex-shrink-0" ikona=14 %}
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-[13px] text-[#0A1628] line-clamp-1">{{ article.title }}</div>
+              <div class="text-[11px] text-gray-600">{{ article.category.name }} · {{ article.published_at|date:"j M Y" }}</div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if sections.businesses %}
+      <div>
+        <div class="px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-gray-600 bg-gray-50 border-b border-gray-100">Firmy</div>
+        {% for business in sections.businesses %}
+          <a href="{{ business.get_absolute_url }}" class="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-red-50 border-b border-gray-50 text-left transition-colors">
+            <div class="w-9 h-9 bg-[#0A1628] flex items-center justify-center text-white font-black text-sm flex-shrink-0">{{ business.name|first }}</div>
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-[13px] text-[#0A1628] line-clamp-1">{{ business.name }}</div>
+              <div class="text-[11px] text-gray-600">{{ business.category.name }} · {% ikona "star" rozmiar=11 %} {{ business.rating_average }}</div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if sections.listings %}
+      <div>
+        <div class="px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-gray-600 bg-gray-50 border-b border-gray-100">Ogłoszenia</div>
+        {% for listing in sections.listings %}
+          <a href="{{ listing.get_absolute_url }}" class="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-red-50 border-b border-gray-50 text-left transition-colors">
+            {% with photo=listing.photos.first %}
+              {% if photo %}
+                {% include "includes/obraz.html" with src=photo.display_image alt=photo.seo_alt|default:listing.title tytul=photo.seo_title klasa="w-9 h-9 object-cover flex-shrink-0" ikona=12 %}
+              {% else %}
+                <div class="w-9 h-9 bg-orange-100 flex items-center justify-center text-orange-500 text-lg flex-shrink-0">{% ikona "pin" rozmiar=18 %}</div>
+              {% endif %}
+            {% endwith %}
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-[13px] text-[#0A1628] line-clamp-1">{{ listing.title }}</div>
+              <div class="text-[11px] text-[#D0021B] font-bold">{{ listing.price_label }}</div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if sections.events %}
+      <div>
+        <div class="px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-gray-600 bg-gray-50 border-b border-gray-100">Kalendarz</div>
+        {% for event in sections.events %}
+          <a href="{{ event.get_absolute_url }}" class="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-red-50 border-b border-gray-50 text-left transition-colors">
+            <div class="w-9 h-9 bg-[#1B5E4B] flex items-center justify-center text-white text-lg flex-shrink-0">{% ikona "calendar" rozmiar=18 %}</div>
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-[13px] text-[#0A1628] line-clamp-1">{{ event.title }}</div>
+              <div class="text-[11px] text-gray-600">{{ event.starts_at|date:"j M" }} · {{ event.location }}</div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if sections.threads %}
+      <div>
+        <div class="px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-gray-600 bg-gray-50 border-b border-gray-100">Forum</div>
+        {% for thread in sections.threads %}
+          <a href="{{ thread.get_absolute_url }}" class="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-red-50 border-b border-gray-50 text-left transition-colors">
+            <div class="w-9 h-9 bg-[#0A1628] flex items-center justify-center text-white text-lg flex-shrink-0">{% ikona "message-circle" rozmiar=18 %}</div>
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-[13px] text-[#0A1628] line-clamp-1">{{ thread.title }}</div>
+              <div class="text-[11px] text-gray-600">{{ thread.category.name }} · {{ thread.reply_count }} odp.</div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if sections.albums %}
+      <div>
+        <div class="px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-gray-600 bg-gray-50 border-b border-gray-100">Galeria</div>
+        {% for album in sections.albums %}
+          <a href="{{ album.get_absolute_url }}" class="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-red-50 border-b border-gray-50 text-left transition-colors">
+            {% include "includes/obraz.html" with src=album.display_cover alt=album.seo_alt tytul=album.seo_title klasa="w-12 h-9 object-cover flex-shrink-0" ikona=14 %}
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-[13px] text-[#0A1628] line-clamp-1">{{ album.title }}</div>
+              <div class="text-[11px] text-gray-600">{{ album.photo_count }} {{ album.photo_count|odmien:"zdjęcie,zdjęcia,zdjęć" }}</div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <a href="{% url 'search:results' %}?q={{ query|urlencode }}"
+       class="block w-full px-4 py-3 text-center text-[13px] text-[#D0021B] font-bold hover:bg-red-50 border-t border-gray-200 transition-colors">
+      Zobacz wszystkie wyniki dla „{{ query }}" {% ikona "arrow-right" rozmiar=13 %}
+    </a>
+  {% endif %}
+</div>
+{% endif %}

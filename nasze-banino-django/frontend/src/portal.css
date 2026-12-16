@@ -1,0 +1,807 @@
+@import 'tailwindcss';
+
+/* Arkusz Leafletu (mapy). Wchodzi tu, a nie osobnym plikiem, bo portal ma jeden
+   arkusz i jedno żądanie. Waży ~14 kB przed spakowaniem. */
+@import '../node_modules/leaflet/dist/leaflet.css';
+
+/* Tailwind 4 skanuje klasy w podanych katalogach. Bez tego arkusz zawiera tylko
+   klasy widziane obok pliku CSS, a szablony Django zostają bez stylów. */
+@source '../src/**/*.ts';
+/* Barwy wybierane w panelu administratora (kolor plakietki kategorii, kafelka
+   forum, tło kreacji reklamowej) siedzą w bazie, a nie w szablonie — Tailwind
+   sam by ich nie zobaczył i nie trafiłyby do arkusza. Plik jest generowany
+   z `apps/core/palety.py` przez `tools/zbuduj_palete.py`. */
+@source './klasy-palety.txt';
+/* Treść startowa portalu (seeder) i wartości domyślne modeli też trzymają klasy
+   wyglądu w Pythonie. Bez tego wiersza kreacja reklamowa wgrana seederem miała
+   przezroczyste tło, bo jej klasa nie występowała w żadnym szablonie. */
+@source '../../apps/**/*.py';
+@source '../../templates/**/*.html';
+@source '../../apps/**/templates/**/*.html';
+
+/* Motyw przeniesiony 1:1 z arkusza pierwotnego szablonu React. */
+@theme {
+  --font-display: 'Outfit', sans-serif;
+  --font-sans: 'Inter', sans-serif;
+  --color-nb-red: #D0021B;
+  --color-nb-navy: #0A1628;
+  --color-nb-blue: #1565C0;
+}
+
+/* Dostępność czytania: rozmiar tekstu, kontrast, motyw jasny i ciemny.
+   Osobny plik, bo to jeden zamknięty temat i kilkaset wierszy. */
+@import './dostepnosc.css';
+
+@layer base {
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f2f4f8;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Outfit', sans-serif;
+  }
+}
+
+.font-display {
+  font-family: 'Outfit', sans-serif;
+}
+
+/* Ikony Lucide w jednej linii z tekstem.
+
+   Tailwind w warstwie `preflight` ustawia `svg { display: block }` — sensowne dla
+   obrazków, zgubne dla ikony wplecionej w zdanie: blokowy element schodzi pod tekst.
+   Tak wyglądał pasek pilnych wiadomości i połowa plakietek: napis, a ikona linijkę
+   niżej. Jedna reguła w jednym miejscu naprawia to wszędzie, bez dopisywania klas
+   do stu wywołań znacznika `{% ikona %}`.
+
+   `vertical-align: -0.125em` to ta sama korekta, jakiej używają zestawy ikon
+   czcionkowych — środek znaku ląduje na wysokości środka małej litery.
+   `flex-shrink: 0` chroni ikonę przed zgnieceniem w wąskim wierszu flex. */
+.lucide,
+.marka {
+  display: inline-block;
+  vertical-align: -0.125em;
+  flex-shrink: 0;
+}
+
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* Tor przewijania pilnych wiadomości.
+
+   Dwie identyczne grupy i przesunięcie o połowę szerokości toru — druga grupa
+   wjeżdża dokładnie tam, gdzie była pierwsza, więc ruch jest ciągły. Odstęp
+   między nagłówkami należy do grupy (`gap` + `padding-right`), a nie do toru:
+   gdyby był na torze, liczyłby się także na styku grup i połowa szerokości nie
+   wypadałaby na szwie. To był ten „przeskok" po każdym obiegu.
+
+   Zatrzymanie pod kursorem jest po to, żeby dało się przeczytać nagłówek,
+   który właśnie przejeżdża. */
+.ticker-track {
+  /* 🔴 Czas obiegu liczy skrypt z szerokości nagłówków (`modules/pasek-pilnych.ts`),
+     bo przy **stałym** czasie tempo zależy od tego, ile jest treści: każdy dopisany
+     nagłówek przyspieszał pasek. Zmierzone: po naprawie szerokości toru pasek przeszedł
+     z 7 na 72 px/s, a po dołożeniu ośmiu wiadomości do treści startowej grupa wzrosła
+     z 1996 do 3223 px — i przyspieszył jeszcze o 61 %.
+
+     Wartość zapasowa 110 s jest dla strony bez JavaScriptu; przy dzisiejszej treści
+     wypada blisko docelowych 30 px/s. */
+  animation: ticker var(--ticker-czas, 110s) linear infinite;
+  display: flex;
+  white-space: nowrap;
+  will-change: transform;
+  /* 🔴 `width: max-content` jest tu **warunkiem poprawności animacji**, nie ozdobą.
+     Przesunięcie `-50%` liczy się od szerokości **tego** elementu. Bez tej reguły
+     tor jako dziecko wąskiego kadru dostawał szerokość kadru (662 px zamiast 3992 px),
+     więc przejeżdżał 331 px i wracał skokiem — to był ten „przeskok", który Szymon
+     widział po każdym obiegu. Z `max-content` połowa toru równa się dokładnie jednej
+     grupie nagłówków, czyli druga grupa wjeżdża tam, gdzie stała pierwsza. */
+  width: max-content;
+}
+.ticker-track:hover {
+  animation-play-state: paused;
+}
+.ticker-group {
+  display: flex;
+  flex-shrink: 0;
+  gap: 3rem;
+  padding-right: 3rem;
+}
+
+/* Osoby, które ustawiły w systemie „ogranicz animacje", nie mają czego oglądać:
+   pasek stoi i pokazuje pierwszą grupę nagłówków. */
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+}
+
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* dual range slider */
+.dual-range {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  -webkit-appearance: none; appearance: none;
+  background: transparent; pointer-events: none; outline: none;
+}
+.dual-range::-webkit-slider-runnable-track { background: transparent; }
+.dual-range::-moz-range-track { background: transparent; }
+.dual-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 20px; height: 20px; border-radius: 0;
+  pointer-events: all; cursor: grab; opacity: 0;
+}
+.dual-range::-moz-range-thumb {
+  width: 20px; height: 20px; border: none; border-radius: 0;
+  pointer-events: all; cursor: grab; opacity: 0; background: transparent;
+}
+.dual-range:active::-webkit-slider-thumb { cursor: grabbing; }
+.dual-range:active::-moz-range-thumb { cursor: grabbing; }
+
+/* Alpine: element z x-cloak nie mruga przed inicjalizacją. */
+/* Podwojony selektor atrybutu zamiast `!important`: podnosi wagę reguły powyżej
+   pojedynczej klasy Tailwinda (`display: flex`), a zakaz `!important` zostaje
+   nienaruszony. Bez tego element z klasą układu migałby przed startem Alpine. */
+[x-cloak][x-cloak] { display: none; }
+
+/* ── Dźwignia zgody na ciasteczka ───────────────────────────────────────────────
+   Gałka **przesuwa się**, a nie przeskakuje. Wariant `peer-checked:` Tailwinda
+   działa wyłącznie na rodzeństwie pola wyboru, a gałka siedzi w środku belki —
+   czyli o jedno zagnieżdżenie za daleko. Dlatego przejście jest tutaj, w jednej
+   regule, zamiast zmiany wyrównania (`justify-start` → `justify-end`), której
+   przeglądarka nie potrafi animować. */
+.zgoda-belka {
+  position: relative;
+  /* Pigułka, nie prostokąt — tak wygląda przełącznik i tak wygląda reszta portalu
+     po zaokrągleniu narożników. */
+  border-radius: 9999px;
+  transition: background-color 200ms ease;
+}
+.zgoda-galka {
+  position: absolute;
+  left: 0.125rem;
+  border-radius: 9999px;
+  transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.peer:checked ~ .zgoda-belka .zgoda-galka,
+/* Dźwignia niezbędna nie ma pola wyboru — jest włączona z definicji, więc gałkę
+   parkuje po prawej ta sama wartość przesunięcia, a nie druga kopia reguły. */
+.zgoda-belka-wlaczona .zgoda-galka {
+  transform: translateX(1.5rem);
+}
+@media (prefers-reduced-motion: reduce) {
+  .zgoda-galka {
+    transition: none;
+  }
+}
+
+/* ── Kursor wskazujący na wszystkim, co da się kliknąć ──────────────────────────
+   Tailwind 4 w warstwie `preflight` ustawia przyciskom `cursor: default` — a to
+   znaczy „nic tu nie klikniesz". Przy portalu, w którym połowa interakcji siedzi
+   na przyciskach i etykietach, każdy taki element trzeba by opatrzyć klasą
+   z osobna i o połowie i tak by się zapomniało. Jedna reguła obejmuje wszystko,
+   również elementy dokładane później przez HTMX.
+
+   Element wyłączony i dźwignia ciasteczka niezbędnego zostają ze swoim kursorem:
+   tam kliknięcie naprawdę nic nie da i lepiej, żeby było to widać. */
+button:not(:disabled),
+summary,
+label:has(input[type='checkbox']:not(:disabled)),
+label:has(input[type='radio']:not(:disabled)),
+[role='button']:not([aria-disabled='true']),
+a[href] {
+  cursor: pointer;
+}
+button:disabled,
+[aria-disabled='true'],
+.cursor-not-allowed,
+.cursor-not-allowed * {
+  cursor: not-allowed;
+}
+
+/* ── Zaokrąglenia i cienie ───────────────────────────────────────────────────────
+   Rozkaz Szymona z 2026-08-02: portal ma wyglądać nowocześniej, bliżej tego, co
+   robi naszemiasto.pl — miękkie narożniki i delikatne cienie zamiast wszędzie
+   ostrych kantów.
+
+   Robimy to **jednym arkuszem**, a nie klasą `rounded-*` dopisaną do tysiąca
+   miejsc w pięćdziesięciu szablonach. Powód ten sam co przy motywie ciemnym:
+   każda taka zmiana w szablonie to okazja do rozjazdu, a tu wystarczy zmienić
+   dwie wartości, żeby przestroić cały portal.
+
+   Czego **nie** zaokrąglamy: nagłówka, stopki i górnego paska. To pasy na całą
+   szerokość ekranu — zaokrąglony pas wygląda jak wyrwany z układu. Znak marki
+   (czerwony kwadrat z domkiem) też zostaje kwadratem, bo to logo. */
+:root {
+  --promien-karty: 0.75rem;
+  --promien-pola: 0.5rem;
+  --promien-plakietki: 0.375rem;
+  --cien-karty: 0 1px 2px rgb(10 22 40 / 0.04), 0 6px 20px rgb(10 22 40 / 0.06);
+  --cien-uniesiony: 0 2px 6px rgb(10 22 40 / 0.06), 0 12px 32px rgb(10 22 40 / 0.10);
+}
+
+/* Karty: w tym portalu poznaje się je po cieniu — `bg-white shadow-sm border`. */
+main :is(.shadow-sm, .shadow, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl),
+aside :is(.shadow-sm, .shadow-lg, .shadow-xl),
+.zaokraglona-karta {
+  border-radius: var(--promien-karty);
+}
+main :is(.shadow-sm, .shadow-md),
+aside .shadow-sm {
+  box-shadow: var(--cien-karty);
+}
+main :is(.shadow-lg, .shadow-xl, .shadow-2xl),
+aside :is(.shadow-lg, .shadow-xl) {
+  box-shadow: var(--cien-uniesiony);
+}
+/* Zdjęcie w karcie ma iść za jej narożnikiem, a nie wystawać rogiem. */
+main :is(.shadow-sm, .shadow, .shadow-lg, .shadow-xl) > .overflow-hidden:first-child {
+  border-top-left-radius: var(--promien-karty);
+  border-top-right-radius: var(--promien-karty);
+  overflow: hidden;
+}
+
+/* Pola formularzy i przyciski. */
+main :is(input:not([type='checkbox']):not([type='radio']), select, textarea),
+footer :is(input[type='email'], input[type='text']),
+header input[type='search'],
+header input[name='q'],
+main button,
+main a.inline-flex,
+footer button,
+.kalendarz-przycisk {
+  border-radius: var(--promien-pola);
+}
+
+/* Plakietki: kategorie, znaczniki, „PILNE", „HOT".
+
+   Wykluczenia nie są ozdobą. Ten sam zestaw klas (`uppercase tracking-wide`) noszą
+   nagłówki kolumn w tabelach, podpisy pól formularza i część nagłówków sekcji.
+   Bez `:not(...)` każda komórka nagłówka tabeli dostawała własne zaokrąglenie
+   i ciemny pasek nad tabelą rozpadał się na osiem osobnych klocków zamiast być
+   jednym pasem (uwaga Szymona z 2026-08-02). Narożniki tabeli bierze na siebie
+   karta, w której tabela siedzi — reguła niżej. */
+main :is(.uppercase.tracking-wide, .uppercase.tracking-widest, .uppercase.tracking-\[0\.15em\]):not(
+    th, td, label, h1, h2, h3, h4, h5, h6
+  ) {
+  border-radius: var(--promien-plakietki);
+}
+
+/* Tabela ma wyglądać jak jedna całość: zaokrąglone są tylko cztery narożniki
+   karty, a nie poszczególne komórki. Zaokrąglenie na komórkach i tak nie zadziała
+   przy `border-collapse: collapse`, więc robi to obcięcie na karcie.
+
+   Karta, która już się przewija w bok (szeroka tabela na telefonie), zostaje ze
+   swoim `overflow-x: auto` — nadpisanie go na `hidden` odcięłoby prawą część
+   tabeli bez możliwości dojechania do niej. Przewijanie w poziomie i tak obcina
+   narożniki, więc tam nie ma czego naprawiać. */
+main
+  :is(.shadow-sm, .shadow, .shadow-md, .shadow-lg, .shadow-xl):has(table):not(
+    .overflow-x-auto,
+    .overflow-auto,
+    .overflow-x-scroll,
+    .overflow-scroll
+  ) {
+  overflow: hidden;
+}
+
+/* Okna i rozwijane panele — te są poza `main`, więc mają własną regułę. */
+[aria-label='Ustawienia plików cookie'] > div,
+[x-data='panelDostepnosci'] [x-show],
+#podpowiedzi-szukania > div,
+[data-map-podpowiedzi] {
+  border-radius: var(--promien-karty);
+}
+
+/* Wyjątki: znak marki i pasy na całą szerokość zostają kwadratowe. */
+header .bg-\[\#D0021B\].w-10,
+footer .bg-\[\#D0021B\].w-10,
+.ticker-track,
+main .rounded-none {
+  border-radius: 0;
+}
+
+/* Mapa: pineska jest naszą ikoną, więc Leaflet nie ma jej czym tłumić. */
+.map-pineska {
+  background: none;
+  border: none;
+}
+.leaflet-container {
+  font-family: 'Inter', sans-serif;
+}
+
+/* ── Treść redakcyjna z edytora ──────────────────────────────────────────────────
+   Rozkaz Szymona z 2026-08-02: „cokolwiek będę formatował, choćbym nie wiem jak się
+   starał, zawsze ma być wersja RWD".
+
+   Dwie połowy tej obietnicy stoją w dwóch miejscach i obie są potrzebne:
+
+   · **serwer** (`apps/core/tresc_html.py`) nie wpuszcza szerokości, wysokości,
+     marginesów, pozycjonowania ani rozmiarów czcionki — czyli tego, czym najłatwiej
+     rozepchnąć stronę,
+   · **ten arkusz** nadaje treści wygląd portalu i domyka resztę: obrazek nie wystaje,
+     szeroka tabela przewija się w swoim pudełku, a bardzo długie słowo albo wklejony
+     adres łamie się zamiast rozpychać kolumnę.
+
+   Dzięki temu redaktor nie ma jak zepsuć widoku na telefonie — nie musi też o tym
+   pamiętać. */
+.tresc {
+  overflow-wrap: anywhere;
+}
+.tresc > :first-child {
+  margin-top: 0;
+}
+.tresc > :last-child {
+  margin-bottom: 0;
+}
+.tresc p {
+  margin-block: 0.75em;
+}
+.tresc h2,
+.tresc h3,
+.tresc h4 {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  color: var(--tekst-mocny, var(--color-nb-navy));
+  line-height: 1.25;
+  margin-block: 1.4em 0.5em;
+}
+.tresc h2 { font-size: 1.35em; }
+.tresc h3 { font-size: 1.18em; }
+.tresc h4 { font-size: 1.05em; }
+.tresc ul,
+.tresc ol {
+  margin-block: 0.75em;
+  padding-inline-start: 1.35em;
+}
+.tresc ul { list-style: disc; }
+.tresc ol { list-style: decimal; }
+.tresc li { margin-block: 0.25em; }
+.tresc a {
+  color: var(--color-nb-red);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.tresc a:hover { color: #991b1b; }
+.tresc blockquote {
+  border-inline-start: 3px solid var(--color-nb-red);
+  padding-inline-start: 0.9em;
+  margin-block: 1em;
+  font-style: italic;
+}
+.tresc code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+  background: rgb(10 22 40 / 0.06);
+  padding: 0.1em 0.35em;
+  border-radius: 0.25rem;
+}
+.tresc pre {
+  /* Kod nie zawija się w środku wiersza, więc jedyne wyjście to przewijanie
+     w poziomie — ale w pudełku, nie całą stroną. */
+  overflow-x: auto;
+  max-width: 100%;
+  background: rgb(10 22 40 / 0.06);
+  padding: 0.75em 0.9em;
+  border-radius: var(--promien-pola);
+  margin-block: 1em;
+}
+.tresc pre code {
+  background: none;
+  padding: 0;
+}
+.tresc hr {
+  border: 0;
+  border-top: 1px solid rgb(10 22 40 / 0.12);
+  margin-block: 1.5em;
+}
+/* Tabela wpisana w treść: własne pudełko z przewijaniem. Bez tego szeroka tabela
+   rozpycha całą stronę i telefon przewija się w bok. */
+.tresc table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+  width: max-content;
+  border-collapse: collapse;
+  margin-block: 1em;
+  font-size: 0.95em;
+}
+.tresc :is(th, td) {
+  border: 1px solid rgb(10 22 40 / 0.12);
+  padding: 0.5em 0.7em;
+  text-align: start;
+}
+.tresc th {
+  background: rgb(10 22 40 / 0.05);
+  font-weight: 700;
+}
+
+/* ── Cień pod napisem na zdjęciu ─────────────────────────────────────────────────
+   Nagłówek wpisany w fotografię musi być czytelny także na jasnym kadrze. Rozwiązanie
+   jest jedno dla całego portalu: przyciemnienie od dołu, mocne pod tekstem i zanikające
+   w górnej części zdjęcia.
+
+   🔴 To **jedyny** dopuszczony gradient w portalu i dlatego siedzi w nazwanej klasie,
+   a nie w klasach `bg-gradient-*` rozsypanych po szablonach. Zakaz bezwzględny nr 9
+   z `CLAUDE.md` dotyczy gradientów **ozdobnych** — te są znakiem strony składanej
+   maszynowo. Cień pod napisem to czytelność, nie ozdoba, i pilnuje go test wyglądu:
+   `bg-gradient-to` w szablonie dalej kończy przebieg błędem. */
+.kadr-cien {
+  background: linear-gradient(
+    to top,
+    rgb(10 22 40 / 0.96) 0%,
+    rgb(10 22 40 / 0.75) 38%,
+    rgb(10 22 40 / 0.15) 68%,
+    rgb(10 22 40 / 0) 100%
+  );
+}
+/* Wariant lżejszy — do kadrów, w których napis jest krótki, a zdjęcie ma zostać
+   widoczne prawie w całości (mozaika galerii). */
+.kadr-cien-lekki {
+  background: linear-gradient(
+    to top,
+    rgb(10 22 40 / 0.9) 0%,
+    rgb(10 22 40 / 0.45) 30%,
+    rgb(10 22 40 / 0) 65%
+  );
+}
+
+/* ── Czoło strony głównej ────────────────────────────────────────────────────────
+   Wysokość samego zdjęcia. Podana tutaj, a nie stylem w szablonie, bo styl wpisany
+   w atrybut nie ma jak zależeć od szerokości ekranu.
+
+   Trzy razy schodziliśmy z tą wysokością i każdy raz miał powód:
+   · 72vh z minimum 500 px — pierwotny projekt, ale na telefonie 390×844 dawało
+     608 px, czyli cały ekran zdjęcia na jeden nagłówek,
+   · 68vh — po dołożeniu kolumny miniatur obok,
+   · teraz 48vh z widełkami 380–520 px na komputerze i 40vh z minimum 260 px na
+     telefonie (uwaga Szymona z 2026-08-03: „jest to po prostu za wysokie").
+
+   Górna granica jest tu istotna: bez niej na monitorze 1440×1200 zdjęcie rosło do
+   576 px i moduł znów zaczynał zajmować cały ekran. */
+.czolo-zdjecie {
+  /* 🔴 **Minimalna**, nie sztywna. Przy sztywnej wysokości dłuższy nagłówek wylewa
+     się z kadru na miniatury pod spodem — czyli dokładnie ta klasa błędu, którą
+     audyt telefonu wyłapał w belce reklamowej. `clamp` daje widełki: nie mniej niż
+     260 px, nie więcej niż 420 px, a w środku 40% wysokości ekranu. */
+  min-height: clamp(260px, 40vh, 420px);
+}
+@media (min-width: 1024px) {
+  .czolo-zdjecie {
+    min-height: clamp(380px, 48vh, 520px);
+  }
+}
+
+/* ── Cel dotyku w listach odnośników ────────────────────────────────────────────
+   WCAG 2.5.8 wymaga celu co najmniej 24×24 px. Odnośniki w stopce i w ścieżce
+   nawigacyjnej miały 17–20 px wysokości — palcem trafia się w nie na trzeci raz.
+   Audyt telefonu (`tools/audyt_mobilny.mjs`) zgłaszał je na każdej podstronie.
+
+   Wysokość dajemy tylko na telefonie: na komputerze celuje się myszą, a rozstrzelona
+   stopka rozjeżdżałaby układ przeniesiony z projektu graficznego. */
+@media (max-width: 767px) {
+  .dotyk {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
+}
+
+/* ── Szuflada menu na telefonie ──────────────────────────────────────────────────
+   Rozkaz Szymona z 2026-08-03: menu wyjeżdża **z prawej do lewej**, animowane,
+   i nie ma być tym, co widać na każdej stronie internetowej. Wcześniej opadało
+   w dół pod nagłówkiem — czyli dokładnie tak, jak w każdym gotowym szablonie.
+
+   Ruch jest tutaj, a nie w przejściach Alpine, z dwóch powodów. Pierwszy: szuflada
+   zostaje w drzewie strony (`visibility`, nie `display`), więc przeglądarka ma co
+   animować w obie strony — `display: none` ucina wyjazd w połowie. Drugi: w trakcie
+   przesuwania palcem szuflada idzie **za palcem** przez `--menu-przesuniecie`,
+   a tego nie da się opisać przejściem o stałym czasie. */
+.menu-szuflada {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 60;
+  width: min(21rem, 86vw);
+  display: flex;
+  flex-direction: column;
+  background: #0a1628;
+  /* Czerwona sztaba na krawędzi styku ze stroną — znak firmowy, nie ozdoba. */
+  border-inline-start: 3px solid #d0021b;
+  box-shadow: -18px 0 40px rgb(10 22 40 / 0.35);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translateX(100%);
+  visibility: hidden;
+  /* Zamykanie: najpierw wyjazd, dopiero na końcu zniknięcie z drzewa dostępności. */
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 320ms;
+}
+.menu-szuflada--otwarta {
+  transform: translateX(var(--menu-przesuniecie, 0px));
+  visibility: visible;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+}
+/* Palec ciągnie szufladę bez opóźnienia; po puszczeniu wraca już z przejściem. */
+.menu-bez-przejscia {
+  transition: none;
+}
+.menu-kurtyna {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgb(10 22 40 / 0.55);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 260ms ease, visibility 0s linear 260ms;
+}
+.menu-kurtyna--widoczna {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 260ms ease, visibility 0s;
+}
+/* Strona pod szufladą stoi. Bez tego palec przewija treść zamiast menu. */
+body.menu-otwarte {
+  overflow: hidden;
+}
+
+.menu-przycisk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: #0a1628;
+  border: 1px solid rgb(10 22 40 / 0.12);
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+.menu-przycisk:hover {
+  background: #d0021b;
+  border-color: #d0021b;
+  color: #fff;
+}
+
+/* Najwęższe telefony (poniżej 360 px): przycisk dodawania ogłoszenia i przycisk menu
+   oddają po kilka pikseli, żeby cały rząd zmieścił się w ekranie. Pełny napis zostaje —
+   „bardzo czytelny" znaczy czytelny, a nie skrócony do „+ Dodaj". */
+@media (max-width: 359px) {
+  .naglowek-dodaj {
+    font-size: 0.75rem;
+    padding-inline: 0.375rem;
+    gap: 0.125rem;
+  }
+  .menu-przycisk {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+.menu-gora {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-block-end: 1px solid rgb(255 255 255 / 0.1);
+}
+.menu-zamknij {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  background: #d0021b;
+  color: #fff;
+  transition: background-color 160ms ease;
+}
+.menu-zamknij:hover {
+  background: #8a0413;
+}
+
+/* Pole szukania podkreślone jedną kreską — jak rubryka w formularzu prasowym,
+   a nie szara pigułka z każdego szablonu. */
+.menu-szukanie {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.25rem 1.25rem 0.5rem;
+  border-block-end: 1px solid rgb(255 255 255 / 0.25);
+  transition: border-color 200ms ease;
+}
+.menu-szukanie:focus-within {
+  border-color: #d0021b;
+}
+.menu-szukanie input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  padding: 0.5rem 0;
+  color: #fff;
+  font-size: 0.9375rem;
+}
+.menu-szukanie input::placeholder {
+  color: rgb(255 255 255 / 0.4);
+}
+.menu-szukanie input:focus {
+  outline: none;
+}
+.menu-szukanie button {
+  color: rgb(255 255 255 / 0.55);
+  padding: 0.35rem;
+  transition: color 160ms ease;
+}
+.menu-szukanie button:hover {
+  color: #fff;
+}
+
+/* Wiersz „dziś": data i pogoda drobnym pismem, jak winieta nad spisem treści. */
+.menu-dzis {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin: 0.35rem 1.25rem 0;
+  font-size: 0.75rem;
+  color: rgb(255 255 255 / 0.45);
+}
+.menu-dzis-temp {
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Spis działów jak spis treści w gazecie: numer i nazwa, bez ikon i bez tła.
+   Pozycje wjeżdżają kaskadą — każda o `--i` kroków później niż poprzednia. */
+.menu-spis {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 0 0.5rem;
+}
+.menu-pozycja {
+  display: flex;
+  align-items: baseline;
+  gap: 0.875rem;
+  padding: 0.8rem 1.25rem;
+  border-inline-start: 3px solid transparent;
+  color: rgb(255 255 255 / 0.82);
+  opacity: 0;
+  transform: translateX(1.25rem);
+  transition: opacity 260ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 160ms ease, border-color 160ms ease;
+}
+.menu-szuflada--otwarta .menu-pozycja {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: calc(120ms + var(--i, 0) * 35ms);
+}
+.menu-pozycja:hover {
+  color: #fff;
+  border-inline-start-color: rgb(208 2 27 / 0.5);
+}
+.menu-pozycja--tu {
+  color: #fff;
+  border-inline-start-color: #d0021b;
+}
+.menu-numer {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgb(255 255 255 / 0.35);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.menu-pozycja--tu .menu-numer,
+.menu-pozycja:hover .menu-numer {
+  color: #d0021b;
+}
+.menu-nazwa {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* Kontakt do redakcji — drobne pismo, kreski między wierszami, jak stopka rubryki. */
+.menu-redakcja {
+  margin-block-start: auto;
+  padding: 1rem 1.25rem 0.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.menu-redakcja-podpis {
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.35);
+}
+.menu-redakcja a {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8125rem;
+  color: rgb(255 255 255 / 0.7);
+  transition: color 160ms ease;
+}
+.menu-redakcja a:hover {
+  color: #fff;
+}
+
+.menu-dol {
+  padding: 1rem 1.25rem 1.5rem;
+  border-block-start: 1px solid rgb(255 255 255 / 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.menu-konto {
+  display: block;
+  width: 100%;
+  text-align: center;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.875rem;
+  padding: 0.6rem 1rem;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.menu-konto:hover {
+  border-color: #d0021b;
+  background: rgb(208 2 27 / 0.15);
+}
+.menu-konto--wyjscie {
+  color: #ff8a95;
+}
+.menu-konto-podpis {
+  font-size: 0.75rem;
+  color: rgb(255 255 255 / 0.5);
+}
+.menu-konto-podpis strong {
+  color: #fff;
+}
+.menu-stopka {
+  margin-block-start: 0.5rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.35);
+}
+
+/* „Ogranicz animacje" w systemie: szuflada pojawia się i znika bez ruchu,
+   a pozycje nie kaskadują. Obsługa zostaje ta sama. */
+@media (prefers-reduced-motion: reduce) {
+  .menu-szuflada,
+  .menu-szuflada--otwarta,
+  .menu-kurtyna,
+  .menu-kurtyna--widoczna,
+  .menu-pozycja,
+  .menu-szuflada--otwarta .menu-pozycja {
+    transition: none;
+    transition-delay: 0s;
+  }
+  .menu-szuflada--otwarta .menu-pozycja {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Dymek pinezki na mapie artykułu ────────────────────────────────────────────
+   Podpis i opcjonalne zdjęcie miejsca. Zdjęcie jest w dymku, nie na mapie: kilka
+   miniatur naraz w kadrze przestaje być mapą, a staje się galerią. */
+.map-dymek-podpis {
+  font-weight: 700;
+  font-size: 0.8125rem;
+  color: #0a1628;
+}
+.map-dymek-obraz {
+  display: block;
+  margin-top: 0.5rem;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+}

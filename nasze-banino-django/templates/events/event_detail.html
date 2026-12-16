@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load ikony tresc %}
+{% comment %}Szczegóły wydarzenia — 1:1 z komponentu `EventDetailPage`.{% endcomment %}
+
+{% block title %}{{ event.title }} — {{ site.site_name }}{% endblock %}
+{% block meta_description %}{{ event.description|truncatewords:30 }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+  {% include "includes/breadcrumb.html" with crumbs=crumbs %}
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+    <div class="lg:col-span-2">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="bg-gray-100 text-gray-700 text-[11px] font-bold px-3 py-1 uppercase tracking-wide">{{ event.category.name }}</span>
+        <span class="text-[11px] font-bold px-3 py-1 uppercase {% if event.is_free %}bg-green-50 text-green-700{% else %}bg-orange-50 text-orange-700{% endif %}">{{ event.price_label }}</span>
+      </div>
+      <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628] mb-6 leading-tight">{{ event.title }}</h1>
+
+      <div class="bg-[#0A1628] text-white p-5 mb-6 flex flex-wrap gap-6">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">{% ikona "calendar" rozmiar=24 %}</span>
+          <div>
+            <div class="text-blue-400 text-[11px] uppercase tracking-wide">Data</div>
+            <div class="font-bold text-white">{{ event.starts_at|date:"j E Y" }} ({{ event.starts_at|date:"D" }})</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">{% ikona "map-pin" rozmiar=24 %}</span>
+          <div>
+            <div class="text-blue-400 text-[11px] uppercase tracking-wide">Miejsce</div>
+            <div class="font-bold text-white">{{ event.location }}</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">{% ikona "ticket" rozmiar=24 %}</span>
+          <div>
+            <div class="text-blue-400 text-[11px] uppercase tracking-wide">Wstęp</div>
+            <div class="font-bold text-white">{{ event.price_label }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-none text-[16px] text-gray-700 leading-[1.75] mb-6">
+        <div class="tresc">{{ event.description|tresc }}</div>
+        <p class="mt-4">Wydarzenie jest organizowane przez <strong>{{ event.organizer }}</strong>.{% if event.contact %} W razie pytań prosimy o kontakt: {{ event.contact }}.{% endif %}</p>
+      </div>
+
+      {% comment %}
+      Mapa lokalizacji. Rysuje się tylko wtedy, gdy wydarzenie ma współrzędne
+      (uzupełnia je redakcja w panelu, podpowiedzią adresu). Bez nich zostaje sam
+      adres tekstowy wyżej — lepiej niż szara plansza z napisem „mapa wkrótce",
+      która stała tu wcześniej.
+      {% endcomment %}
+      {% if event.latitude and event.longitude %}
+        <div class="mt-6">
+          <div class="font-bold text-[#0A1628] mb-2 text-[14px]">Mapa lokalizacji</div>
+          {% include "includes/map.html" with szerokosc=event.latitude dlugosc=event.longitude podpis=event.location wysokosc="h-64" %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="space-y-5">
+      <div class="bg-white shadow-sm border border-gray-100 p-5">
+        <h3 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-lg text-[#0A1628] mb-4">Weź udział</h3>
+        {% if not event.is_free %}
+          <div class="bg-amber-50 border border-amber-200 p-3 mb-4 text-[14px] text-amber-800">
+            Cena biletu: <strong>{{ event.price_label }}</strong>
+          </div>
+        {% endif %}
+        <a href="mailto:{{ event.contact|default:site.contact_email }}"
+           class="bg-[#D0021B] text-white w-full py-3 font-bold text-[14px] hover:bg-red-800 transition-colors mb-3 block text-center">
+          {% if event.is_free %}Zarezerwuj miejsce (bezpłatnie){% else %}Kup bilet{% endif %}
+        </a>
+        <a href="{% url 'events:ical' slug=event.slug %}"
+           class="border border-gray-200 text-gray-700 w-full py-2.5 font-bold text-[14px] hover:bg-gray-50 transition-colors block text-center">
+          Dodaj do kalendarza {% ikona "calendar" rozmiar=14 %}
+        </a>
+      </div>
+      <div class="bg-white shadow-sm border border-gray-100 p-5">
+        <h3 class="font-bold text-[#0A1628] text-[15px] mb-3">Organizator</h3>
+        <div class="text-[14px] text-gray-700">{{ event.organizer }}</div>
+        {% if event.contact %}<div class="text-[13px] text-gray-500 mt-1">{{ event.contact }}</div>{% endif %}
+      </div>
+      {% include "includes/banner_rectangle.html" with banner=banner_rectangle %}
+    </div>
+  </div>
+</div>
+{% endblock %}

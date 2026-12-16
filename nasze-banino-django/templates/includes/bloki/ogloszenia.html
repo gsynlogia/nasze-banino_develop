@@ -1,0 +1,15 @@
+{% comment %}
+Dział „Ogłoszenia" na całą szerokość — kafelki **ze zdjęciem**, ten sam wygląd co na
+liście ogłoszeń (`_listing_card.html`), więc jedno miejsce zamiast dwóch kopii.
+
+Pierwsza wersja tego działu była bez zdjęć i Szymon słusznie ją odrzucił (2026-08-03).
+Ogłoszenie ze zdjęciem sprzedaje się samo, bez zdjęcia jest ogłoszeniem drobnym z gazety.
+{% endcomment %}
+<section class="max-w-7xl mx-auto px-4 py-10">
+  {% include "includes/section_head.html" with color="bg-orange-500" title=blok.naglowek more_url=blok.adres_wiecej more_label=blok.etykieta_wiecej %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    {% for listing in blok.pozycje %}
+      {% include "listings/_listing_card.html" with listing=listing promoted=listing.is_promoted %}
+    {% endfor %}
+  </div>
+</section>

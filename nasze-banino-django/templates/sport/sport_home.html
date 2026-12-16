@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load ikony %}
+{% comment %}Strona sportu — 1:1 z komponentu `SportPage`.{% endcomment %}
+
+{% block title %}Sport — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+{% if hero_image %}
+  <section class="relative overflow-hidden" style="height: 340px;">
+    {% include "includes/obraz.html" with src=hero_image alt="Sport w Baninie" klasa="absolute inset-0 w-full h-full object-cover" ikona=48 %}
+    <div class="absolute inset-0 bg-[#0A1628]/75"></div>
+    <div class="relative h-full max-w-7xl mx-auto px-4 flex items-end pb-10">
+      <div>
+        <div class="bg-[#D0021B] text-white text-[10px] font-black px-3 py-1 uppercase tracking-widest inline-block mb-3">IV Liga Pomorska</div>
+        <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900; font-size: clamp(1.8rem, 3.5vw, 3rem);"
+            class="text-white leading-tight mb-2">
+          {% if home_team %}{{ home_team.team }} — <span class="text-[#D0021B]">w IV lidze!</span>{% else %}Sport w Baninie{% endif %}
+        </h1>
+        <p class="text-gray-300 text-[16px] max-w-md">Historyczny awans. Śledź wyniki, tabelę i terminarz.</p>
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+<div class="max-w-7xl mx-auto px-4 py-10">
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="lg:col-span-2 space-y-8">
+      {% if table_rows %}
+        <div>
+          {% include "includes/section_head.html" with color="bg-[#14526B]" title="IV Liga Pomorska — Tabela" %}
+          <div class="bg-white shadow-sm overflow-x-auto">
+            <table class="w-full text-[14px] min-w-[560px]">
+              <thead>
+                <tr class="bg-[#0A1628] text-white">
+                  <th class="px-4 py-3 text-left font-bold text-[11px] uppercase tracking-wide">#</th>
+                  <th class="px-4 py-3 text-left font-bold text-[11px] uppercase tracking-wide">Drużyna</th>
+                  <th class="px-4 py-3 text-left font-bold text-[11px] uppercase tracking-wide">M</th>
+                  <th class="px-4 py-3 text-left font-bold text-[11px] uppercase tracking-wide">W</th>
+                  <th class="px-4 py-3 text-left font-bold text-[11px] uppercase tracking-wide">R</th>
+                  <th class="px-4 py-3 text-left font-bold text-[11px] uppercase tracking-wide">P</th>
+                  <th class="px-4 py-3 text-left font-bold text-[11px] uppercase tracking-wide">Bramki</th>
+                  <th class="px-4 py-3 text-left font-bold text-[11px] uppercase tracking-wide">Pkt</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in table_rows %}
+                  <tr class="border-b border-gray-100 {% if row.is_highlighted %}bg-red-50{% else %}hover:bg-gray-50{% endif %}">
+                    <td class="px-4 py-3 font-bold text-gray-500">{{ row.position }}</td>
+                    <td class="px-4 py-3 font-bold {% if row.is_highlighted %}text-[#D0021B]{% else %}text-[#0A1628]{% endif %}">{{ row.team }}</td>
+                    <td class="px-4 py-3 text-gray-600">{{ row.played }}</td>
+                    <td class="px-4 py-3 text-gray-600">{{ row.won }}</td>
+                    <td class="px-4 py-3 text-gray-600">{{ row.drawn }}</td>
+                    <td class="px-4 py-3 text-gray-600">{{ row.lost }}</td>
+                    <td class="px-4 py-3 text-gray-600">{{ row.goals }}</td>
+                    <td class="px-4 py-3 font-black text-[#0A1628] text-[16px]" style="font-family: 'Outfit', sans-serif;">{{ row.points }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if matches %}
+        <div>
+          {% include "includes/section_head.html" with color="bg-[#14526B]" title="Nadchodzące mecze" %}
+          <div class="space-y-3">
+            {% for match in matches %}
+              <div class="bg-white p-5 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex items-center gap-2 mb-3">
+                  <span class="text-[11px] font-bold text-gray-500 bg-gray-100 px-2 py-0.5 uppercase">{{ match.kickoff|date:"j E Y" }}</span>
+                  <span class="text-[11px] font-bold text-[#0A1628] tabular-nums border border-[#0A1628]/15 px-2 py-0.5">{{ match.kickoff|date:"H:i" }}</span>
+                </div>
+                <div class="flex items-center gap-4">
+                  <span class="flex-1 text-right font-black text-[16px] {% if home_team and match.home_team == home_team.team %}text-[#D0021B]{% else %}text-[#0A1628]{% endif %}"
+                        style="font-family: 'Outfit', sans-serif;">{{ match.home_team }}</span>
+                  <span class="bg-[#0A1628] text-white text-[11px] font-black px-3 py-1">VS</span>
+                  <span class="flex-1 font-black text-[16px] {% if home_team and match.away_team == home_team.team %}text-[#D0021B]{% else %}text-[#0A1628]{% endif %}"
+                        style="font-family: 'Outfit', sans-serif;">{{ match.away_team }}</span>
+                </div>
+                <p class="text-[12px] text-gray-600 mt-2">{% ikona "map-pin" rozmiar=12 %} {{ match.location }}</p>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if articles %}
+        <div>
+          {% include "includes/section_head.html" with color="bg-[#14526B]" title="Aktualności sportowe" %}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {% for article in articles %}
+              {% include "includes/news_card.html" with article=article large=False %}
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="space-y-5">
+      {% if home_team %}
+        <div class="bg-red-700 p-5 text-white text-center">
+          <div class="text-5xl mb-3">{% ikona "trophy" rozmiar=48 %}</div>
+          <h3 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-xl mb-1">{{ home_team.team }}</h3>
+          <p class="text-red-300 text-sm mb-3">Sezon 2026/2027 · IV Liga</p>
+          <div class="grid grid-cols-3 gap-2 mb-4">
+            <div class="bg-white/10 py-2">
+              <div class="font-black text-2xl" style="font-family: 'Outfit', sans-serif;">{{ home_team.played }}</div>
+              <div class="text-red-300 text-[10px] uppercase">Mecze</div>
+            </div>
+            <div class="bg-white/10 py-2">
+              <div class="font-black text-2xl" style="font-family: 'Outfit', sans-serif;">{{ home_team.won }}</div>
+              <div class="text-red-300 text-[10px] uppercase">Wygrane</div>
+            </div>
+            <div class="bg-white/10 py-2">
+              <div class="font-black text-2xl" style="font-family: 'Outfit', sans-serif;">{{ home_team.points }}</div>
+              <div class="text-red-300 text-[10px] uppercase">Punkty</div>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+      {% include "includes/banner_rectangle.html" with banner=banner_rectangle %}
+      {% include "includes/banner_half_page.html" with banner=banner_half_page %}
+    </div>
+  </div>
+</div>
+{% endblock %}

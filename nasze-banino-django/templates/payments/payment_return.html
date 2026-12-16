@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load ikony %}
+{% comment %}
+Powrót z bramki — czwarty krok z komponentu `PaymentPage`.
+
+Powrót przeglądarki nie jest dowodem zapłaty. Dowodem jest zweryfikowane
+powiadomienie serwerowe, dlatego pokazujemy stan zamówienia z bazy, a nie to,
+z jakiego adresu klient wrócił.
+{% endcomment %}
+
+{% block title %}Powrót z płatności — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-8">
+  {% if payment.status == "paid" %}
+    <div class="text-center">
+      <div class="w-20 h-20 bg-green-100 flex items-center justify-center text-green-600 text-4xl mx-auto mb-5">{% ikona "check" rozmiar=36 %}</div>
+      <h2 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628] mb-3">Płatność przyjęta!</h2>
+      <p class="text-gray-600 text-[16px] leading-relaxed mb-6">
+        Ogłoszenie „{{ payment.listing.title }}” zostało aktywowane z pakietem {{ payment.package.name }}.<br>
+        Pojawi się na liście w ciągu kilku minut.
+      </p>
+      <div class="bg-amber-50 border border-amber-200 p-5 mb-6 text-left">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-amber-500 font-black text-xl">{% ikona "star" rozmiar=20 %}</span>
+          <span class="font-black text-amber-800 text-[16px]">Pakiet {{ payment.package.name }} aktywny przez {{ payment.package.duration_days }} dni</span>
+        </div>
+        <ul class="text-[14px] text-amber-700 space-y-1">
+          {% for line in payment.package.feature_lines %}
+            <li class="flex items-center gap-2"><span>{% ikona "check" %}</span>{{ line }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <a href="{{ payment.listing.get_absolute_url }}"
+         class="bg-[#0A1628] text-white px-8 py-3.5 font-bold text-[15px] hover:bg-blue-950 transition-colors inline-block">
+        Zobacz ogłoszenie {% ikona "arrow-right" rozmiar=15 %}
+      </a>
+    </div>
+  {% else %}
+    <div class="text-center">
+      <div class="w-20 h-20 bg-amber-100 flex items-center justify-center text-amber-600 text-4xl mx-auto mb-5">{% ikona "hourglass" rozmiar=36 %}</div>
+      <h2 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628] mb-3">Czekamy na potwierdzenie</h2>
+      <p class="text-gray-600 text-[16px] leading-relaxed mb-2">
+        Zamówienie <span class="font-mono">{{ payment.reference }}</span> ma status
+        <strong>{{ payment.get_status_display }}</strong>.
+      </p>
+      <p class="text-gray-500 text-[14px] mb-6">
+        Potwierdzenie przychodzi z bramki bezpośrednio na nasz serwer i zwykle zajmuje kilka chwil.
+        Ogłoszenie opublikujemy automatycznie po zaksięgowaniu.
+      </p>
+      <a href="{% url 'payments:detail' reference=payment.reference %}"
+         class="border border-gray-200 text-gray-700 px-6 py-3 font-bold text-[15px] hover:bg-gray-50 transition-colors inline-block">
+        Odśwież stan zamówienia
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% comment %}Dane kontaktowe klienta.{% endcomment %}
+
+{% block title %}Moje dane — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-8">
+  <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628] mb-6">Moje dane</h1>
+  {% include "accounts/_panel_nav.html" %}
+  <form method="post" class="bg-white shadow-sm border border-gray-100 p-6 space-y-5">
+    {% csrf_token %}
+    {% include "includes/form_fields.html" with form=form %}
+    <button type="submit" class="bg-[#D0021B] text-white px-6 py-3 font-bold text-[15px] hover:bg-red-800 transition-colors">
+      Zapisz dane
+    </button>
+  </form>
+</div>
+{% endblock %}

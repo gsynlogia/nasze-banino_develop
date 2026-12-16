@@ -1,0 +1,25 @@
+{% load ikony %}{% comment %}
+Baner formatu prostokąta (300×250) — odpowiednik `AdRectangle`. Trzy kreacje
+z szablonu różnią się nie tylko kolorami, ale i kształtem ikony oraz tym, czy
+druga linia jest tekstem, czy plakietką na ciemnym tle. Wszystko to są pola
+banera, nie zaszyte klasy — inaczej wszystkie kreacje wyglądałyby tak samo.
+{% endcomment %}
+{% if banner %}
+<div class="overflow-hidden" style="height: 280px;">
+  <a href="{{ banner.target_url|default:'#' }}"
+     class="h-full flex flex-col items-center justify-center {{ banner.background_class }} {{ banner.text_class }} p-5 text-center">
+    {% if banner.icon %}<div class="{{ banner.icon_class }} flex justify-center">{% ikona banner.icon rozmiar=36 %}</div>{% endif %}
+    <div class="font-black {{ banner.headline_class }} leading-tight mb-1" style="font-family: 'Outfit', sans-serif;">{{ banner.headline }}</div>
+    {% if banner.body %}
+      <div class="whitespace-pre-line {% if banner.body_class %}{{ banner.body_class }}{% else %}{{ banner.accent_class }} text-sm mb-1{% endif %}">{{ banner.body }}</div>
+    {% endif %}
+    {% if banner.secondary_body %}
+      <div class="whitespace-pre-line {% if banner.secondary_body_class %}{{ banner.secondary_body_class }}{% else %}{{ banner.accent_class }} text-sm mb-3{% endif %}">{{ banner.secondary_body }}</div>
+    {% endif %}
+    {% if banner.call_to_action %}
+      <div class="{{ banner.cta_class }} px-4 py-2 text-sm w-full">{{ banner.call_to_action }}</div>
+    {% endif %}
+    {% if banner.note %}<div class="text-[9px] {{ banner.note_class }} mt-2">{{ banner.note }}</div>{% endif %}
+  </a>
+</div>
+{% endif %}

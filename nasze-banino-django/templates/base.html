@@ -1,0 +1,65 @@
+{% load static %}<!doctype html>
+<!-- Szkielet portalu. Wygląd przeniesiony 1:1 z pierwotnego szablonu React. -->
+{% comment %}
+Ustawienia dostępności czytania wychodzą z serwera jako atrybuty `<html>`. Dzięki
+temu ciemny motyw jest na miejscu już w pierwszej wysłanej stronie i nie ma
+mignięcia jasnym tłem, którego nie da się uniknąć przy odczycie z przeglądarki.
+Wartości pochodzą z zamkniętych list w `apps/core/dostepnosc.py`.
+{% endcomment %}
+<html lang="pl" data-skala="{{ dostepnosc.skala }}" data-kontrast="{{ dostepnosc.kontrast }}" data-motyw="{{ dostepnosc.motyw }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% comment %}
+  Tytuł i opis: pierwszeństwo ma `seo` z `SeoMixin` (składany dynamicznie z treści
+  podstrony, wzorce edytowalne w panelu). Bloki poniżej są drogą zapasową dla
+  podstron, które mixinu nie mają — panel klienta i strony logowania.
+  {% endcomment %}
+  <title>{% if seo %}{{ seo.title }}{% else %}{% block title %}{{ site.site_name }} — {{ site.site_tagline }}{% endblock %}{% endif %}</title>
+  <meta name="description" content="{% if seo %}{{ seo.description }}{% else %}{% block meta_description %}{{ site.meta_description }}{% endblock %}{% endif %}">
+  {% include "includes/head_seo.html" %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'dist/portal.css' %}">
+</head>
+<body class="min-h-screen flex flex-col" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  {% comment %}
+  Nagłówek i czerwony pasek pilnych wiadomości trzymają się góry ekranu razem
+  (uwaga Szymona z 2026-08-02: pasek „powinien być zawsze widoczny, a nie żeby się
+  nam scrollował"). Wcześniej `sticky` był na samym nagłówku, więc pasek wjeżdżał
+  pod niego i znikał po pierwszym przewinięciu.
+  {% endcomment %}
+  <div class="sticky top-0 z-50">
+    {% include "includes/header.html" %}
+    {% include "includes/pasek_gorny.html" %}
+  </div>
+
+  {% if messages %}
+    <div class="max-w-7xl mx-auto px-4 w-full mt-4 space-y-2">
+      {% for message in messages %}
+        <div class="px-4 py-3 text-[14px] border-l-4 {% if message.tags == 'error' %}bg-red-50 border-[#D0021B] text-red-900{% elif message.tags == 'success' %}bg-emerald-50 border-emerald-600 text-emerald-900{% else %}bg-sky-50 border-sky-600 text-sky-900{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% comment %}
+  Stopka jest w bloku, bo strony logowania i rejestracji jej nie mają — tak jak
+  w szablonie React, gdzie `App` pomija `Footer` na tych dwóch widokach.
+  {% endcomment %}
+  {% block footer %}{% include "includes/footer.html" %}{% endblock %}
+
+  {% comment %}
+  Zgoda na ciasteczka jest poza blokiem stopki świadomie: obowiązek prawny nie
+  znika na stronie logowania, która stopki nie ma.
+  {% endcomment %}
+  {% include "includes/cookie_consent.html" %}
+  <script src="{% static 'dist/portal.js' %}" defer></script>
+</body>
+</html>

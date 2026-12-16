@@ -1,0 +1,167 @@
+{% load ikony %}{% comment %}
+Nagłówek portalu — przeniesiony 1:1 z komponentów `HeaderWithSearch`, `UserMenu`
+i `NavBar` w szablonie React (to one są renderowane przez `App`, a nie nieużywany
+komponent `Header`).
+
+Podpowiedzi pod polem szukania dokłada HTMX gotowym fragmentem z serwera, więc
+wygląd listy istnieje w jednym miejscu. Stan otwarcia listy, menu konta i menu
+mobilnego prowadzi Alpine. Żadnego luźnego skryptu w szablonie.
+
+Menu na telefonie mieszka w `includes/menu_mobilne.html` — szuflada wysuwana
+z prawej krawędzi, z własnym komponentem Alpine. Ma pole szukania i wejście do
+konta, których szablon React nie ma wcale (pasek z wyszukiwaniem i logowaniem jest
+tam `hidden md:flex`, więc na telefonie nie da się ani szukać, ani zalogować).
+Odstępstwo świadome: portal ma być w pełni używalny na telefonie.
+{% endcomment %}
+<header class="bg-white border-b border-gray-200 shadow-sm"
+        x-data="{ userMenu: false }">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="flex items-stretch">
+      <div class="flex items-center md:pr-6 md:border-r border-gray-100 flex-shrink-0">
+        <a href="{% url 'core:home' %}">{% include "includes/logo.html" %}</a>
+      </div>
+      <div class="flex-1 flex flex-col min-w-0">
+
+        <div class="hidden md:flex items-center gap-3 pl-5 py-2.5 border-b border-gray-100">
+          {% if features.weather %}
+            <div class="flex items-center gap-1.5 text-sky-700 bg-sky-50 px-3 py-1.5 text-[13px] font-medium select-none flex-shrink-0"
+                 data-weather-widget>
+              {% comment %}
+              Wszystkie możliwe kształty pogody leżą w drzewie strony, widoczny jest
+              jeden. Odświeżenie z przeglądarki przełącza widoczność, więc nie trafia
+              tu żaden znacznik z odpowiedzi HTTP. Wcześniej skrypt wpisywał w to
+              miejsce `textContent` odczytu — po przejściu z emoji na Lucide oznaczało
+              to napis „cloud-rain” zamiast chmurki.
+              {% endcomment %}
+              {% for nazwa in weather_icons %}
+                <span data-weather-icon="{{ nazwa }}"{% if nazwa != weather.icon %} hidden{% endif %} class="leading-none flex items-center">{% ikona nazwa rozmiar=16 %}</span>
+              {% endfor %}
+              <span class="font-bold" data-weather-temperature>{% if weather.temperature is not None %}{{ weather.temperature }}°C{% else %}—{% endif %}</span>
+              <span class="text-sky-400">·</span>
+              <span data-weather-condition>{{ weather.condition }}</span>
+              <span class="text-sky-400">·</span>
+              <span data-weather-label>{{ weather.label }}</span>
+              <span class="text-sky-400 text-[11px] ml-0.5" data-weather-wind>{% if weather.wind_speed is not None %}Wiatr {{ weather.wind_speed }} km/h{% endif %}</span>
+            </div>
+            <div class="w-px h-5 bg-gray-200 flex-shrink-0"></div>
+          {% endif %}
+
+          {% if features.search %}
+            <div class="relative flex-1"
+                 x-data="{ podpowiedzi: true }"
+                 @click.outside="podpowiedzi = false"
+                 @keydown.escape="podpowiedzi = false">
+              <form action="{% url 'search:results' %}" method="get" class="relative">
+                <input name="q" value="{{ request.GET.q|default:'' }}" autocomplete="off"
+                       placeholder="Szukaj wiadomości, firm, ogłoszeń, wydarzeń..."
+                       class="pl-10 pr-4 py-2.5 bg-gray-100 border border-transparent text-[14px] w-full focus:bg-white focus:outline-none focus:border-[#D0021B]/30 focus:ring-0 transition-all placeholder-gray-400"
+                       hx-get="{% url 'search:suggestions' %}"
+                       hx-trigger="keyup changed delay:250ms, focus"
+                       hx-target="#podpowiedzi-szukania"
+                       hx-swap="innerHTML"
+                       @input="podpowiedzi = true"
+                       @focus="podpowiedzi = true">
+                <button type="submit" class="absolute left-3 top-1/2 -translate-y-1/2" aria-label="Szukaj">
+                  {% ikona "search" rozmiar=16 klasa="text-gray-600" %}
+                </button>
+              </form>
+              <div id="podpowiedzi-szukania" x-show="podpowiedzi"></div>
+            </div>
+          {% endif %}
+
+          <div class="flex items-center gap-2 ml-auto">
+            {% if user.is_authenticated and user.is_client %}
+              <div class="relative">
+                <button type="button" @click="userMenu = !userMenu"
+                        class="flex items-center gap-2 text-[13px] font-semibold text-gray-700 hover:text-[#D0021B] border border-gray-200 px-3 py-1 transition-colors">
+                  <div class="w-6 h-6 bg-[#D0021B] flex items-center justify-center text-white text-[11px] font-black">{{ user.public_name|first|upper }}</div>
+                  {{ user.public_name|truncatewords:1 }}
+                  <span class="text-gray-600">{% ikona "chevron-down" %}</span>
+                </button>
+                <div x-show="userMenu" x-cloak @click.outside="userMenu = false"
+                     x-transition:enter="transition ease-out duration-150"
+                     x-transition:enter-start="opacity-0 -translate-y-1"
+                     x-transition:enter-end="opacity-100 translate-y-0"
+                     x-transition:leave="transition ease-in duration-100"
+                     x-transition:leave-start="opacity-100 translate-y-0"
+                     x-transition:leave-end="opacity-0 -translate-y-1"
+                     class="absolute right-0 top-full mt-1 bg-white border border-gray-200 shadow-lg w-48 z-50">
+                  <div class="p-3 border-b border-gray-100">
+                    <div class="font-bold text-[#0A1628] text-[14px]">{{ user.public_name }}</div>
+                    <div class="text-gray-600 text-[12px]">{{ user.email }}</div>
+                  </div>
+                  <a href="{% url 'accounts:listings' %}"
+                     class="block w-full text-left px-4 py-2.5 text-[14px] hover:bg-gray-50 text-gray-700">Moje ogłoszenia</a>
+                  <form action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}
+                    <button type="submit"
+                            class="w-full text-left px-4 py-2.5 text-[14px] hover:bg-red-50 text-[#D0021B] border-t border-gray-100">Wyloguj się</button>
+                  </form>
+                </div>
+              </div>
+            {% else %}
+              <a href="{% url 'accounts:login' %}"
+                 class="flex items-center gap-1.5 text-[13px] font-semibold text-gray-600 hover:text-[#D0021B] border border-gray-200 px-3 py-1 hover:border-red-200 transition-colors">
+                {% ikona "user" rozmiar=14 %}
+                Zaloguj się
+              </a>
+              {% if features.registration %}
+                <a href="{% url 'accounts:register' %}"
+                   class="bg-[#D0021B] text-white text-[12px] font-bold px-3 py-1 hover:bg-red-800 transition-colors">
+                  Zarejestruj się
+                </a>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="flex items-center md:pl-3 min-h-0">
+          {% comment %}
+          Menu rozłożone na całą dostępną szerokość, odstępy równe (`justify-between`),
+          każda pozycja tej samej szerokości (`flex-1`) i podpis wyśrodkowany.
+          Szablon React trzymał pozycje przy lewej krawędzi i zostawiał pustkę po
+          prawej — rozkaz Szymona z 2026-08-01 mówi wyraźnie: na całą szerokość
+          i wyjustowane obustronnie.
+          {% endcomment %}
+          <nav class="hidden md:flex items-stretch justify-between flex-1">
+            {% for item in nav_items %}
+              <a href="{% url item.url_name %}"
+                 class="flex-1 text-center px-3 py-3 text-[13px] font-semibold transition-colors whitespace-nowrap border-b-2 {% if item.label == active_nav_label %}text-[#D0021B] border-[#D0021B]{% else %}text-gray-700 border-transparent hover:text-[#D0021B] hover:border-red-200{% endif %}">
+                {{ item.label }}
+              </a>
+            {% endfor %}
+          </nav>
+          {% if features.listings %}
+            <a href="{% url 'listings:create' %}"
+               class="hidden md:flex ml-auto items-center gap-1.5 bg-orange-700 text-white text-[12px] font-bold px-3 py-1.5 hover:bg-orange-800 transition-colors whitespace-nowrap">
+              <span class="text-base leading-none">+</span>Dodaj ogłoszenie
+            </a>
+          {% endif %}
+          {% comment %}
+          Prawa strona nagłówka na telefonie: dodawanie ogłoszenia, a za nim przycisk
+          menu — oba dociśnięte do prawej krawędzi (`ml-auto` na grupie, nie na samym
+          przycisku; inaczej grupa nie brała wolnej szerokości i burger stał pośrodku,
+          zaraz obok znaku portalu — uwaga Szymona z 2026-08-03).
+
+          Dodawanie ogłoszenia stoi **w nagłówku**, nie w szufladzie: to najważniejsze
+          działanie portalu i ma być widoczne bez otwierania menu. W szufladzie go już
+          nie ma, żeby nie było dwóch dróg do tego samego w jednym widoku.
+
+          Menu na telefonie ma własny plik i własny komponent Alpine — szuflada
+          wysuwana z prawej. Przycisk otwierający jest w środku, bo stan otwarcia
+          należy do szuflady, nie do nagłówka.
+          {% endcomment %}
+          <div class="md:hidden ml-auto flex items-center gap-2 py-2">
+            {% if features.listings %}
+              <a href="{% url 'listings:create' %}"
+                 class="naglowek-dodaj flex items-center gap-1 bg-orange-700 text-white text-[13px] font-bold px-2.5 py-2 hover:bg-orange-800 transition-colors whitespace-nowrap">
+                <span class="text-base leading-none">+</span>Dodaj ogłoszenie
+              </a>
+            {% endif %}
+            {% include "includes/menu_mobilne.html" %}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</header>

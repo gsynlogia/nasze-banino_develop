@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load odmiana %}
+{% comment %}Lista ogłoszeń — 1:1 z komponentu `AdsPage`, z wyróżnieniami z pakietów.{% endcomment %}
+
+{% block title %}Ogłoszenia — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+  <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+    <div>
+      <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628]">Ogłoszenia</h1>
+      <p class="text-gray-500 text-[14px]">Banino i gmina Żukowo · {{ total_active }} {{ total_active|odmien:"aktywne ogłoszenie,aktywne ogłoszenia,aktywnych ogłoszeń" }}</p>
+    </div>
+    <a href="{% url 'listings:create' %}" class="bg-orange-700 text-white px-5 py-2.5 text-[14px] font-bold hover:bg-orange-800 transition-colors">+ Dodaj ogłoszenie</a>
+  </div>
+
+  <div class="flex flex-wrap gap-2 mb-6">
+    <a href="{% url 'listings:list' %}"
+       class="px-4 py-2 text-[13px] font-bold transition-colors border {% if not active_category %}bg-orange-600 text-white border-orange-600{% else %}bg-white text-gray-600 border-gray-200 hover:border-orange-300{% endif %}">Wszystkie</a>
+    {% for category in categories %}
+      <a href="?kategoria={{ category.slug }}"
+         class="px-4 py-2 text-[13px] font-bold transition-colors border {% if active_category == category.slug %}bg-orange-600 text-white border-orange-600{% else %}bg-white text-gray-600 border-gray-200 hover:border-orange-300{% endif %}">{{ category.name }}</a>
+    {% endfor %}
+  </div>
+
+  {% if promoted_listings %}
+    <div class="mb-6">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="bg-amber-700 text-white text-[10px] font-black px-2 py-0.5 uppercase tracking-wide">Polecane</span>
+        <span class="text-[13px] text-gray-500">Wyróżnione ogłoszenia</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for listing in promoted_listings %}
+          {% include "listings/_listing_card.html" with listing=listing promoted=True %}
+        {% endfor %}
+      </div>
+      <div class="border-b border-gray-200 my-6"></div>
+    </div>
+  {% endif %}
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for listing in listings %}
+      {% include "listings/_listing_card.html" with listing=listing promoted=False %}
+    {% empty %}
+      <p class="text-gray-500">Brak ogłoszeń w tej kategorii.</p>
+    {% endfor %}
+  </div>
+  {% include "includes/pagination.html" %}
+</div>
+{% endblock %}

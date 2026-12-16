@@ -1,0 +1,30 @@
+{% load ikony %}{% comment %}
+Baner formatu pół strony (300×600) wraz z listą punktów oferty.
+{% endcomment %}
+{% if banner %}
+<div class="overflow-hidden" style="min-height: 560px;">
+  <div class="h-full flex flex-col {{ banner.background_class }} {{ banner.text_class }} p-6">
+    <div class="text-[9px] text-white/20 mb-4 uppercase tracking-widest text-right">Reklama</div>
+    {% if banner.icon %}<div class="{{ banner.icon_class }} text-center flex justify-center">{% ikona banner.icon rozmiar=36 %}</div>{% endif %}
+    <div class="font-black text-2xl text-center leading-tight mb-2" style="font-family: 'Outfit', sans-serif;">
+      {{ banner.headline }}{% if banner.headline_highlight %}<br><span class="{{ banner.headline_highlight_class }}">{{ banner.headline_highlight }}</span>{% endif %}
+    </div>
+    <div class="{{ banner.accent_class }} text-sm text-center mb-4 leading-relaxed">{{ banner.body }}</div>
+    {% if banner.features.all %}
+      <div class="bg-white/10 border border-white/15 p-4 mb-4 space-y-2">
+        {% for feature in banner.features.all %}
+          <div class="flex items-center gap-2 text-sm {{ banner.accent_class }}">
+            <span class="text-green-400">{% ikona "check" %}</span>{{ feature.label }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% if banner.price_label %}
+      <div class="font-black text-3xl text-center mb-4" style="font-family: 'Outfit', sans-serif;">{{ banner.price_label }}</div>
+    {% endif %}
+    <a href="{{ banner.target_url|default:'#' }}"
+       class="{{ banner.cta_class }} py-3 text-sm hover:bg-red-800 transition-colors w-full text-center block">{{ banner.call_to_action }}</a>
+    {% if banner.note %}<div class="text-center {{ banner.note_class }} text-xs mt-3">{{ banner.note }}</div>{% endif %}
+  </div>
+</div>
+{% endif %}

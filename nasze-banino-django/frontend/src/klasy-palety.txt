@@ -1,0 +1,24 @@
+# PLIK GENEROWANY — nie edytować ręcznie.
+# Źródło: apps/core/palety.py
+# Odtworzenie: .venv/bin/python tools/zbuduj_palete.py
+#
+# Tailwind czyta ten plik przez `@source` w portal.css, dzięki czemu barwy
+# wybierane w panelu administratora trafiają do arkusza, choćby żaden
+# szablon jeszcze ich nie używał.
+bg-[#D0021B]
+bg-[#8A0413]
+bg-[#0A1628]
+bg-[#1a1a2e]
+bg-[#14526B]
+bg-[#1B5E4B]
+bg-[#8A4B10]
+bg-[#3F3A5C]
+bg-[#3A4653]
+text-white
+text-gray-300
+text-gray-400
+text-[#F3C6CB]
+text-[#BBD3DE]
+text-[#C3DCD2]
+text-[#E8D3B8]
+text-[#CFC9DE]

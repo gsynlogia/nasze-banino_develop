@@ -1,0 +1,76 @@
+{% extends "admin/base_site.html" %}{% comment %}
+Własne dane konta panelu i zmiana hasła.
+
+Dwa osobne formularze, każdy ze swoim przyciskiem — inaczej zapis imienia wymagałby
+podania hasła, a zmiana hasła kasowałaby niezapisane imię. Rozpoznajemy je po nazwie
+przycisku, nie po adresie: jeden ekran, jeden adres, dwie sprawy.
+{% endcomment %}
+
+{% block breadcrumbs %}
+  <div class="px-4">
+    <div class="container mb-6 mx-auto -my-3">
+      <ul class="flex flex-wrap gap-2">
+        <li><a href="{% url 'admin:index' %}" class="text-primary-600">Panel</a></li>
+        <li>›</li>
+        <li>Moje konto</li>
+      </ul>
+    </div>
+  </div>
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6 max-w-3xl">
+
+  <div>
+    <h1 class="font-semibold text-xl mb-1">Moje konto</h1>
+    <p class="text-base-500 text-sm">
+      Konto <strong>{{ request.user.username }}</strong>, poziom w panelu:
+      <strong>{{ poziom }}</strong>.
+    </p>
+  </div>
+
+  <form method="post" class="bg-white dark:bg-base-900 border border-base-200 dark:border-base-800 p-5 flex flex-col gap-4">
+    {% csrf_token %}
+    <h2 class="font-semibold text-base">Dane</h2>
+    {% if formularz_danych.non_field_errors %}
+      <div class="text-sm text-red-600">{{ formularz_danych.non_field_errors }}</div>
+    {% endif %}
+    {% for pole in formularz_danych %}
+      <div class="flex flex-col gap-1">
+        <label for="{{ pole.id_for_label }}" class="text-sm font-medium">{{ pole.label }}</label>
+        {{ pole }}
+        {% if pole.help_text %}<p class="text-xs text-base-500">{{ pole.help_text }}</p>{% endif %}
+        {% for blad in pole.errors %}<p class="text-xs text-red-600">{{ blad }}</p>{% endfor %}
+      </div>
+    {% endfor %}
+    <div>
+      <button type="submit" name="zapisz_dane" value="1"
+              class="bg-primary-600 text-white px-4 py-2 text-sm font-semibold">Zapisz dane</button>
+    </div>
+  </form>
+
+  <form method="post" class="bg-white dark:bg-base-900 border border-base-200 dark:border-base-800 p-5 flex flex-col gap-4">
+    {% csrf_token %}
+    <h2 class="font-semibold text-base">Zmiana hasła</h2>
+    <p class="text-xs text-base-500">
+      Hasło przechodzi te same sprawdzenia co przy zakładaniu konta. Po zmianie
+      zostajesz zalogowany.
+    </p>
+    {% if formularz_hasla.non_field_errors %}
+      <div class="text-sm text-red-600">{{ formularz_hasla.non_field_errors }}</div>
+    {% endif %}
+    {% for pole in formularz_hasla %}
+      <div class="flex flex-col gap-1">
+        <label for="{{ pole.id_for_label }}" class="text-sm font-medium">{{ pole.label }}</label>
+        {{ pole }}
+        {% for blad in pole.errors %}<p class="text-xs text-red-600">{{ blad }}</p>{% endfor %}
+      </div>
+    {% endfor %}
+    <div>
+      <button type="submit" name="zmien_haslo" value="1"
+              class="bg-primary-600 text-white px-4 py-2 text-sm font-semibold">Zmień hasło</button>
+    </div>
+  </form>
+
+</div>
+{% endblock %}

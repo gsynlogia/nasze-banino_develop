@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load ikony odmiana %}
+{% comment %}
+Wynik kliknięcia w link z maila. Ten sam układ dwukolumnowy co logowanie
+i rejestracja (panel marki po lewej), żeby droga z maila nie wyglądała jak
+inny serwis.
+{% endcomment %}
+
+{% block title %}{% if confirmed %}Adres potwierdzony{% else %}Odnośnik nieaktualny{% endif %} — {{ site.site_name }}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen grid lg:grid-cols-2">
+  {% include "includes/auth_brand_panel.html" %}
+  <div class="flex items-center justify-center bg-gray-50 px-6 py-12">
+    <div class="w-full max-w-md">
+      <div class="lg:hidden flex justify-center mb-8">{% include "includes/logo.html" %}</div>
+
+      {% if confirmed %}
+        <div class="w-14 h-14 bg-emerald-600 flex items-center justify-center text-white text-[28px] mb-6">{% ikona "check" rozmiar=28 %}</div>
+        <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628] mb-1">
+          Adres potwierdzony
+        </h1>
+        <p class="text-gray-500 text-[15px] mb-8">
+          Dziękujemy. Adres <strong class="text-[#0A1628]">{{ confirmed_user.email }}</strong> jest potwierdzony.
+        </p>
+
+        {% if released_listings %}
+          <div class="bg-emerald-50 border-l-4 border-emerald-600 px-4 py-4 mb-6">
+            {% comment %}
+            Liczbę odmienia filtr `odmien` (`apps/core/templatetags/odmiana.py`) —
+            `pluralize` z Django zna dwie formy, a polszczyzna trzy. Wcześniej zdanie
+            było tak ułożone, żeby liczba w nim nie występowała.
+            {% endcomment %}
+            <p class="text-[14px] text-emerald-900 font-bold mb-2">
+              {{ released_listings|length }} {{ released_listings|length|odmien:"ogłoszenie czekało,ogłoszenia czekały,ogłoszeń czekało" }} na potwierdzenie i już jest na portalu:
+            </p>
+            <ul class="space-y-1.5">
+              {% for listing in released_listings %}
+                <li>
+                  <a href="{{ listing.get_absolute_url }}" class="text-[14px] text-emerald-800 hover:text-emerald-950 underline font-medium">
+                    {{ listing.title }}
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        {% if needs_password %}
+          {% comment %}
+          Konto gościa nie ma hasła. Bez ustawienia go osoba wróci na portal tylko
+          z tego jednego linku — dlatego proponujemy to od razu, a nie chowamy
+          w ustawieniach.
+          {% endcomment %}
+          <div class="bg-sky-50 border-l-4 border-sky-500 px-4 py-4 mb-6 text-[13px] text-sky-900">
+            Dodałeś ogłoszenie bez konta. Ustaw hasło, żeby wracać do panelu i widzieć swoje ogłoszenia.
+          </div>
+          <a href="{% url 'accounts:guest_password' %}" style="font-family: 'Outfit', sans-serif;"
+             class="block w-full bg-[#D0021B] text-white py-4 font-black text-[16px] hover:bg-red-800 transition-colors tracking-wide text-center">
+            Ustaw hasło {% ikona "arrow-right" %}
+          </a>
+          <a href="{% url 'accounts:dashboard' %}" class="block text-center mt-4 text-[14px] text-gray-500 hover:text-[#D0021B] transition-colors">
+            Później — przejdź do panelu
+          </a>
+        {% else %}
+          <a href="{% url 'accounts:dashboard' %}" style="font-family: 'Outfit', sans-serif;"
+             class="block w-full bg-[#D0021B] text-white py-4 font-black text-[16px] hover:bg-red-800 transition-colors tracking-wide text-center">
+            Przejdź do panelu {% ikona "arrow-right" %}
+          </a>
+        {% endif %}
+      {% else %}
+        <div class="w-14 h-14 bg-[#D0021B] flex items-center justify-center text-white text-[28px] mb-6">!</div>
+        <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628] mb-1">
+          Odnośnik nieaktualny
+        </h1>
+        <p class="text-gray-500 text-[15px] mb-8">
+          Ten odnośnik już nie działa. Odnośniki potwierdzające są jednorazowe i po tygodniu wygasają.
+          Jeśli adres nie został jeszcze potwierdzony, zaloguj się i poproś o nowy z panelu.
+        </p>
+        <a href="{% url 'accounts:login' %}" style="font-family: 'Outfit', sans-serif;"
+           class="block w-full bg-[#D0021B] text-white py-4 font-black text-[16px] hover:bg-red-800 transition-colors tracking-wide text-center">
+          Zaloguj się {% ikona "arrow-right" %}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

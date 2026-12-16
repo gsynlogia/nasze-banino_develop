@@ -1,0 +1,437 @@
+{% extends "admin/base_site.html" %}{% load odmiana %}{% comment %}
+Ekran asystenta AI — zamówienie, kolejka decyzji, materiały maszynowe, dziennik.
+
+Rozkaz Szymona z 2026-08-05: „serce tego całego portalu, jeżeli chodzi o artykuły
+i tworzenie, będzie tutaj dokładnie". Dlatego wszystko, co dotyczy treści od modelu,
+stoi na jednym ekranie: co powstaje, co czeka na decyzję, co odrzucone, ile to kosztowało
+i ile pieniędzy zostało u dostawcy grafik.
+
+🔴 **Widoczna praca** (uwaga z 2026-08-04: „żebym wiedział, że ta strona żyje").
+Trzy warstwy, bo każda odpowiada na inne pytanie: wirnik na przycisku — „czy kliknięcie
+doszło"; belka pracy z paskiem i licznikiem — „czy on jeszcze liczy"; badże stanów
+w dzienniku — „czym się skończyło".
+
+Wyszukiwarka jest **serwerowa**: przenosi frazę do zapytania w bazie. Ukrywanie wierszy
+w przeglądarce działałoby tylko na tych kilkunastu, które już wysłaliśmy.
+{% endcomment %}
+
+{% block breadcrumbs %}
+  <div class="px-4">
+    <div class="container mb-6 mx-auto -my-3">
+      <ul class="flex flex-wrap gap-2">
+        <li><a href="{% url 'admin:index' %}" class="text-primary-600">Panel</a></li>
+        <li>›</li>
+        <li>Asystent AI</li>
+      </ul>
+    </div>
+  </div>
+{% endblock %}
+
+{% block content %}
+{% if praca %}
+  {% comment %}
+  Odświeżanie bez JavaScriptu: dopóki zamówienie jest w toku, przeglądarka wraca po
+  wynik sama. Znacznik pojawia się **tylko** w trakcie pracy — strona, która odświeża
+  się bez powodu, gubi wpisane dane w formularzu.
+  {% endcomment %}
+  <meta http-equiv="refresh" content="6">
+{% endif %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h1 class="font-semibold text-xl mb-1">Asystent AI</h1>
+      <p class="text-base-500 text-sm max-w-3xl">
+        Asystent przeszukuje sieć, potwierdza temat w co najmniej dwóch serwisach i pisze
+        <strong>własny</strong> tekst — nie cytuje i nie przepisuje. Każdy artykuł powstaje jako
+        <strong>nieopublikowany</strong> i czeka na Twoją decyzję. Naraz pracuje
+        <strong>jedno</strong> zamówienie — dwa przebiegi równolegle opisałyby to samo zdarzenie dwa razy.
+      </p>
+    </div>
+    {% if saldo is not None %}
+      {% comment %}
+      Saldo u dostawcy grafik. Bez tego puste konto objawiłoby się dopiero brakiem zdjęcia
+      bez wyjaśnienia. Barwa ostrzegawcza poniżej pięciu dolarów — wtedy zostaje kilkaset
+      grafik, czyli czas pomyśleć o doładowaniu.
+      {% endcomment %}
+      <div class="border border-base-200 dark:border-base-800 px-4 py-3 text-sm">
+        <p class="text-xs uppercase tracking-wide text-base-500">Zostało u dostawcy grafik</p>
+        <p class="font-semibold text-lg tabular-nums {% if saldo < 5 %}text-red-600{% endif %}">
+          {{ saldo|floatformat:2 }} USD
+        </p>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if praca %}
+    {% comment %}
+    Belka pracy na samej górze, nad formularzem. Wcześniej stała pod nim i Szymon zobaczył
+    ją przypadkiem — „gdyby nie to, że tu jest taka nieczytelna informacja (…), to i tak
+    bym tego nie zobaczył".
+    {% endcomment %}
+    <div class="border-l-4 border-amber-500 bg-amber-50 dark:bg-amber-950 p-5 flex flex-col gap-3"
+         role="status" aria-live="polite">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="wirnik text-amber-700 dark:text-amber-300" aria-hidden="true"></span>
+        <p class="text-base font-bold text-amber-900 dark:text-amber-100">
+          Asystent pracuje nad zamówieniem: {{ praca.zamowione }} {{ praca.zamowione|odmien:"wpis,wpisy,wpisów" }}
+          ({{ praca.dzial }})
+        </p>
+        <span class="text-sm text-amber-800 dark:text-amber-200 tabular-nums"
+              x-data="{ sekundy: {{ praca.sekundy_pracy }} }"
+              x-init="setInterval(() => sekundy++, 1000)">
+          trwa <span x-text="sekundy"></span> s
+        </span>
+      </div>
+      <div class="pasek-pracy" aria-hidden="true"></div>
+      <p class="text-sm text-amber-800 dark:text-amber-300">
+        Research trwa zwykle od pół minuty do dwóch minut na wpis{% if praca.zlecil %}; zlecił: <strong>{{ praca.zlecil.username }}</strong>{% endif %}.
+        Ten ekran odświeża się sam co 6 sekund — możesz też przejść w panelu gdzie indziej
+        i wrócić później, praca idzie w tle.
+      </p>
+    </div>
+  {% endif %}
+
+  {% if braki %}
+    <div class="bg-red-50 dark:bg-red-950 border-l-4 border-red-600 p-4">
+      <p class="text-sm font-semibold text-red-900 dark:text-red-200">Asystent nie ma ustawień</p>
+      <p class="text-sm text-red-800 dark:text-red-300 mt-1">
+        Brakuje w pliku <code>.env</code>: {% for nazwa in braki %}<code>{{ nazwa }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}.
+        Bez nich nie zamówi artykułu — i słusznie, bo pisałby bez researchu.
+      </p>
+    </div>
+  {% endif %}
+
+  <div class="relative">
+    {% comment %}
+    „Gdzie szuka" zwinięte do prawej krawędzi — rozkaz Szymona z 2026-08-05: „ona powinna
+    być zwinięta do prawej części strony (…) i dopiero jak sobie kliknę, to ona mi się do
+    lewej strony rozwija". Karta jest pozycjonowana wobec tego opakowania, więc rozwija
+    się **w środku** szerokości strony i nigdy nie wychodzi za jej krawędź.
+    {% endcomment %}
+    <form method="post" x-data="{ wysyla: false }" @submit="wysyla = true"
+          class="bg-white dark:bg-base-900 border border-base-200 dark:border-base-800 p-5 flex flex-col gap-5 pr-16">
+      {% csrf_token %}
+      <h2 class="font-semibold text-base">Zamów artykuły</h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="dzial" class="text-sm font-medium">Dział</label>
+          <select name="dzial" id="dzial" class="border border-base-200 dark:border-base-700 dark:bg-base-900 px-3 py-2 text-sm">
+            {% for kod, etykieta in dzialy %}<option value="{{ kod }}">{{ etykieta }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="autor" class="text-sm font-medium">Podpis autora</label>
+          <select name="autor" id="autor" class="border border-base-200 dark:border-base-700 dark:bg-base-900 px-3 py-2 text-sm">
+            {% for redaktor in redaktorzy %}
+              <option value="{{ redaktor.pk }}"{% if redaktor.pk == request.user.pk %} selected{% endif %}>{{ redaktor.public_name }} ({{ redaktor.username }})</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <p class="text-xs text-base-500 -mt-2">
+        Podpis bierze się z pola „Podpis pod artykułami” konta — ustawiasz go na ekranie
+        <a href="{% url 'admin:moje-konto' %}" class="text-primary-600">Moje konto</a>.
+      </p>
+
+      <div class="flex flex-col gap-2">
+        <span class="text-sm font-medium">Ile najnowszych</span>
+        <div class="flex flex-wrap gap-2">
+          {% for liczba in liczby %}
+            <button type="submit" name="ile" value="{{ liczba }}"
+                    class="border border-base-200 dark:border-base-700 px-4 py-2 text-sm font-semibold hover:border-primary-600 hover:text-primary-600 transition-colors inline-flex items-center gap-2">
+              <span class="wirnik" x-show="wysyla" x-cloak aria-hidden="true"></span>
+              {{ liczba }} {{ liczba|odmien:"najnowszy,najnowsze,najnowszych" }}
+            </button>
+          {% endfor %}
+        </div>
+        <div class="flex items-end gap-2 mt-2">
+          <div class="flex flex-col gap-1.5">
+            <label for="ile-z-listy" class="text-xs text-base-500">albo wybierz z listy</label>
+            <select name="ile_z_listy" id="ile-z-listy" class="border border-base-200 dark:border-base-700 dark:bg-base-900 px-3 py-2 text-sm">
+              {% for liczba in liczby %}<option value="{{ liczba }}"{% if liczba == 3 %} selected{% endif %}>{{ liczba }}</option>{% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="bg-primary-600 text-white px-4 py-2 text-sm font-semibold inline-flex items-center gap-2">
+            <span class="wirnik" x-show="wysyla" x-cloak aria-hidden="true"></span>
+            <span x-text="wysyla ? 'Zamawiam…' : 'Twórz'">Twórz</span>
+          </button>
+        </div>
+        <p class="text-xs text-base-500" x-show="!wysyla">
+          Zamówienie wraca od razu, a praca idzie w tle — ekran pokaże pasek pracy i sam się odświeży.
+          {% if grafiki_dostepne %}Do każdego artykułu powstaje grafika tematyczna, oznaczona jako wygenerowana przez AI i oceniana przez model przed publikacją.{% else %}Grafik nie będzie: brak <code>ASYSTENT_FAL_KLUCZ</code>.{% endif %}
+        </p>
+        <p class="text-xs text-amber-700 dark:text-amber-300 font-medium" x-show="wysyla" x-cloak>
+          Zamawiam u modelu — za chwilę pojawi się belka pracy z licznikiem.
+        </p>
+      </div>
+    </form>
+
+    <div x-data="{ otwarte: false }" class="absolute top-0 right-0 h-full">
+      <button type="button" @click="otwarte = !otwarte" x-show="!otwarte"
+              class="h-full w-12 border-y border-r border-base-200 dark:border-base-800 bg-base-50 dark:bg-base-800 hover:text-primary-600 flex items-center justify-center dotyk"
+              aria-label="Pokaż, gdzie asystent szuka">
+        <span class="text-xs font-semibold tracking-wide" style="writing-mode: vertical-rl">Gdzie szuka</span>
+      </button>
+      <div x-show="otwarte" x-cloak
+           class="absolute top-0 right-0 w-80 max-w-[calc(100vw-3rem)] bg-white dark:bg-base-900 border border-base-200 dark:border-base-800 p-5 flex flex-col gap-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold text-base">Gdzie szuka</h2>
+          <button type="button" @click="otwarte = false" class="text-base-500 hover:text-primary-600 dotyk"
+                  aria-label="Zwiń">×</button>
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-wide text-base-500 mb-1">Miejscowości</p>
+          <p class="text-sm">{% if miejscowosci %}{{ miejscowosci|join:", " }}{% else %}<span class="text-red-600">nie ustawiono</span>{% endif %}</p>
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-wide text-base-500 mb-1">Serwisy</p>
+          {% if zrodla %}
+            <ul class="text-sm flex flex-col gap-0.5">{% for adres in zrodla %}<li>{{ adres }}</li>{% endfor %}</ul>
+          {% else %}
+            <p class="text-sm text-red-600">nie ustawiono</p>
+          {% endif %}
+        </div>
+        <div class="text-xs text-base-500 border-t border-base-100 dark:border-base-800 pt-3">
+          <p>Model tekstu: <code>{{ model_gemini }}</code></p>
+          <p>Model grafiki: <code>{{ model_obrazu }}</code></p>
+          <p class="mt-1">Zmienia się to w pliku <code>.env</code>, nie w panelu.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% comment %}
+  Wyszukiwarka zawęża **wszystkie** listy na tym ekranie jednym zapytaniem do bazy.
+  Metoda GET, bo wynik ma dać się odesłać odnośnikiem i odświeżyć bez ponownego wysyłania.
+  {% endcomment %}
+  <form method="get" class="bg-white dark:bg-base-900 border border-base-200 dark:border-base-800 p-4 flex flex-wrap items-end gap-3">
+    <div class="flex flex-col gap-1.5 grow min-w-60">
+      <label for="szukaj" class="text-sm font-medium">Szukaj w treści i w dzienniku</label>
+      <input type="search" name="szukaj" id="szukaj" value="{{ fraza }}"
+             placeholder="tytuł, zajawka, autor, serwis, uwagi do grafiki…"
+             class="border border-base-200 dark:border-base-700 dark:bg-base-900 px-3 py-2 text-sm">
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label for="dzial-ai" class="text-sm font-medium">Dział materiałów AI</label>
+      <select name="dzial_ai" id="dzial-ai" class="border border-base-200 dark:border-base-700 dark:bg-base-900 px-3 py-2 text-sm">
+        <option value="">wszystkie działy</option>
+        {% for kod, etykieta in dzialy %}<option value="{{ kod }}"{% if kod == dzial_ai %} selected{% endif %}>{{ etykieta }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="border border-base-200 dark:border-base-700 px-4 py-2 text-sm font-semibold hover:border-primary-600 hover:text-primary-600">
+      Szukaj
+    </button>
+    {% if fraza or dzial_ai %}
+      <a href="{% url 'admin:asystent' %}" class="text-sm text-primary-600 underline underline-offset-2 dotyk">wyczyść</a>
+    {% endif %}
+  </form>
+
+  <div class="bg-white dark:bg-base-900 border border-base-200 dark:border-base-800 p-5">
+    <h2 class="font-semibold text-base mb-3">Czeka na publikację</h2>
+    {% if szkice %}
+      <ul class="flex flex-col divide-y divide-base-100 dark:divide-base-800">
+        {% for artykul in szkice %}
+          <li class="py-3 flex flex-col gap-2">
+            {% comment %}
+            Układ wiersza kolejki — uwaga Szymona z 2026-08-05: „ta informacja na temat
+            aktualności, redakcji, daty oraz kategorii może być pod tytułem tego artykułu.
+            A tytuł chcę, aby miał ograniczoną ilość znaków i trzy kropki. I wtedy dopiero
+            te przyciski".
+
+            Trzy piętra: tytuł, pod nim dane wpisu, na końcu decyzje. Wcześniej wszystko
+            stało w jednej linii i przy dłuższym tytule dane rozjeżdżały się na drugi wiersz,
+            a przyciski wędrowały nieprzewidywalnie.
+
+            Tytuł skracamy filtrem, nie stylem: obcięcie przez CSS zostawia w źródle pełny
+            tekst, który czytnik ekranu i tak odczyta w całości, a przy kilkunastu wpisach
+            robi z listy ścianę pisma. Pełny tytuł zostaje w podpowiedzi `title`.
+            {% endcomment %}
+            <a href="{% url 'admin:news_article_change' artykul.pk %}" title="{{ artykul.title }}"
+               class="text-primary-600 font-medium text-sm">{{ artykul.title|truncatechars:DLUGOSC_TYTULU }}</a>
+            <div class="flex items-center gap-3 flex-wrap">
+              <span class="text-xs text-base-500">{{ artykul.get_section_display }} · {{ artykul.category.name }} · {{ artykul.author }} · {{ artykul.created_at|date:"j E, H:i" }}</span>
+              {% if artykul.pins.exists %}<span class="text-xs bg-base-100 dark:bg-base-800 px-2 py-0.5">mapa</span>{% endif %}
+              {% if artykul.image %}<span class="text-xs bg-base-100 dark:bg-base-800 px-2 py-0.5">grafika</span>{% endif %}
+              {% if artykul.generation.image_needs_replacing %}
+                <span class="stan-badge stan-blad" title="{{ artykul.generation.image_note }}">
+                  <span class="stan-kropka" aria-hidden="true"></span>grafika do wymiany
+                </span>
+              {% endif %}
+              <span class="ml-auto flex items-center gap-3 flex-wrap">
+                {% include "includes/decyzja_redakcji.html" with artykul=artykul powrot=request.get_full_path %}
+                <a href="{{ artykul.get_absolute_url }}" target="_blank" rel="noopener"
+                   class="text-xs font-semibold text-primary-600 underline underline-offset-2">Podgląd</a>
+                <a href="{% url 'admin:news_article_change' artykul.pk %}"
+                   class="text-xs font-semibold text-primary-600 underline underline-offset-2">Edycja</a>
+              </span>
+            </div>
+            {% if artykul.generation.image_note %}
+              <p class="text-xs text-base-500">Ocena grafiki: {{ artykul.generation.image_note }}</p>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% elif not praca %}
+      <p class="text-sm text-base-500">
+        {% if fraza %}Nic nie pasuje do frazy „{{ fraza }}”.{% else %}Nic nie czeka — wszystko rozpatrzone.{% endif %}
+      </p>
+    {% endif %}
+    {% if praca %}
+      <ul class="flex flex-col gap-3 {% if szkice %}mt-3 pt-3 border-t border-base-100 dark:border-base-800{% endif %}"
+          aria-hidden="true">
+        {% for szerokosc in szkielety %}
+          <li class="flex flex-col gap-1.5">
+            <span class="szkielet" style="width: {{ szerokosc }}"></span>
+            <span class="szkielet" style="width: 35%; height: 0.6rem;"></span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+
+  {% if odrzucone %}
+    {% comment %}
+    Odrzucone zostają w widoku — rozkaz Szymona: „nikt nie mówi, że nie jest do poprawy".
+    Artykuł wypada z kolejki, ale nie z pola widzenia, i można go przyjąć po poprawkach.
+    {% endcomment %}
+    <div class="bg-white dark:bg-base-900 border border-base-200 dark:border-base-800 p-5">
+      <h2 class="font-semibold text-base mb-3">Odrzucone do poprawy</h2>
+      <ul class="flex flex-col divide-y divide-base-100 dark:divide-base-800">
+        {% for artykul in odrzucone %}
+          <li class="py-3 flex flex-col gap-2">
+            <a href="{% url 'admin:news_article_change' artykul.pk %}" title="{{ artykul.title }}"
+               class="text-primary-600 font-medium text-sm">{{ artykul.title|truncatechars:DLUGOSC_TYTULU }}</a>
+            <div class="flex items-center gap-3 flex-wrap">
+              <span class="text-xs text-base-500">
+                {{ artykul.get_section_display }} · {{ artykul.category.name }} · odrzucił: {{ artykul.reviewed_by.username|default:"—" }} · {{ artykul.reviewed_at|date:"j E, H:i" }}
+              </span>
+              <span class="ml-auto flex items-center gap-3 flex-wrap">
+                {% include "includes/decyzja_redakcji.html" with artykul=artykul powrot=request.get_full_path %}
+                <a href="{{ artykul.get_absolute_url }}" target="_blank" rel="noopener"
+                   class="text-xs font-semibold text-primary-600 underline underline-offset-2">Podgląd</a>
+                <a href="{% url 'admin:news_article_change' artykul.pk %}"
+                   class="text-xs font-semibold text-primary-600 underline underline-offset-2">Edycja</a>
+              </span>
+            </div>
+            {% if artykul.review_note %}
+              <p class="text-xs text-red-700 dark:text-red-300">Powód: {{ artykul.review_note }}</p>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  {% if materialy_ai %}
+    {% comment %}
+    Materiały napisane maszynowo — z modelem, kosztem i oceną grafiki. Rozkaz Szymona
+    z 2026-08-05: „powinienem widzieć koszt tego artykułu, dlatego że fal jest płatny"
+    oraz „chciałbym, aby (…) były też artykuły oznaczone te, które są rzeczywiście
+    stworzone przez model sztucznej inteligencji".
+    {% endcomment %}
+    <div class="bg-white dark:bg-base-900 border border-base-200 dark:border-base-800 p-5">
+      <h2 class="font-semibold text-base mb-3">Materiały wygenerowane przez AI</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm min-w-[820px]">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-base-500 border-b border-base-100 dark:border-base-800">
+              <th class="py-2 pr-4">Tytuł</th>
+              <th class="py-2 pr-4">Dział</th>
+              <th class="py-2 pr-4">Model tekstu</th>
+              <th class="py-2 pr-4">Grafika</th>
+              <th class="py-2 pr-4">Koszt</th>
+              <th class="py-2 pr-4">Decyzja</th>
+              <th class="py-2">Kiedy</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for wpis in materialy_ai %}
+              <tr class="border-b border-base-50 dark:border-base-800">
+                <td class="py-2 pr-4">
+                  <a href="{% url 'admin:news_article_change' wpis.article.pk %}" class="text-primary-600">{{ wpis.article.title }}</a>
+                </td>
+                <td class="py-2 pr-4">{{ wpis.article.get_section_display }}</td>
+                <td class="py-2 pr-4"><code class="text-xs">{{ wpis.text_model }}</code></td>
+                <td class="py-2 pr-4">
+                  <span class="stan-badge {% if wpis.image_verdict == "nadaje_sie" %}stan-gotowe{% elif wpis.image_verdict == "nie_nadaje_sie" %}stan-blad{% else %}stan-puste{% endif %}"
+                        {% if wpis.image_note %}title="{{ wpis.image_note }}"{% endif %}>
+                    <span class="stan-kropka" aria-hidden="true"></span>{{ wpis.get_image_verdict_display }}
+                  </span>
+                </td>
+                <td class="py-2 pr-4 tabular-nums">{{ wpis.cost_usd|floatformat:4 }} USD</td>
+                <td class="py-2 pr-4">{{ wpis.article.get_review_state_display }}</td>
+                <td class="py-2 tabular-nums">{{ wpis.created_at|date:"j E, H:i" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if dziennik %}
+    <div class="bg-white dark:bg-base-900 border border-base-200 dark:border-base-800 p-5">
+      <h2 class="font-semibold text-base mb-3">Dziennik pracy</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm min-w-[840px]">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-base-500 border-b border-base-100 dark:border-base-800">
+              <th class="py-2 pr-4">Kiedy</th>
+              <th class="py-2 pr-4">Dział</th>
+              <th class="py-2 pr-4">Zamówione</th>
+              <th class="py-2 pr-4">Powstałe</th>
+              <th class="py-2 pr-4">Powtórzenia</th>
+              <th class="py-2 pr-4">Bez potwierdzenia</th>
+              <th class="py-2 pr-4">Czas</th>
+              <th class="py-2 pr-4">Koszt</th>
+              <th class="py-2 pr-4">Zlecił</th>
+              <th class="py-2">Stan</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for wpis in dziennik %}
+              <tr class="border-b border-base-50 dark:border-base-800{% if wpis.swiezo_skonczone %} panel-wiersz-swiezy{% endif %}">
+                <td class="py-2 pr-4 tabular-nums">{{ wpis.created_at|date:"j E, H:i" }}</td>
+                <td class="py-2 pr-4">{{ wpis.dzial }}</td>
+                <td class="py-2 pr-4 tabular-nums">{{ wpis.zamowione }}</td>
+                <td class="py-2 pr-4 tabular-nums">{{ wpis.powstale }}</td>
+                <td class="py-2 pr-4 tabular-nums">{{ wpis.pominiete }}</td>
+                <td class="py-2 pr-4 tabular-nums">{{ wpis.odrzucone_zrodla }}</td>
+                <td class="py-2 pr-4 tabular-nums">{{ wpis.sekundy_pracy }} s</td>
+                <td class="py-2 pr-4 tabular-nums">{{ wpis.cost_usd|floatformat:4 }}</td>
+                <td class="py-2 pr-4">{{ wpis.zlecil.username|default:"—" }}</td>
+                <td class="py-2">{% include "admin/includes/stan_zadania.html" %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  {% endif %}
+
+  <div class="bg-white dark:bg-base-900 border border-base-200 dark:border-base-800 p-5">
+    {% comment %}
+    Legenda stanów stoi **poza** blokiem dziennika i to jest celowe: pytanie „jakie stany
+    istnieją i co znaczą" nie zależy od tego, czy dziennik ma dziś wpisy. Nazwy biorą się
+    z modelu, więc legenda nie rozjedzie się z rzeczywistością.
+    {% endcomment %}
+    <details class="text-sm">
+      <summary class="cursor-pointer font-semibold text-base">Co znaczą stany w dzienniku</summary>
+      <ul class="mt-3 flex flex-col gap-2">
+        {% for stan in stany_opisane %}
+          <li class="flex items-start gap-3">
+            <span class="stan-badge stan-{{ stan.kod }} shrink-0">
+              <span class="stan-kropka" aria-hidden="true"></span>{{ stan.nazwa }}
+            </span>
+            <span class="text-base-500">{{ stan.opis }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </details>
+  </div>
+
+</div>
+{% endblock %}

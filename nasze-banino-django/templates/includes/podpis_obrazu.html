@@ -1,0 +1,22 @@
+{% comment %}
+Podpis pod obrazem: pochodzenie, autor, podstawa użycia.
+
+🔴 Przy obrazie wygenerowanym maszynowo ten podpis jest **obowiązkiem**, nie ozdobą —
+art. 50 ust. 4 rozporządzenia (UE) 2024/1689 (AI Act) nakazuje ujawnić, że treść
+powstała lub została zmieniona przez AI, gdy mogłaby zostać wzięta za autentyczną.
+Nasze ilustracje wyglądają jak zdjęcia prasowe, więc dotyczy to ich wprost. Przepis
+stosuje się od 2 sierpnia 2026.
+
+Sam obraz ma tę informację dodatkowo wypaloną w dolnym pasku (`oznacz_jako_ai`) —
+podpis w HTML zostaje na stronie, a oznaczenie w pliku jedzie z obrazem dalej.
+
+Wymaga w kontekście `obiekt` z `PochodzenieObrazuMixin`. Pusty podpis nie tworzy
+żadnego znacznika: przy zdjęciu własnym redakcji nie ma czego pisać.
+{% endcomment %}
+{% if obiekt.podpis_obrazu %}
+  <p class="text-xs text-gray-500 mt-2 leading-snug">
+    {{ obiekt.podpis_obrazu }}{% if obiekt.obraz_zrodlo %} ·
+      <a href="{{ obiekt.obraz_zrodlo }}" target="_blank" rel="noopener nofollow"
+         class="underline underline-offset-2 hover:text-gray-700">źródło</a>{% endif %}
+  </p>
+{% endif %}

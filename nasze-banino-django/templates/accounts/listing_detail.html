@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load ikony odmiana %}
+{% comment %}Szczegóły własnego ogłoszenia — widok wyłącznie dla właściciela.{% endcomment %}
+
+{% block title %}{{ listing.title }} — Moje ogłoszenia{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+  {% include "accounts/_panel_nav.html" %}
+  <div class="bg-white shadow-sm border border-gray-100 p-6">
+    <div class="flex items-start justify-between gap-4 flex-wrap mb-4">
+      <div>
+        <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-2xl text-[#0A1628]">{{ listing.title }}</h1>
+        <p class="text-gray-700 text-[13px] mt-1">
+          {{ listing.get_status_display }} · pakiet {{ listing.package.name }} · {{ listing.view_count }} {{ listing.view_count|odmien:"odsłona,odsłony,odsłon" }}
+        </p>
+      </div>
+      {% if listing.is_visible %}
+        <a href="{{ listing.get_absolute_url }}" class="bg-[#0A1628] text-white px-4 py-2 text-[13px] font-bold hover:bg-blue-950 transition-colors">
+          Zobacz na stronie {% ikona "arrow-right" rozmiar=13 %}
+        </a>
+      {% endif %}
+    </div>
+
+    {% if listing.jest_odrzucona %}
+      <div class="bg-red-50 border-l-4 border-[#D0021B] p-4 text-[14px] text-red-900 mb-4">
+        <strong>Ogłoszenie odrzucone.</strong>
+        {% if listing.moderation_reason %}{{ listing.moderation_reason }}{% else %}Redakcja nie podała powodu.{% endif %}
+      </div>
+    {% elif listing.czeka_na_decyzje %}
+      {% comment %}
+      Klient musi wiedzieć, na co czeka. Bez tego komunikatu ogłoszenie po prostu
+      „nie ma się na stronie" i wygląda to na awarię portalu, a nie na zwykły
+      przegląd treści przez redakcję.
+      {% endcomment %}
+      <div class="bg-amber-50 border-l-4 border-amber-500 p-4 text-[14px] text-amber-900 mb-4">
+        <strong>Czeka na zatwierdzenie.</strong>
+        Redakcja przegląda nowe ogłoszenia, zanim pokażą się na portalu. Nie musisz nic robić.
+      </div>
+    {% endif %}
+
+    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[14px] mb-6">
+      <div><dt class="text-gray-500 text-[12px] uppercase tracking-wide">Cena</dt><dd class="font-bold text-[#0A1628]">{{ listing.price_label }}</dd></div>
+      <div><dt class="text-gray-500 text-[12px] uppercase tracking-wide">Lokalizacja</dt><dd class="text-gray-700">{{ listing.location }}</dd></div>
+      <div><dt class="text-gray-500 text-[12px] uppercase tracking-wide">Publikacja</dt><dd class="text-gray-700">{{ listing.published_at|date:"j E Y"|default:"—" }}</dd></div>
+      <div><dt class="text-gray-500 text-[12px] uppercase tracking-wide">Wygasa</dt><dd class="text-gray-700">{{ listing.expires_at|date:"j E Y"|default:"—" }}</dd></div>
+    </dl>
+
+    <p class="text-[15px] text-gray-700 leading-[1.75] whitespace-pre-line">{{ listing.description }}</p>
+
+    {% if listing.payments.all %}
+      <div class="mt-6 pt-6 border-t border-gray-100">
+        <div class="font-bold text-[13px] text-[#0A1628] mb-2 uppercase tracking-wide">Płatności</div>
+        {% for payment in listing.payments.all %}
+          <a href="{% url 'payments:detail' reference=payment.reference %}"
+             class="flex items-center justify-between py-2 border-b border-gray-50 text-[14px] hover:text-[#D0021B]">
+            <span class="font-mono text-[13px]">{{ payment.reference }}</span>
+            <span>{{ payment.get_status_display }} · {{ payment.amount }} zł</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

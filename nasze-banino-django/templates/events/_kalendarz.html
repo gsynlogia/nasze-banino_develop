@@ -1,0 +1,61 @@
+{% load static %}{% comment %}
+Siatka kalendarza — FullCalendar w wersji standardowej (licencja MIT, więc wolno
+jej używać komercyjnie). Widoki: miesiąc, tydzień i spis najbliższych wydarzeń.
+Linia czasu w FullCalendarze jest w płatnym rozszerzeniu, dlatego portal ma swoją
+(`_linia_czasu.html`), liczoną na serwerze.
+
+Wydarzenia dociąga zapytaniem o **widoczny zakres dat**, więc przeglądarka nigdy
+nie ma w pamięci całego kalendarza i nie przesiewa go u siebie. Kategoria jedzie
+tym samym zapytaniem.
+
+Kalendarz to jedyna strona portalu z osobnym pakietem JavaScriptu: FullCalendar
+waży tyle, że dokładanie go do każdej podstrony byłoby marnowaniem czasu
+wczytywania stron, które kalendarza nie mają.
+{% endcomment %}
+{% load ikony %}
+<div class="bg-white shadow-sm border border-gray-100">
+  {% comment %}
+  Pasek sterowania jest **nasz**, nie FullCalendara. Powód: jego własny pasek
+  rysuje strzałki krojem pisma wstawionym w arkusz jako dane, a polityka
+  bezpieczeństwa treści portalu nie dopuszcza krojów z adresów `data:` — zostawały
+  puste kwadraty. Zamiast rozluźniać politykę, rysujemy przyciski z ikonami Lucide
+  i wyglądem portalu, a kalendarzowi zostawiamy samą siatkę.
+  {% endcomment %}
+  <div class="flex items-center gap-2 flex-wrap px-4 py-3 border-b border-gray-100">
+    <button type="button" data-kalendarz-poprzedni aria-label="Poprzedni miesiąc"
+            class="kalendarz-przycisk">{% ikona "chevron-left" rozmiar=16 %}</button>
+    <button type="button" data-kalendarz-nastepny aria-label="Następny miesiąc"
+            class="kalendarz-przycisk">{% ikona "chevron-right" rozmiar=16 %}</button>
+    <button type="button" data-kalendarz-dzis
+            class="kalendarz-przycisk px-3 text-[13px] font-bold">Dziś</button>
+    <span class="text-[16px] text-[#0A1628] font-black mx-2" data-kalendarz-tytul
+          style="font-family: 'Outfit', sans-serif;"></span>
+    <div class="flex gap-1 ml-auto">
+      <button type="button" data-kalendarz-widok="dayGridMonth"
+              class="kalendarz-przycisk px-3 text-[13px] font-bold kalendarz-wybrany">Miesiąc</button>
+      <button type="button" data-kalendarz-widok="timeGridWeek"
+              class="kalendarz-przycisk px-3 text-[13px] font-bold">Tydzień</button>
+      <button type="button" data-kalendarz-widok="listMonth"
+              class="kalendarz-przycisk px-3 text-[13px] font-bold">Spis</button>
+    </div>
+  </div>
+
+  <div class="p-4"
+       data-kalendarz
+       data-adres="{{ calendar_data_url }}"
+       data-kategoria="{{ active_category }}"
+       data-miesiac="{{ active_month }}">
+    <p class="text-gray-500 text-[14px]" data-kalendarz-zastepnik>
+      Wczytywanie kalendarza…
+    </p>
+  </div>
+</div>
+
+<noscript>
+  <p class="text-[13px] text-amber-800 bg-amber-50 border border-amber-200 p-3 mt-3">
+    Siatka kalendarza wymaga JavaScriptu. Widok <strong>Lista</strong> oraz
+    <strong>Linia czasu</strong> działają bez niego i pokazują te same wydarzenia.
+  </p>
+</noscript>
+
+<script src="{% static 'dist/kalendarz.js' %}" defer></script>

@@ -1,0 +1,31 @@
+{% comment %}
+Górny czerwony pasek. Mieszkają w nim dwie rzeczy: przewijane pilne wiadomości
+i ustawienia dostępności czytania. Każda ma własny przełącznik w panelu administratora,
+więc pasek pokazuje się, dopóki jest w nim cokolwiek.
+
+Ustawienia dostępności stoją **rozwinięte**, nie za przyciskiem (uwaga Szymona
+z 2026-08-02) i widać je na każdej szerokości ekranu — na telefonie zawijają się do
+drugiego wiersza, bo tam pasek jest wąski, a schować ich nie wolno.
+
+Pasek razem z nagłówkiem trzyma się góry ekranu (`sticky` w `base.html`), więc pilne
+wiadomości są widoczne cały czas, a nie tylko na początku strony.
+
+Uwaga na `overflow-hidden`: przycinanie zostaje **tylko** na torze przewijania
+wiadomości. Na całym pasku obcinałoby zawinięty rząd ustawień.
+{% endcomment %}
+{% if features.ticker or features.accessibility %}
+  <div class="bg-[#D0021B] text-white text-[12px] py-1.5">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 max-w-7xl mx-auto">
+      {% if features.ticker %}{% include "includes/ticker.html" %}{% endif %}
+      {% if features.accessibility %}
+        {% comment %}
+        Na szerokim ekranie ustawienia stoją po prawej w tym samym wierszu; na wąskim
+        biorą całą szerokość i schodzą pod pasek wiadomości.
+        {% endcomment %}
+        <div class="w-full md:w-auto md:ml-auto flex-shrink-0 border-t border-white/20 pt-1 md:border-0 md:pt-0">
+          {% include "includes/dostepnosc.html" %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}

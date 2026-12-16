@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% comment %}Moje ogłoszenia — także szkice i wygasłe, których nie widzi nikt poza właścicielem.{% endcomment %}
+
+{% block title %}Moje ogłoszenia — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+  <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628] mb-6">Moje ogłoszenia</h1>
+  {% include "accounts/_panel_nav.html" %}
+
+  <div class="bg-white shadow-sm border border-gray-100 overflow-x-auto">
+    <table class="w-full text-[14px] min-w-[640px]">
+      <thead>
+        <tr class="bg-[#0A1628] text-white">
+          <th class="px-4 py-3 text-left text-[11px] uppercase tracking-wide">Tytuł</th>
+          <th class="px-4 py-3 text-left text-[11px] uppercase tracking-wide">Pakiet</th>
+          <th class="px-4 py-3 text-left text-[11px] uppercase tracking-wide">Status</th>
+          <th class="px-4 py-3 text-left text-[11px] uppercase tracking-wide">Wygasa</th>
+          <th class="px-4 py-3 text-left text-[11px] uppercase tracking-wide">Odsłony</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for listing in listings %}
+          <tr class="border-b border-gray-100 hover:bg-gray-50">
+            <td class="px-4 py-3">
+              <a href="{% url 'accounts:listing_detail' slug=listing.slug %}" class="font-bold text-[#0A1628] hover:text-[#D0021B]">{{ listing.title }}</a>
+            </td>
+            <td class="px-4 py-3 text-gray-600">{{ listing.package.name }}</td>
+            <td class="px-4 py-3">
+              <span class="text-[11px] font-bold px-2 py-0.5 uppercase {% if listing.is_visible %}bg-green-50 text-green-700{% else %}bg-gray-100 text-gray-600{% endif %}">
+                {{ listing.get_status_display }}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-gray-600">
+              {% if listing.expires_at %}{{ listing.days_left }} dni{% else %}—{% endif %}
+            </td>
+            <td class="px-4 py-3 text-gray-600">{{ listing.view_count }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="px-4 py-6 text-center text-gray-500">Nie masz jeszcze ogłoszeń.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/pagination.html" %}
+</div>
+{% endblock %}

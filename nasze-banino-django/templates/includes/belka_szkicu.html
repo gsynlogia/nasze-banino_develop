@@ -1,0 +1,43 @@
+{% comment %}
+Belka podglądu: „widzisz szkic, czytelnik go nie widzi" — plus decyzja redakcji.
+
+🔴 Nie jest to ozdoba. Podgląd szkicu i gotowy artykuł idą **tym samym szablonem**, więc
+bez tej belki nie da się ich odróżnić na ekranie — a redaktor, który uwierzy, że tekst
+już wisi na portalu, nigdy go nie opublikuje. Wchodzi tylko dla kont panelu, bo tylko
+one widzą nieopublikowany artykuł (`PodgladSzkicuMixin`).
+
+Rozkaz Szymona z 2026-08-05: obok „Edytuj w panelu" mają stać „akceptuj" i „odrzuć".
+Decyzję podejmuje się tam, gdzie się czyta — bez wracania do formularza w panelu.
+
+Odrzucony artykuł nie ginie: dostaje powód i wypada z kolejki „czeka na publikację",
+ale zostaje w panelu do poprawienia. Belka pokazuje wtedy ten powód.
+
+Barwy są znaczące (stan treści), więc zakaz domyślnych odcieni z reguły 9 ich nie dotyczy.
+{% endcomment %}
+{% if podglad_szkicu %}
+  {% if article.review_state == "odrzucony" %}
+    <div class="border-l-4 border-red-700 bg-red-50 px-4 py-3 mb-6 flex flex-col gap-2">
+      <p class="text-sm font-bold text-red-900">Odrzucony do poprawy — ten artykuł nie jest opublikowany</p>
+      {% if article.review_note %}
+        <p class="text-sm text-red-800">Powód: {{ article.review_note }}</p>
+      {% endif %}
+      <div class="flex items-center gap-4 flex-wrap">
+        <a href="{% url 'admin:news_article_change' article.pk %}"
+           class="text-sm font-semibold text-red-900 underline underline-offset-2 dotyk">Popraw w panelu</a>
+        {% include "includes/decyzja_redakcji.html" with artykul=article powrot=request.path %}
+      </div>
+    </div>
+  {% else %}
+    <div class="border-l-4 border-amber-500 bg-amber-50 px-4 py-3 mb-6 flex flex-col gap-2">
+      <p class="text-sm font-bold text-amber-900">Podgląd szkicu — ten artykuł nie jest opublikowany</p>
+      <p class="text-sm text-amber-800">
+        Widzisz go, bo jesteś zalogowany w panelu. Czytelnik dostaje w tym miejscu stronę „nie znaleziono”.
+      </p>
+      <div class="flex items-center gap-4 flex-wrap">
+        <a href="{% url 'admin:news_article_change' article.pk %}"
+           class="text-sm font-semibold text-amber-900 underline underline-offset-2 dotyk">Edytuj w panelu</a>
+        {% include "includes/decyzja_redakcji.html" with artykul=article powrot=request.path %}
+      </div>
+    </div>
+  {% endif %}
+{% endif %}

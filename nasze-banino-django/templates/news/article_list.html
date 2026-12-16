@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% comment %}
+Lista wiadomości. Szablon React nie miał osobnej listy — wiadomości żyły tylko na
+stronie głównej i bez adresów. Ta strona daje im własny URL i stronicowanie, a wygląd
+korzysta z tego samego kafelka co strona główna.
+{% endcomment %}
+
+{% block title %}Aktualności — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+  {% include "includes/breadcrumb.html" with crumbs=crumbs %}
+  {% include "includes/section_head.html" with color="bg-[#D0021B]" title="Wiadomości lokalne" %}
+
+  <div class="flex flex-wrap gap-2 mb-6">
+    <a href="{% url 'news:list' %}"
+       class="px-3 py-1.5 text-[13px] font-semibold {% if not active_category %}bg-[#D0021B] text-white{% else %}bg-white text-gray-700 hover:text-[#D0021B]{% endif %}">Wszystkie</a>
+    {% for category in categories %}
+      <a href="?kategoria={{ category.slug }}"
+         class="px-3 py-1.5 text-[13px] font-semibold {% if active_category == category.slug %}bg-[#D0021B] text-white{% else %}bg-white text-gray-700 hover:text-[#D0021B]{% endif %}">{{ category.name }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+    <div class="lg:col-span-3">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {% for article in articles %}
+          {% include "includes/news_card.html" with article=article large=False %}
+        {% empty %}
+          <p class="text-gray-500">Brak wiadomości w tej kategorii.</p>
+        {% endfor %}
+      </div>
+      {% include "includes/pagination.html" %}
+    </div>
+    <div>{% include "includes/banner_rectangle.html" with banner=banner_rectangle %}</div>
+  </div>
+</div>
+{% endblock %}

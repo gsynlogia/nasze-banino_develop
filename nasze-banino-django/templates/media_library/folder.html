@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load ikony %}{% comment %}
+Zawartość folderu biblioteki: podfoldery i pliki.
+
+Podfoldery pokazujemy **tylko te, do których ten odwiedzający naprawdę wejdzie** — decyduje
+o tym widok, nie ten szablon. Lista nazw folderów, których nie wolno otworzyć, byłaby
+spisem treści materiałów prywatnych.
+
+Każdy plik prowadzi do widoku wydającego (`media_library:plik`), który sprawdza dostęp przy
+każdym wejściu. Adresu w katalogu mediów portalu te pliki nie mają.
+{% endcomment %}
+
+{% block title %}{{ folder.name }} — {{ site.site_name }}{% endblock %}
+{% block meta_description %}{{ folder.description|default:folder.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+  <nav class="text-sm text-gray-500 mb-4 flex flex-wrap items-center gap-2" aria-label="Ścieżka">
+    {% for krok in okruszki %}
+      {% if forloop.last %}
+        <span class="text-gray-900 font-semibold">{{ krok.name }}</span>
+      {% else %}
+        <a href="{{ krok.get_absolute_url }}" class="hover:text-primary dotyk">{{ krok.name }}</a>
+        <span aria-hidden="true">›</span>
+      {% endif %}
+    {% endfor %}
+  </nav>
+
+  <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900; font-size: clamp(1.5rem, 3vw, 2.1rem);"
+      class="mb-2">{{ folder.name }}</h1>
+  {% if folder.description %}
+    <p class="text-gray-600 mb-6 max-w-3xl">{{ folder.description }}</p>
+  {% endif %}
+
+  {% if podfoldery %}
+    <h2 class="text-[15px] font-bold uppercase tracking-wide text-gray-500 mb-3">Foldery</h2>
+    <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-8">
+      {% for podfolder in podfoldery %}
+        <li>
+          <a href="{{ podfolder.get_absolute_url }}"
+             class="flex items-center gap-3 border border-gray-200 px-4 py-3 hover:border-primary dotyk">
+            {% ikona "folder" rozmiar=20 %}
+            <span class="font-semibold text-[15px]">{{ podfolder.name }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if pliki %}
+    <h2 class="text-[15px] font-bold uppercase tracking-wide text-gray-500 mb-3">Pliki</h2>
+    <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {% for plik in pliki %}
+        <li class="border border-gray-200 overflow-hidden">
+          {% if plik.czy_obraz %}
+            {% comment %}
+            Obraz wstawiamy wspólnym komponentem, nigdy własnym znacznikiem obrazu: pilnuje
+            tego reguła portalu (`tests/test_poprawki_ui.py`, skan tekstu szablonów).
+            Komponent podstawia zastępnik, gdy pliku nie ma — inaczej w kafelku zostawałaby
+            pusta ramka bez wyjaśnienia.
+            {% endcomment %}
+            <a href="{{ plik.get_absolute_url }}" target="_blank" rel="noopener" class="block aspect-[4/3] bg-gray-100">
+              {% include "includes/obraz.html" with src=plik.get_absolute_url alt=plik.alt_text|default:plik.nazwa_widoczna tytul=plik.nazwa_widoczna klasa="w-full h-full object-cover" %}
+            </a>
+          {% elif plik.czy_film %}
+            <video controls preload="metadata" class="w-full aspect-[4/3] bg-black">
+              <source src="{{ plik.get_absolute_url }}">
+              Twoja przeglądarka nie odtworzy tego filmu.
+            </video>
+          {% endif %}
+          <div class="px-4 py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="font-semibold text-[15px] truncate">{{ plik.nazwa_widoczna }}</p>
+              <p class="text-xs text-gray-500">{{ plik.rodzaj }} · {{ plik.rozmiar_kb }} kB</p>
+            </div>
+            <a href="{{ plik.get_absolute_url }}" target="_blank" rel="noopener"
+               class="text-sm font-semibold text-primary underline underline-offset-2 dotyk shrink-0">Otwórz</a>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% elif not podfoldery %}
+    <p class="text-gray-500">Ten folder jest pusty.</p>
+  {% endif %}
+</div>
+{% endblock %}

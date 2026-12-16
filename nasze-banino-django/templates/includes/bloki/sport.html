@@ -1,0 +1,13 @@
+{% comment %}
+Dział „Sport" — kafelki artykułów sportowych. Tabela ligowa jest na podstronie sportu;
+na stronie głównej stały wcześniej trzy wiersze tabeli w wąskiej kolumnie i na telefonie
+gubiły ostatnie kolumny.
+{% endcomment %}
+<section class="max-w-7xl mx-auto px-4 py-10">
+  {% include "includes/section_head.html" with color="bg-[#14526B]" title=blok.naglowek more_url=blok.adres_wiecej more_label=blok.etykieta_wiecej %}
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+    {% for article in blok.pozycje %}
+      {% include "includes/news_card.html" with article=article large=False %}
+    {% endfor %}
+  </div>
+</section>

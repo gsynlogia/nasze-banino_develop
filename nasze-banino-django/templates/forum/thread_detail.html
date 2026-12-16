@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load ikony %}
+{% comment %}
+Wątek forum — przeniesiony 1:1 z komponentu `ThreadPage`: kolumna o szerokości
+`max-w-5xl`, karta wpisu założycielskiego z awatarem w czerwonym kwadracie,
+odpowiedzi z przyciskami polubienia i cytowania, na końcu formularz odpowiedzi.
+
+Szablon React ma tu przyciski bez działania. Polubienie zapisuje się w bazie,
+a „Cytuj” wkleja wpis do pola odpowiedzi.
+{% endcomment %}
+
+{% block title %}{{ thread.title }} — Forum — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-8" x-data="brudnopisOdpowiedzi()">
+  {% include "includes/breadcrumb.html" with crumbs=crumbs %}
+
+  <div class="bg-white shadow-sm border border-gray-100 p-6 mb-6">
+    <div class="flex items-center gap-2 mb-4">
+      <span class="text-[10px] font-bold text-[#0A1628] uppercase tracking-[0.16em] border-l-2 border-[#D0021B] pl-2">{{ thread.category.name }}</span>
+      {% if thread.is_hot %}<span class="text-[10px] font-bold text-[#D0021B] uppercase tracking-[0.16em]">Żywa dyskusja</span>{% endif %}
+      {% if thread.is_locked %}<span class="text-[10px] font-bold text-gray-600 bg-gray-100 px-2 py-0.5 uppercase">Zamknięty</span>{% endif %}
+    </div>
+    <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-2xl text-[#0A1628] mb-4 leading-tight">{{ thread.title }}</h1>
+    <div class="flex items-start gap-3 mb-4">
+      <div class="w-11 h-11 bg-[#D0021B] flex items-center justify-center text-white font-black text-base flex-shrink-0"
+           style="font-family: 'Outfit', sans-serif;">{{ thread.author_label|first|upper }}</div>
+      <div>
+        <div class="font-bold text-[#0A1628]">@{{ thread.author_label }}</div>
+        <div class="text-[12px] text-gray-600">{{ thread.created_at|timesince }} temu</div>
+      </div>
+    </div>
+    <p class="text-[16px] text-gray-700 leading-[1.75] whitespace-pre-line">{{ thread.content }}</p>
+    <div class="flex items-center gap-4 mt-4 pt-4 border-t border-gray-100 text-[13px] text-gray-500">
+      <span>{% ikona "message-circle" %} {{ thread.reply_count }} odpowiedzi</span>
+      <span>·</span><span>{% ikona "eye" %} {{ thread.view_count }} wyświetleń</span>
+    </div>
+  </div>
+
+  <div class="space-y-4 mb-6">
+    <div class="text-[14px] font-bold text-[#0A1628] mb-2">{{ replies_title }}</div>
+    {% for reply in replies %}
+      <div id="odpowiedz-{{ reply.pk }}" class="bg-white shadow-sm border border-gray-100 p-5">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 bg-[#0A1628] flex items-center justify-center text-white font-black text-sm flex-shrink-0"
+               style="font-family: 'Outfit', sans-serif;">{{ reply.author_label|first|upper }}</div>
+          <div class="flex-1">
+            <div class="flex items-center gap-3 mb-2">
+              <span class="font-bold text-[14px] text-[#0A1628]">@{{ reply.author_label }}</span>
+              <span class="text-[12px] text-gray-600">{{ reply.created_at|timesince }} temu</span>
+            </div>
+            <p class="text-[15px] text-gray-700 leading-relaxed whitespace-pre-line">{{ reply.content }}</p>
+            <div class="flex items-center gap-3 mt-3 text-[12px] text-gray-600">
+              {% if user.is_authenticated and user.is_client %}
+                <button type="button"
+                        data-like-url="{% url 'forum:reply_like' pk=reply.pk %}"
+                        data-liked="{% if reply.pk in liked_reply_ids %}true{% else %}false{% endif %}"
+                        class="dotyk {% if reply.pk in liked_reply_ids %}text-[#D0021B]{% else %}text-gray-600{% endif %} hover:text-[#D0021B] transition-colors gap-1">
+                  {% ikona "thumbs-up" %} <span data-like-count>{{ reply.like_count }}</span>
+                </button>
+              {% else %}
+                <span>{% ikona "thumbs-up" %} {{ reply.like_count }}</span>
+              {% endif %}
+              {% if can_reply %}
+                <button type="button" class="dotyk hover:text-[#D0021B] transition-colors gap-1"
+                        data-autor="{{ reply.author_label }}" data-tresc="{{ reply.content }}"
+                        @click="quote($el.dataset.autor, $el.dataset.tresc); $refs.poleOdpowiedzi.focus()">{% ikona "reply" %} Cytuj</button>
+              {% else %}
+                <span>{% ikona "reply" %} Cytuj</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-gray-500 text-[14px]">Brak odpowiedzi. Bądź pierwszy.</p>
+    {% endfor %}
+  </div>
+
+  <div class="bg-white shadow-sm border border-gray-100 p-5">
+    <h3 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-[16px] text-[#0A1628] mb-3">
+      {% if can_reply %}Twoja odpowiedź{% elif thread.is_locked %}Wątek zamknięty{% else %}Zaloguj się, aby odpowiedzieć{% endif %}
+    </h3>
+    {% if can_reply %}
+      <form action="{% url 'forum:reply_create' slug=thread.slug %}" method="post">
+        {% csrf_token %}
+        <textarea name="content" rows="4" required x-ref="poleOdpowiedzi" x-model="content"
+                  placeholder="Napisz swoją odpowiedź..."
+                  class="w-full border border-gray-200 px-4 py-3 text-[15px] focus:outline-none focus:border-[#D0021B] transition-colors resize-none"></textarea>
+        <div class="flex justify-between items-center mt-3">
+          <span class="text-[12px] text-gray-600">Zalogowany jako: <span class="font-bold text-[#0A1628]">{{ user.public_name }}</span></span>
+          <button type="submit" class="bg-[#0A1628] text-white px-6 py-2.5 font-bold text-[14px] hover:bg-blue-950 transition-colors">
+            Wyślij odpowiedź
+          </button>
+        </div>
+      </form>
+    {% elif thread.is_locked %}
+      <div class="text-center py-4">
+        <p class="text-gray-600">Ten wątek jest zamknięty dla nowych odpowiedzi.</p>
+      </div>
+    {% else %}
+      <div class="text-center py-4">
+        <p class="text-gray-600 mb-3">Musisz być zalogowany, aby dodać odpowiedź.</p>
+        <div class="flex gap-3 justify-center">
+          <a href="{% url 'accounts:login' %}?next={{ request.path }}"
+             class="bg-[#0A1628] text-white px-5 py-2.5 font-bold text-[14px] hover:bg-blue-950 transition-colors">Zaloguj się</a>
+          <a href="{% url 'accounts:register' %}"
+             class="border border-gray-200 text-gray-700 px-5 py-2.5 font-bold text-[14px] hover:bg-gray-50 transition-colors">Zarejestruj się</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% load ikony %}{% comment %}
+Ustawienia dostępności czytania — rozmiar tekstu, kontrast, motyw.
+
+🔴 **Widoczne od razu, bez rozwijania** (uwaga Szymona z 2026-08-02: „to określa WCAG
+w widocznym miejscu, a ten przycisk trzeba rozwinąć"). Wcześniej stał tu przycisk
+„Dostępność", który dopiero otwierał panel — czyli najważniejsze ustawienia były
+o jedno kliknięcie za daleko i na telefonie nikt by ich nie znalazł.
+
+Teraz w pasku stoją same przełączniki. Na wąskim ekranie zawijają się do drugiego
+wiersza — dalej widoczne, bez chowania za ikoną.
+
+Działa bez JavaScriptu: to zwykły formularz, każdy przycisk wysyła jedną zmianę,
+serwer zapisuje ciasteczko i wraca na tę samą stronę. Przy włączonym JavaScripcie
+komponent `panelDostepnosci` przechwytuje wysłanie, więc strona się nie przeładowuje.
+
+Krok zmiany rozmiaru liczy **serwer** — lista skal jest w `apps/core/dostepnosc.py`
+i nie ma swojej kopii w przeglądarce.
+{% endcomment %}
+<form method="post" action="{% url 'core:dostepnosc' %}" @submit.prevent="zapisz($event)"
+      data-dostepnosc-formularz x-data="panelDostepnosci"
+      class="flex flex-wrap items-center gap-x-2 gap-y-1 text-white"
+      aria-label="Ustawienia dostępności czytania">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+  <span class="sr-only">Ustawienia czytania</span>
+  {% ikona "accessibility" rozmiar=14 klasa="opacity-80" %}
+
+  {% comment %} Rozmiar tekstu: mniej, wartość, więcej. {% endcomment %}
+  <span class="inline-flex items-stretch gap-px" role="group" aria-label="Rozmiar tekstu">
+    <button type="submit" name="skala" value="mniejsza"
+            class="dostepnosc-pasek-opcja" title="Mniejszy tekst" aria-label="Mniejszy tekst">
+      {% ikona "a-arrow-down" rozmiar=14 %}
+    </button>
+    <span class="dostepnosc-pasek-wartosc" data-dostepnosc-skala>{{ dostepnosc.skala }}%</span>
+    <button type="submit" name="skala" value="wieksza"
+            class="dostepnosc-pasek-opcja" title="Większy tekst" aria-label="Większy tekst">
+      {% ikona "a-arrow-up" rozmiar=14 %}
+    </button>
+  </span>
+
+  {% comment %} Kontrast — dwie możliwości, więc obie widać naraz. {% endcomment %}
+  <span class="inline-flex items-stretch gap-px" role="group" aria-label="Kontrast">
+    {% for opcja in dostepnosc_kontrasty %}
+      <button type="submit" name="kontrast" value="{{ opcja.wartosc }}"
+              data-dostepnosc-kontrast="{{ opcja.wartosc }}"
+              title="Kontrast: {{ opcja.etykieta }}" aria-label="Kontrast: {{ opcja.etykieta }}"
+              class="dostepnosc-pasek-opcja{% if dostepnosc.kontrast == opcja.wartosc %} dostepnosc-pasek-wybrana{% endif %}">
+        {% ikona opcja.ikona rozmiar=14 %}
+      </button>
+    {% endfor %}
+  </span>
+
+  {% comment %} Motyw: systemowy, jasny, ciemny. {% endcomment %}
+  <span class="inline-flex items-stretch gap-px" role="group" aria-label="Motyw">
+    {% for opcja in dostepnosc_motywy %}
+      <button type="submit" name="motyw" value="{{ opcja.wartosc }}"
+              data-dostepnosc-motyw="{{ opcja.wartosc }}"
+              title="Motyw: {{ opcja.etykieta }}" aria-label="Motyw: {{ opcja.etykieta }}"
+              class="dostepnosc-pasek-opcja{% if dostepnosc.motyw == opcja.wartosc %} dostepnosc-pasek-wybrana{% endif %}">
+        {% ikona opcja.ikona rozmiar=14 %}
+      </button>
+    {% endfor %}
+  </span>
+
+  <button type="submit" name="reset" value="1"
+          class="dostepnosc-pasek-opcja" title="Przywróć ustawienia domyślne"
+          aria-label="Przywróć domyślne ustawienia czytania">
+    {% ikona "rotate-ccw" rozmiar=12 %}
+  </button>
+</form>

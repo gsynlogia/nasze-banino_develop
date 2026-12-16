@@ -1,0 +1,68 @@
+{% comment %}
+Warstwa SEO nagłówka dokumentu. Jedno miejsce dla całego portalu — gdyby siedziała
+w każdym szablonie osobno, na pewno gdzieś by jej zabrakło, a brakujący kanonikal
+albo powtórzony tytuł to dokładnie te błędy, które kosztują pozycję w wynikach.
+
+Wszystko poniżej pochodzi z `apps/core/seo.py` i jest edytowalne z panelu
+(**SEO i obrazy** oraz **wzorce SEO podstron**). W tym pliku nie ma ani jednego
+wpisanego na sztywno tytułu czy opisu.
+
+`seo` wstawia `SeoMixin`. Gdy widok go nie ma (np. panel administratora), schodzimy
+na wartości z konfiguracji portalu, więc nagłówek nigdy nie zostaje pusty.
+{% endcomment %}
+{% comment %}
+Tytuł i opis zostają w `base.html`, bo blok szablonu nie da się nadpisać z wnętrza
+`{% include %}` — a część podstron (panel klienta, logowanie) podaje tytuł właśnie
+blokiem. Tutaj jest wszystko pozostałe.
+{% endcomment %}
+{% comment %}
+Materiał prywatny nie ma czego robić w wynikach wyszukiwania — `bez_indeksowania` ustawia
+`DostepDoTresciMixin`. Wykluczenie z mapy strony i z list to osobna warstwa (zapytanie
+`na_listach`); ten znacznik zamyka drogę wyszukiwarce, która trafiłaby na adres inaczej,
+na przykład z odnośnika wysłanego mailem.
+{% endcomment %}
+<meta name="robots" content="{% if bez_indeksowania %}noindex, nofollow{% else %}{{ seo.robots|default:'index, follow' }}{% endif %}">
+{% if seo.canonical %}<link rel="canonical" href="{{ seo.canonical }}">{% endif %}
+
+{% comment %}
+Karta odnośnika w mediach społecznościowych i komunikatorach. Ten sam tytuł i opis
+co dla wyszukiwarki — rozbieżność między nimi tylko dezorientuje czytelnika.
+{% endcomment %}
+<meta property="og:type" content="{{ seo.og_type|default:'website' }}">
+<meta property="og:site_name" content="{{ site.site_name }}">
+<meta property="og:title" content="{{ seo.title|default:site.site_name }}">
+<meta property="og:description" content="{{ seo.description|default:site.meta_description }}">
+{% if seo.canonical %}<meta property="og:url" content="{{ seo.canonical }}">{% endif %}
+{% if seo.image_url %}
+  <meta property="og:image" content="{{ seo.image_url }}">
+  <meta name="twitter:card" content="summary_large_image">
+{% else %}
+  <meta name="twitter:card" content="summary">
+{% endif %}
+<meta property="og:locale" content="pl_PL">
+
+{% comment %}
+Ikona strony. Gdy w panelu nie ma wgranego pliku, portal rysuje ją z logo — ten sam
+czerwony kwadrat z sygnetem, co w nagłówku. Karta przeglądarki nigdy nie zostaje
+z pustym miejscem, a plik SVG waży kilkaset bajtów i skaluje się do każdego rozmiaru.
+{% endcomment %}
+{% if seo_favicon_url %}
+  <link rel="icon" href="{{ seo_favicon_url }}" type="image/webp">
+  <link rel="apple-touch-icon" href="{{ seo_favicon_url }}">
+{% else %}
+  <link rel="icon" href="{% url 'core:favicon' %}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% url 'core:favicon' %}">
+{% endif %}
+<link rel="mask-icon" href="{% url 'core:favicon' %}" color="#D0021B">
+<meta name="theme-color" content="#0A1628">
+
+{% if seo_google_verification %}
+  <meta name="google-site-verification" content="{{ seo_google_verification }}">
+{% endif %}
+{% if seo.structured_data %}
+  {% comment %}
+  Dane strukturalne. Wychodzą jako `application/ld+json`, czyli nie są skryptem
+  wykonywalnym — polityka bezpieczeństwa treści ich nie dotyczy.
+  {% endcomment %}
+  <script type="application/ld+json">{{ seo.structured_data|safe }}</script>
+{% endif %}

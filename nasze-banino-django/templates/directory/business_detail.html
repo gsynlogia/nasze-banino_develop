@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% load ikony tresc odmiana %}
+{% comment %}
+Wizytówka firmy — 1:1 z komponentu `BusinessDetailPage`. Ocena i opinia idą jednym
+formularzem, więc działają także bez JavaScriptu, a jedno konto ma jedną ocenę.
+{% endcomment %}
+
+{% block title %}{{ business.name }} — Firmy — {{ site.site_name }}{% endblock %}
+{% block meta_description %}{{ business.description|truncatewords:30 }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+  {% include "includes/breadcrumb.html" with crumbs=crumbs %}
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+    <div class="lg:col-span-2">
+      {% comment %}
+      Zdjęcie wizytówki albo zastępnik — nigdy pusto. Firma bez zdjęcia miała
+      wcześniej wizytówkę bez górnej części, co wyglądało jak niedograny obrazek.
+      {% endcomment %}
+      <div class="h-64 overflow-hidden mb-6 bg-gray-200">
+        {% include "includes/obraz.html" with src=business.display_image alt=business.seo_alt tytul=business.seo_title klasa="w-full h-full object-cover" ikona=40 %}
+      </div>
+      <div class="flex items-center gap-3 mb-2">
+        <span class="text-[11px] font-bold text-[#0A1628] uppercase tracking-[0.18em] border-l-2 border-[#D0021B] pl-2.5">{{ business.category.name }}</span>
+      </div>
+      <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628] mb-2 leading-tight">{{ business.name }}</h1>
+      <div class="flex items-center gap-3 mb-6">
+        {% include "includes/star_rating.html" with score=business.rating_average %}
+        <span class="font-black text-2xl text-amber-500">{{ business.rating_average }}</span>
+        <span class="text-[13px] text-gray-500">({{ business.rating_count }} {{ business.rating_count|odmien:"opinia,opinie,opinii" }})</span>
+      </div>
+
+      <div class="bg-white shadow-sm border border-gray-100 p-6 mb-6">
+        <h2 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-lg text-[#0A1628] mb-3">O firmie</h2>
+        <div class="tresc text-[15px] text-gray-700 leading-[1.75]">{{ business.description|tresc }}</div>
+        <div class="flex flex-wrap gap-2 mt-4">
+          {% for tag in business.tags.all %}
+            <span class="bg-gray-100 text-gray-600 px-3 py-1 text-[13px] font-medium"># {{ tag.label }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="bg-white shadow-sm border border-gray-100 p-6">
+        <h2 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-lg text-[#0A1628] mb-4">Opinie klientów</h2>
+
+        {% comment %}
+        Ramka z ocenianiem powstaje tylko wtedy, gdy jest co w niej zrobić.
+        Wyłączone oceny firm nie mają zostawiać pustego szarego prostokąta.
+        {% endcomment %}
+        {% if can_rate or rate_needs_confirmation or rate_login_url %}
+        <div class="bg-gray-50 border border-gray-200 p-4 mb-5">
+          {% if can_rate %}
+            <div class="text-[14px] font-bold text-[#0A1628] mb-2">
+              {% if user_review %}Twoja ocena: {{ user_review.score }}/5{% else %}Oceń tę firmę:{% endif %}
+            </div>
+            <form action="{% url 'directory:rate' slug=business.slug %}" method="post">
+              {% csrf_token %}
+              {% comment %}
+              Gwiazdki interaktywne 1:1 z wariantem `interactive` komponentu
+              `StarRating`. Podświetlenie pod kursorem prowadzi Alpine — wcześniej
+              stał tu atrybut `onchange`, który polityka bezpieczeństwa treści i tak
+              blokowała, więc nigdy nie działał.
+              {% endcomment %}
+              <div class="mb-3">
+                {% include "includes/star_rating.html" with score=user_review.score interactive=True %}
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <input name="comment" value="{{ user_review.comment|default:'' }}"
+                       placeholder="Napisz swoją opinię..."
+                       class="flex-1 border border-gray-200 px-3 py-2 text-[14px] focus:outline-none focus:border-[#D0021B]">
+                <button type="submit" class="bg-[#D0021B] text-white px-4 py-2 font-bold text-[14px] hover:bg-red-800 transition-colors">Dodaj</button>
+              </div>
+            </form>
+          {% elif rate_needs_confirmation %}
+            <div class="text-[14px] font-bold text-[#0A1628] mb-2">Potwierdź adres e-mail, aby oceniać</div>
+            <p class="text-[13px] text-gray-600">Odnośnik potwierdzający wysłaliśmy na Twój adres. Do tego czasu opinie nie trafiają na portal.</p>
+            <a href="{% url 'accounts:resend_confirmation' %}" class="text-[#8A0413] text-[13px] font-bold hover:underline mt-1 inline-flex items-center gap-1">Wyślij odnośnik ponownie {% ikona "arrow-right" rozmiar=13 %}</a>
+          {% elif rate_login_url %}
+            <div class="text-[14px] font-bold text-[#0A1628] mb-2">Oceń tę firmę:</div>
+            <div class="mb-2">
+              {% include "includes/star_rating.html" with login_url=rate_login_url %}
+            </div>
+            <a href="{{ rate_login_url }}" class="dotyk text-[#D0021B] text-[13px] font-bold hover:underline mt-1 gap-1">Zaloguj się, aby ocenić {% ikona "arrow-right" rozmiar=13 %}</a>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        {% for review in reviews %}
+          <div class="flex gap-3 mb-4 pb-4 border-b border-gray-100 last:border-0">
+            <div class="w-9 h-9 bg-[#0A1628] flex items-center justify-center text-white font-black text-sm flex-shrink-0">
+              {{ review.author.public_name|first|upper }}
+            </div>
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="font-bold text-[14px] text-[#0A1628]">{{ review.author.public_name }}</span>
+                {% include "includes/star_rating.html" with score=review.score %}
+                <span class="text-gray-600 text-[12px]">{{ review.created_at|timesince }} temu</span>
+              </div>
+              {% if review.comment %}<p class="text-[14px] text-gray-600 leading-relaxed">{{ review.comment }}</p>{% endif %}
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-gray-500 text-[14px]">Brak opinii. Bądź pierwszy.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="space-y-5">
+      <div class="bg-white shadow-sm border border-gray-100 p-5">
+        <h3 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-lg text-[#0A1628] mb-4">Informacje</h3>
+        <div class="space-y-3 text-[14px]">
+          <div class="flex gap-3 items-start">
+            <span class="text-gray-600 flex-shrink-0">{% ikona "map-pin" %}</span>
+            <span class="text-gray-700">{{ business.address }}</span>
+          </div>
+          <div class="flex gap-3 items-center">
+            <span class="text-gray-600">{% ikona "phone" %}</span>
+            <a href="tel:{{ business.phone }}" class="dotyk text-[#D0021B] font-bold hover:underline">{{ business.phone }}</a>
+          </div>
+        </div>
+        {% if business.opening_hours.all %}
+          <div class="mt-4 pt-4 border-t border-gray-100">
+            <div class="font-bold text-[13px] text-[#0A1628] mb-2 uppercase tracking-wide">Godziny otwarcia</div>
+            {% for row in business.opening_hours.all %}
+              <div class="text-[13px] text-gray-600 py-1 border-b border-gray-50 last:border-0">{{ row.label }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+      <a href="tel:{{ business.phone }}"
+         class="w-full bg-[#D0021B] text-white py-3 font-bold text-[15px] hover:bg-red-800 transition-colors block text-center">
+        {% ikona "phone" rozmiar=15 %} Zadzwoń teraz
+      </a>
+      {% if business.latitude and business.longitude %}
+        {% include "includes/map.html" with szerokosc=business.latitude dlugosc=business.longitude podpis=business.name wysokosc="h-56" %}
+      {% endif %}
+      {% include "includes/banner_rectangle.html" with banner=banner_rectangle %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,182 @@
+{% load ikony %}{% comment %}
+Zgoda na pliki cookie — wzorowana na `CookieConsent.tsx` z projektu Global Synlogia
+(pasek u dołu, okno ustawień z kategoriami, pływający przycisk po zapisaniu zgody),
+ale w stylistyce Banina: ostre krawędzie, czerwień #D0021B, granat #0A1628, Outfit
+w nagłówkach.
+
+Dwie różnice wobec GS, obie świadome:
+1. Wybór zapisuje **serwer** w ciasteczku, nie przeglądarka w `localStorage` — to
+   serwer decyduje, czy dołoży do strony skrypt opcjonalny, więc musi znać zgodę.
+2. Działa bez JavaScriptu: każdy przycisk to zwykły `submit`. Alpine odpowiada
+   wyłącznie za pokazanie okna ustawień i za zaznaczanie przełączników.
+
+Kategorie pochodzą z bazy (`CookieCategory`), więc opis prawny poprawia się
+w panelu, a nie w tym pliku.
+{% endcomment %}
+{% if cookie_categories %}
+<div x-data="{ ustawienia: false }" class="print:hidden">
+
+  {% if cookie_consent.needs_asking %}
+    {% comment %} Pasek pytający — pokazywany, dopóki nie ma zapisanej decyzji. {% endcomment %}
+    <div class="fixed bottom-0 left-0 right-0 z-50 bg-[#0A1628] border-t-4 border-[#D0021B] shadow-2xl"
+         x-show="!ustawienia" role="region" aria-label="Zgoda na pliki cookie"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 translate-y-full"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 translate-y-full">
+      <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col lg:flex-row lg:items-center gap-5">
+        <div class="flex items-start gap-3 flex-1">
+          <span class="text-[22px] leading-none mt-0.5" aria-hidden="true">{% ikona "cookie" rozmiar=22 %}</span>
+          <div>
+            <h2 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-white text-[16px] mb-1">
+              Pliki cookie w {{ site.site_name }}
+            </h2>
+            <p class="text-gray-600 text-[13px] leading-relaxed">
+              Używamy plików cookie, żeby portal działał poprawnie i żeby wiedzieć, co czytacie najchętniej.
+              Niezbędne są konieczne do działania serwisu. Pozostałe włączasz sam.
+              {% if cookie_policy_page %}
+                <a href="{{ cookie_policy_page.get_absolute_url }}" class="text-[#D0021B] hover:text-red-400 font-bold underline">{{ cookie_policy_page.title }}</a>.
+              {% endif %}
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5 lg:flex-shrink-0">
+          <button type="button" @click="ustawienia = true"
+                  class="px-5 py-2.5 border border-white/20 text-gray-300 hover:text-white hover:border-white/40 text-[13px] font-bold transition-colors whitespace-nowrap">
+            Ustawienia
+          </button>
+          <form action="{% url 'core:cookie_consent' %}" method="post" class="contents">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" name="tylko_niezbedne" value="1"
+                    class="px-5 py-2.5 bg-white/8 border border-white/12 text-gray-200 hover:bg-white/15 text-[13px] font-bold transition-colors whitespace-nowrap">
+              Tylko niezbędne
+            </button>
+            <button type="submit" name="akceptuj_wszystkie" value="1"
+                    class="px-6 py-2.5 bg-[#D0021B] text-white hover:bg-red-800 text-[13px] font-black transition-colors whitespace-nowrap">
+              Akceptuję wszystkie
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    {% comment %}
+    Decyzja jest zapisana — zostaje pływający przycisk do jej zmiany. Zgoda musi
+    być odwoływalna w każdej chwili, więc nie może zniknąć na dobre.
+    {% endcomment %}
+    <button type="button" @click="ustawienia = true" x-show="!ustawienia"
+            class="fixed bottom-4 left-4 z-50 w-12 h-12 bg-[#D0021B] hover:bg-red-800 text-white flex items-center justify-center transition-colors text-[22px] shadow-lg"
+            aria-label="Zarządzaj plikami cookie">{% ikona "cookie" rozmiar=22 %}</button>
+  {% endif %}
+
+  {% comment %} Okno ustawień — wspólne dla obu stanów powyżej. {% endcomment %}
+  <div x-show="ustawienia" x-cloak class="fixed inset-0 z-50 bg-black/60 flex items-start sm:items-center justify-center p-4 overflow-y-auto"
+       x-transition:enter="transition ease-out duration-200"
+       x-transition:enter-start="opacity-0"
+       x-transition:enter-end="opacity-100"
+       x-transition:leave="transition ease-in duration-150"
+       x-transition:leave-start="opacity-100"
+       x-transition:leave-end="opacity-0"
+       @click.self="ustawienia = false" role="dialog" aria-modal="true" aria-label="Ustawienia plików cookie">
+    <div class="bg-white max-w-2xl w-full my-auto">
+      <div class="flex items-center justify-between px-6 py-5 border-b-2 border-gray-100">
+        <div class="flex items-center gap-3">
+          <span class="text-[24px] leading-none" aria-hidden="true">{% ikona "cookie" rozmiar=24 %}</span>
+          <h2 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-[20px] text-[#0A1628]">
+            Ustawienia prywatności
+          </h2>
+        </div>
+        <button type="button" @click="ustawienia = false" aria-label="Zamknij"
+                class="text-gray-600 hover:text-[#D0021B] text-[24px] leading-none transition-colors">{% ikona "x" rozmiar=24 %}</button>
+      </div>
+
+      <form action="{% url 'core:cookie_consent' %}" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <div class="px-6 py-5 space-y-4">
+          <p class="text-gray-600 text-[14px] leading-relaxed">
+            Zdecyduj, na co się zgadzasz. Wybór możesz zmienić w każdej chwili — przycisk z ciasteczkiem
+            zostaje w lewym dolnym narożniku.
+          </p>
+
+          {% comment %}
+          Dźwignie, nie kwadraciki — na życzenie Szymona z 2026-08-01.
+
+          Dwie rzeczy warte uwagi w tym kawałku:
+
+          1. **Działa bez JavaScriptu.** Przesuwanie robi sam CSS: pole `<input>` jest
+             ukryte klasą `sr-only peer`, a wygląd dźwigni reaguje na `peer-checked:`.
+             Żadnego Alpine, żadnego nasłuchu — a to ważne właśnie tutaj, bo zgoda na
+             ciasteczka musi działać nawet wtedy, gdy skrypty nie wstaną.
+          2. **Domyślnie wszystkie włączone.** Dopóki nie ma zapisanej decyzji,
+             każda dźwignia stoi po prawej. Po zapisaniu wyboru okno pokazuje ten
+             wybór, a nie znowu wszystko włączone — inaczej odrzucenie czegokolwiek
+             nie miałoby jak się utrzymać.
+
+          Kolory czytamy tak, jak czyta je człowiek (uwaga Szymona z 2026-08-02):
+          **zielona dźwignia = zgoda włączona, czerwona = wyłączona.** Wcześniej
+          wyłączona była szara, a włączona czerwona — czyli dokładnie odwrotnie do
+          tego, co podpowiada odruch. Dźwignia niezbędna jest zielona i zablokowana,
+          bo tam zgoda jest wpisana z góry.
+          {% endcomment %}
+          {% for category in cookie_categories %}
+            <div class="border-2 border-gray-100 p-4 flex items-start gap-4">
+              <div class="flex-1">
+                <h3 class="font-black text-[15px] text-[#0A1628] mb-1">{{ category.name }}</h3>
+                <p class="text-gray-700 text-[13px] leading-relaxed">{{ category.description }}</p>
+              </div>
+              {% if category.is_required %}
+                <label class="flex items-center gap-2.5 mt-0.5 whitespace-nowrap cursor-not-allowed"
+                       title="Bez tych ciasteczek portal nie zadziała, więc nie da się ich wyłączyć">
+                  <span class="zgoda-belka zgoda-belka-wlaczona w-12 h-6 bg-emerald-600 flex items-center p-0.5 flex-shrink-0">
+                    <span class="zgoda-galka w-5 h-5 bg-white block"></span>
+                  </span>
+                  <span class="text-[13px] font-bold text-emerald-700">Zawsze aktywne</span>
+                </label>
+              {% else %}
+                {% comment %}
+                Ważny szczegół techniczny: warianty `peer-checked:` działają wyłącznie
+                na **rodzeństwie** pola wyboru, nigdy na elementach zagnieżdżonych
+                w rodzeństwie. Gałka siedzi w środku belki, czyli o jedno zagnieżdżenie
+                za daleko — dlatego jej przesunięcie prowadzi reguła `.zgoda-galka`
+                z arkusza. Wcześniej belka zmieniała wyrównanie treści
+                (`justify-start` → `justify-end`), a tego przeglądarka nie animuje:
+                gałka przeskakiwała z jednej strony na drugą.
+                {% endcomment %}
+                <label class="flex items-center gap-2.5 mt-0.5 whitespace-nowrap cursor-pointer">
+                  <input type="checkbox" name="kategorie" value="{{ category.key }}"
+                         {% if cookie_consent.decided %}{% if category.key in cookie_consent.accepted %}checked{% endif %}{% else %}checked{% endif %}
+                         class="sr-only peer">
+                  <span class="zgoda-belka w-12 h-6 bg-[#D0021B] hover:bg-red-800 peer-checked:bg-emerald-600 peer-checked:hover:bg-emerald-700 transition-colors flex items-center p-0.5 flex-shrink-0 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#0A1628]">
+                    <span class="zgoda-galka w-5 h-5 bg-white block"></span>
+                  </span>
+                  <span class="text-[13px] font-bold text-[#D0021B] peer-checked:hidden">Nie zgadzam się</span>
+                  <span class="text-[13px] font-bold text-emerald-700 hidden peer-checked:inline">Zgadzam się</span>
+                </label>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="px-6 py-5 border-t-2 border-gray-100 flex flex-col sm:flex-row gap-2.5">
+          <button type="submit" name="tylko_niezbedne" value="1"
+                  class="px-5 py-3 border-2 border-gray-200 text-gray-600 hover:border-gray-400 text-[14px] font-bold transition-colors">
+            Odrzuć opcjonalne
+          </button>
+          <button type="submit" name="zapisz_wybrane" value="1"
+                  class="px-5 py-3 bg-[#0A1628] text-white hover:bg-[#1a2a48] text-[14px] font-bold transition-colors sm:ml-auto">
+            Zapisz mój wybór
+          </button>
+          <button type="submit" name="akceptuj_wszystkie" value="1"
+                  class="px-6 py-3 bg-[#D0021B] text-white hover:bg-red-800 text-[14px] font-black transition-colors">
+            Akceptuję wszystkie
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}

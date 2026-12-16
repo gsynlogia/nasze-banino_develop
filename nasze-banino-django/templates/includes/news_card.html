@@ -1,0 +1,42 @@
+{% load odmiana %}{% comment %}
+Kafelek wiadomości. `large` włącza wariant z zajawką i wyższym zdjęciem.
+
+Uwaga Szymona z 2026-08-03: portal ma nie wyglądać na złożony przez sztuczną
+inteligencję. Zmieniły się tu trzy rzeczy, z których każda była znakiem gotowego
+szablonu:
+
+1. Plakietki nie unoszą się nad zdjęciem jak naklejki — są **flagami wpuszczonymi
+   w narożnik**, tak jak dział nadrukowany na zdjęciu w gazecie. Czerwona flaga
+   dnia u góry, dział u dołu, obie przy tej samej krawędzi.
+2. Zamiast „HOT" stoi „Na czasie" — po polsku i zgodnie z tym, co znacznik naprawdę
+   oznacza (pole nazywa się „wyróżniony" i bywa zaznaczone przy kilku artykułach,
+   więc „temat dnia" byłby nieprawdą).
+3. Zdjęcie nie powiększa się pod kursorem. Zamiast tego **zdejmuje się z niego
+   przygaszenie** — ten sam sygnał, bez efektu z każdego szablonu.
+
+Liczby dat i odsłon idą cyfrą tabelaryczną (`tabular-nums`), więc kolumna kafelków
+nie drga na przemian szerszymi i węższymi cyframi.
+{% endcomment %}
+<a href="{{ article.get_absolute_url }}"
+   class="bg-white overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer group block">
+  <div class="relative overflow-hidden {% if large %}h-52{% else %}h-44{% endif %} bg-gray-200">
+    {% include "includes/obraz.html" with src=article.display_image alt=article.seo_alt tytul=article.seo_title klasa="w-full h-full object-cover" %}
+    <div class="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors duration-300"></div>
+    {% if article.is_hot %}
+      <span class="absolute top-0 left-0 bg-[#D0021B] text-white text-[9px] font-black px-2.5 py-1 uppercase tracking-[0.18em]">Na czasie</span>
+    {% endif %}
+    <span class="absolute bottom-0 left-0 {{ article.category.badge_class }} text-white text-[9px] font-bold px-2.5 py-1 uppercase tracking-[0.18em]">{{ article.category.name }}</span>
+  </div>
+  <div class="p-4">
+    <h3 class="font-bold text-[#0A1628] group-hover:text-[#D0021B] transition-colors leading-snug mb-2 {% if large %}text-[17px]{% else %}text-[15px]{% endif %}"
+        style="font-family: 'Outfit', sans-serif;">
+      {{ article.title }}
+    </h3>
+    {% if large %}
+      <p class="text-[14px] text-gray-600 mb-3 leading-relaxed line-clamp-2">{{ article.excerpt }}</p>
+    {% endif %}
+    <div class="flex items-center gap-2 text-[12px] text-gray-500 tabular-nums">
+      <span>{{ article.published_at|date:"j E Y" }}</span><span>·</span><span>{{ article.view_count|floatformat:0 }} {{ article.view_count|odmien:"odsłona,odsłony,odsłon" }}</span>
+    </div>
+  </div>
+</a>

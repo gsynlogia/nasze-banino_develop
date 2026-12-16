@@ -1,0 +1,61 @@
+/* Edytor treści w panelu administratora.
+ *
+ * Arkusz Quilla plus kilka poprawek, żeby pole wyglądało jak resztą panelu i nie
+ * rozpychało się na wąskim ekranie. Ładowany tylko na ekranach, które mają pole
+ * treści — dokłada go widget (`EdytorTresci.Media`). */
+
+@import '../node_modules/quill/dist/quill.snow.css';
+
+.edytor-kadr {
+  min-height: 14rem;
+  background: #fff;
+}
+
+/* Pasek narzędzi i pole edycji dostają narożniki i obramowanie w stylu panelu. */
+.ql-toolbar.ql-snow {
+  border-radius: 0.375rem 0.375rem 0 0;
+  border-color: #e5e7eb;
+}
+.ql-container.ql-snow {
+  border-radius: 0 0 0.375rem 0.375rem;
+  border-color: #e5e7eb;
+  font-family: inherit;
+  font-size: 0.875rem;
+}
+
+/* Treść w edytorze ma się zawijać tak jak na portalu — także bardzo długie słowo
+   albo wklejony adres, który w wersji na telefon musi się złamać. */
+.ql-editor {
+  overflow-wrap: anywhere;
+  min-height: 12rem;
+}
+.ql-editor table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* Ciemny motyw panelu: sam Quill go nie zna, więc podajemy barwy. */
+@media (prefers-color-scheme: dark) {
+  .edytor-kadr,
+  .ql-container.ql-snow {
+    background: #18181b;
+    color: #e4e4e7;
+  }
+  .ql-toolbar.ql-snow,
+  .ql-container.ql-snow {
+    border-color: #3f3f46;
+  }
+  .ql-snow .ql-stroke {
+    stroke: #d4d4d8;
+  }
+  .ql-snow .ql-fill {
+    fill: #d4d4d8;
+  }
+  .ql-snow .ql-picker-label {
+    color: #d4d4d8;
+  }
+  .ql-snow .ql-picker-options {
+    background: #27272a;
+  }
+}

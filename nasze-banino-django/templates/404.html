@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% comment %}Strona nieznalezionego adresu — po polsku, w stylistyce portalu.{% endcomment %}
+
+{% block title %}Nie znaleziono strony — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-20 text-center">
+  <div class="font-black text-[#D0021B] mb-4" style="font-family: 'Outfit', sans-serif; font-size: 5rem; line-height: 1;">404</div>
+  <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628] mb-3">Nie znaleziono strony</h1>
+  <p class="text-gray-600 text-[15px] mb-8">
+    Adres nie istnieje albo treść została zdjęta z portalu.
+  </p>
+  <a href="{% url 'core:home' %}"
+     class="bg-[#D0021B] text-white px-6 py-3 font-bold text-[15px] hover:bg-red-800 transition-colors inline-block">
+    Wróć na stronę główną
+  </a>
+</div>
+{% endblock %}

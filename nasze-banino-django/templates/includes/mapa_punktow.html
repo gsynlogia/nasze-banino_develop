@@ -1,0 +1,41 @@
+{% load static %}{% comment %}
+Mapa z wieloma pinezkami — do artykułu.
+
+Osobny szablon obok `includes/map.html`, bo tamten rysuje **jeden** punkt z atrybutów
+`data-map-latitude` i `data-map-longitude`, a tutaj punktów może być kilka i każdy ma
+swój podpis oraz opcjonalne zdjęcie w dymku. Punkty jadą jako dane w atrybucie
+`data-map-punkty`, wprost z pól w bazie — nie ma tu żadnego luźnego skryptu.
+
+Widok dobiera przybliżenie sam: przy jednym punkcie ustawia zbliżenie z konfiguracji map,
+przy kilku dopasowuje kadr do wszystkich.
+{% endcomment %}
+{% if map_config and punkty %}
+  <div class="bg-white shadow-sm border border-gray-100 overflow-hidden">
+    <div class="{{ wysokosc|default:'h-72' }} w-full bg-gray-100"
+         data-map
+         data-map-punkty="{{ punkty_json }}"
+         data-map-zoom="{{ map_config.detail_zoom }}"
+         data-map-max-zoom="{{ map_config.max_zoom }}"
+         data-map-tiles="{{ map_config.tile_url }}"
+         data-map-attribution="{{ map_config.tile_attribution }}"
+         role="img"
+         aria-label="Mapa miejsc opisanych w artykule">
+    </div>
+    <ul class="px-4 py-3 flex flex-col gap-1 text-[13px] text-gray-600 border-t border-gray-100">
+      {% for punkt in punkty %}
+        <li class="flex items-start gap-2">
+          <span class="text-[#D0021B] flex-shrink-0 mt-0.5">{% include "includes/ikona_punktu.html" %}</span>
+          <span>{{ punkt.label }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+  <noscript>
+    <ul class="text-[13px] text-gray-500 mt-2 flex flex-col gap-1">
+      {% for punkt in punkty %}
+        <li>{{ punkt.label }} — {{ punkt.latitude }}, {{ punkt.longitude }}</li>
+      {% endfor %}
+    </ul>
+  </noscript>
+  <script src="{% static 'dist/map.js' %}" defer></script>
+{% endif %}

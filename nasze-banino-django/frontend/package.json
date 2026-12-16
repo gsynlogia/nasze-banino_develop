@@ -1,0 +1,40 @@
+{
+  "name": "nasze-banino-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Warstwa przeglądarki portalu Nasze Banino: Tailwind, HTMX i Alpine w TypeScripcie.",
+  "scripts": {
+    "build:css": "tailwindcss -i src/portal.css -o ../static/dist/portal.css --minify && npm run build:css:edytor && npm run copy:leaflet",
+    "watch:css": "tailwindcss -i src/portal.css -o ../static/dist/portal.css --watch",
+    "build:js": "esbuild src/portal.ts src/kalendarz.ts src/map.ts src/panel.ts src/edytor.ts --bundle --format=iife --target=es2022 --minify --outdir=../static/dist",
+    "watch:js": "esbuild src/portal.ts src/kalendarz.ts src/map.ts src/panel.ts src/edytor.ts --bundle --format=iife --target=es2022 --watch --outdir=../static/dist",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run build:css && npm run build:js",
+    "lint": "oxlint src",
+    "check": "npm run lint && npm run typecheck",
+    "copy:leaflet": "cp -R node_modules/leaflet/dist/images ../static/dist/images",
+    "build:css:edytor": "esbuild src/edytor.css --bundle --minify --loader:.svg=dataurl --outfile=../static/dist/edytor.css"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.0.0",
+    "@types/alpinejs": "^3.13.11",
+    "esbuild": "^0.27.0",
+    "lucide-static": "^1.28.0",
+    "oxlint": "^1.76.0",
+    "simple-icons": "^16.27.1",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.0"
+  },
+  "dependencies": {
+    "@fullcalendar/core": "^6.1.21",
+    "@fullcalendar/daygrid": "^6.1.21",
+    "@fullcalendar/list": "^6.1.21",
+    "@fullcalendar/timegrid": "^6.1.21",
+    "@types/leaflet": "^1.9.22",
+    "alpinejs": "^3.14.0",
+    "htmx.org": "^2.0.0",
+    "leaflet": "^1.9.4",
+    "quill": "^2.0.3"
+  }
+}

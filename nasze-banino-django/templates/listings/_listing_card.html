@@ -1,0 +1,31 @@
+{% load ikony %}{% comment %}
+Kafelek ogłoszenia. Wariant `promoted` to odpowiednik ogłoszenia premium z szablonu —
+złota ramka i plakietka. Jeden plik zamiast dwóch prawie identycznych bloków.
+{% endcomment %}
+<a href="{{ listing.get_absolute_url }}"
+   class="bg-white overflow-hidden shadow-sm {% if promoted %}border-2 border-amber-400 hover:border-amber-500{% else %}border border-gray-100 hover:border-orange-100{% endif %} hover:shadow-lg transition-all cursor-pointer group text-left block">
+  {% if promoted %}
+    <div class="relative">
+      <div class="bg-amber-700 text-white text-[9px] font-black px-2 py-0.5 uppercase tracking-wide inline-block">{% ikona "star" rozmiar=9 %} {{ listing.package.badge_label|default:"Polecane" }}</div>
+    </div>
+  {% endif %}
+  {% with photo=listing.photos.first %}
+    {% include "includes/obraz.html" with src=photo.display_image alt=photo.seo_alt|default:listing.title tytul=photo.seo_title klasa="w-full h-36 object-cover" %}
+  {% endwith %}
+  <div class="p-4">
+    {% with category=listing.categories.first %}
+      {% if category %}
+        <span class="text-[10px] font-bold text-[#0A1628] uppercase tracking-[0.18em] border-l-2 border-orange-500 pl-2 inline-block">{{ category.name }}</span>
+      {% endif %}
+    {% endwith %}
+    <h3 class="font-bold text-[15px] text-[#0A1628] mt-2 leading-snug group-hover:text-[#D0021B] transition-colors"
+        style="font-family: 'Outfit', sans-serif;">{{ listing.title }}</h3>
+    <div class="flex items-center justify-between mt-3">
+      <span class="text-gray-600 text-[12px]">{% ikona "map-pin" rozmiar=12 %} {{ listing.location }}</span>
+      <span class="text-[#D0021B] font-bold text-[14px]">{{ listing.price_label }}</span>
+    </div>
+    {% if not promoted %}
+      <div class="text-[11px] text-gray-600 mt-1">{{ listing.published_at|date:"j M" }}</div>
+    {% endif %}
+  </div>
+</a>

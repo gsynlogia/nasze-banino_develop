@@ -1,0 +1,49 @@
+{% load odmiana %}{% comment %}
+Dział „Wiadomości lokalne" w szerokiej kolumnie.
+
+Pierwsza wiadomość dostaje **duży kadr z nagłówkiem na zdjęciu** — tak jak na czołówce
+Onetu czy naszegomiasta. Pozostałe idą po dwie w rzędzie, każda ze zdjęciem.
+Uwaga Szymona z 2026-08-03: „człowiek kupuje wzrokiem", więc w żadnym kafelku nie ma
+samego tekstu.
+{% endcomment %}
+{% with pierwsza=blok.pozycje.0 %}
+  <div>
+    {% include "includes/section_head.html" with color="bg-[#D0021B]" title=blok.naglowek more_url=blok.adres_wiecej more_label=blok.etykieta_wiecej %}
+
+    {% comment %}
+    🔴 Napis stoi **w normalnym przepływie**, nie jest przyklejony do dołu na sztywno.
+    Przy pozycjonowaniu bezwzględnym kadr nie rósł od treści, więc na ekranie 320 px
+    nagłówek na trzy linijki wychodził poza zdjęcie i wchodził na nagłówek działu
+    wyżej. Teraz kadr ma **minimalną** wysokość, a proporcja 16:9 wchodzi dopiero,
+    gdy tekst się w niej mieści.
+    {% endcomment %}
+    <a href="{{ pierwsza.get_absolute_url }}"
+       class="relative flex flex-col justify-end group overflow-hidden mb-5 min-h-[240px] sm:min-h-0 sm:aspect-[16/9]">
+      {% include "includes/obraz.html" with src=pierwsza.display_image alt=pierwsza.seo_alt tytul=pierwsza.seo_title klasa="absolute inset-0 w-full h-full object-cover" ikona=40 %}
+      {% comment %}
+      Cień pod tekstem, nie przygaszenie całego zdjęcia: napis musi być czytelny także
+      na jasnej fotografii, a górna część kadru ma zostać widoczna.
+      {% endcomment %}
+      <span class="absolute inset-0 kadr-cien"></span>
+      {% if pierwsza.is_hot %}
+        <span class="absolute top-0 left-0 bg-[#D0021B] text-white text-[10px] font-black px-2.5 py-1 uppercase tracking-[0.18em]">Na czasie</span>
+      {% endif %}
+      <span class="relative p-5">
+        <span class="flex items-center gap-2 mb-2">
+          <span class="w-0.5 h-3 flex-shrink-0 {{ pierwsza.category.badge_class }}"></span>
+          <span class="text-[10px] font-black text-white uppercase tracking-[0.16em]">{{ pierwsza.category.name }}</span>
+        </span>
+        <span class="block text-white font-black leading-tight text-[20px] sm:text-[26px]"
+              style="font-family: 'Outfit', sans-serif;">{{ pierwsza.title }}</span>
+        <span class="block text-gray-300 text-[14px] mt-2 line-clamp-2 max-w-2xl">{{ pierwsza.excerpt }}</span>
+        <span class="block text-white/60 text-[12px] mt-2 tabular-nums">{{ pierwsza.published_at|date:"j E Y" }} · {{ pierwsza.view_count }} {{ pierwsza.view_count|odmien:"odsłona,odsłony,odsłon" }}</span>
+      </span>
+    </a>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      {% for article in blok.pozycje|slice:"1:" %}
+        {% include "includes/news_card.html" with article=article large=False %}
+      {% endfor %}
+    </div>
+  </div>
+{% endwith %}

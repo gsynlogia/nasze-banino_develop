@@ -1,0 +1,28 @@
+{% comment %}
+Ściana logowania pod zapowiedzią artykułu.
+
+Rozkaz Szymona z 2026-08-05: „miniatura ma być widoczna zawsze i tytuł artykułu i np.
+pierwszych par linijek ma być dostępny, a potem może cała reszta jest dopiero dostępna
+po zalogowaniu".
+
+Pojawia się **tylko wtedy, gdy naprawdę coś schowaliśmy** — o tym decyduje widok
+(`sciana_logowania`), nie ten szablon. Przy artykule bez dalszych akapitów zachęta
+„zaloguj się, żeby czytać dalej" byłaby kłamstwem.
+
+Adres powrotu wskazuje na ten artykuł, więc po zalogowaniu czytelnik wraca tam, gdzie był.
+{% endcomment %}
+{% if sciana_logowania %}
+  <div class="border border-gray-200 bg-gray-50 px-5 py-6 mt-6 text-center">
+    <p class="font-bold text-[17px] text-gray-900 mb-1">Dalsza część dla zalogowanych</p>
+    <p class="text-sm text-gray-600 mb-4 max-w-xl mx-auto">
+      Ten materiał udostępniamy w całości osobom z kontem w portalu. Zakładanie konta jest
+      bezpłatne i zajmuje chwilę.
+    </p>
+    <div class="flex items-center justify-center gap-3 flex-wrap">
+      <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}"
+         class="bg-primary text-white text-sm font-semibold px-5 py-2.5 dotyk">Zaloguj się</a>
+      <a href="{% url 'accounts:register' %}"
+         class="border border-gray-300 text-sm font-semibold px-5 py-2.5 dotyk">Załóż konto</a>
+    </div>
+  </div>
+{% endif %}

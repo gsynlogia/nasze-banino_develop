@@ -1,0 +1,71 @@
+{% load i18n static unfold %}{% comment %}
+Nadpisanie prawego rogu nagłówka panelu — dokładamy **dzwonek zatwierdzania treści**
+(rozkaz Szymona z 2026-08-02: „ikonka powiadomienia, którą mogę sobie rozwinąć").
+
+🔴 Ten plik jest **kopią** `unfold/helpers/userlinks.html` z biblioteki, powiększoną
+o blok dzwonka. Unfold nie daje na to punktu zaczepienia: `nav_global_side` jest blokiem
+szablonu, więc trzeba by go wypełniać na każdej stronie panelu osobno. Kopia jest krótka
+i pilnuje jej test (`tests/test_moderacja.py`), ale przy podnoszeniu wersji unfold
+trzeba porównać oryginał z tym plikiem.
+
+Rozwijanie prowadzi Alpine, który unfold i tak wczytuje w panelu — nie dokładamy
+żadnej biblioteki.
+{% endcomment %}
+<div class="flex flex-row gap-4 items-center ml-auto">
+    {% if environment %}
+        {% include "unfold/helpers/label.html" with text=environment.0 type=environment.1 %}
+    {% endif %}
+
+    {% if moderacja_adres %}
+        <div class="relative" x-data="{ otwarte: false }" data-moderacja-dzwonek>
+            <button type="button" @click="otwarte = !otwarte"
+                    class="flex items-center relative cursor-pointer p-1.5 rounded-default hover:bg-base-100 dark:hover:bg-base-800"
+                    :aria-expanded="otwarte ? 'true' : 'false'"
+                    aria-label="Treści czekające na zatwierdzenie"
+                    title="Treści czekające na zatwierdzenie">
+                <span class="material-symbols-outlined">notifications</span>
+                {% if moderacja_czekajace %}
+                    <span data-moderacja-licznik
+                          class="absolute -top-0.5 -right-0.5 bg-red-600 text-white text-xs font-semibold leading-none min-w-4 px-1 py-0.5 rounded-full text-center">
+                        {{ moderacja_czekajace }}
+                    </span>
+                {% endif %}
+            </button>
+
+            <div x-show="otwarte" x-cloak @click.outside="otwarte = false"
+                 x-transition:enter="transition ease-out duration-150"
+                 x-transition:enter-start="opacity-0 -translate-y-1"
+                 x-transition:enter-end="opacity-100 translate-y-0"
+                 x-transition:leave="transition ease-in duration-100"
+                 x-transition:leave-start="opacity-100 translate-y-0"
+                 x-transition:leave-end="opacity-0 -translate-y-1"
+                 class="absolute right-0 top-full mt-2 w-80 bg-white border border-base-200 rounded-default shadow-lg z-50 dark:bg-base-800 dark:border-base-700"
+                 data-moderacja-lista>
+                <div class="px-4 py-3 border-b border-base-200 font-semibold dark:border-base-700">
+                    {% if moderacja_czekajace %}
+                        Czeka na zatwierdzenie: {{ moderacja_czekajace }}
+                    {% else %}
+                        Nic nie czeka na zatwierdzenie
+                    {% endif %}
+                </div>
+                {% for pozycja in moderacja_skrot %}
+                    <a href="{{ moderacja_adres }}?stan=nowe&amp;rodzaj={{ pozycja.rodzaj }}"
+                       class="block px-4 py-2.5 border-b border-base-100 hover:bg-base-50 dark:border-base-700 dark:hover:bg-base-700">
+                        <span class="block text-xs uppercase tracking-wide text-base-400">{{ pozycja.rodzaj_etykieta }}</span>
+                        <span class="block font-medium truncate">{{ pozycja.tytul }}</span>
+                        <span class="block text-xs text-base-400">{{ pozycja.autor }} · {{ pozycja.dodano|date:"j E, H:i" }}</span>
+                    </a>
+                {% endfor %}
+                <a href="{{ moderacja_adres }}" class="block px-4 py-3 text-center font-semibold text-primary-600 hover:bg-base-50 dark:hover:bg-base-700">
+                    Otwórz zatwierdzanie treści
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
+    {% action_list %}
+
+    {% if nav_global_side %}
+        {{ nav_global_side }}
+    {% endif %}
+</div>

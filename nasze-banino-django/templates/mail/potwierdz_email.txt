@@ -1,0 +1,17 @@
+{% if is_guest %}Dodałeś ogłoszenie w portalu {{ site.site_name }}.{% else %}Witamy w portalu {{ site.site_name }}.{% endif %}
+
+Zostało jedno kliknięcie. Potwierdź swój adres e-mail, otwierając ten odnośnik:
+
+{{ link }}
+
+{% if is_guest %}Po potwierdzeniu Twoje ogłoszenie od razu pojawi się na portalu.
+Jeśli zechcesz do niego wracać i dodawać kolejne, po kliknięciu ustawisz sobie hasło.
+{% else %}Po potwierdzeniu będziesz mógł publikować ogłoszenia i pisać na forum.
+{% endif %}
+Odnośnik działa do {{ expires_at|date:"j E Y, H:i" }} i tylko raz.
+
+Jeśli to nie Ty zakładałeś konto — nie rób nic. Bez kliknięcia nic się nie stanie.
+
+--
+{{ site.site_name }} · {{ site.contact_address }}
+Ta wiadomość została wysłana automatycznie. Nie odpowiadaj na nią.

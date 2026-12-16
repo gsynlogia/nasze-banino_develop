@@ -1,0 +1,110 @@
+{% load ikony %}{% comment %}
+Stopka — 1:1 z komponentu `Footer`. Linki serwisowe budowane z menu, więc wyłączenie
+sekcji w panelu usuwa ją także tutaj. Dokumentacja techniczna jest osobnym wpisem,
+tak jak w szablonie.
+{% endcomment %}
+<footer class="bg-[#0A1628] mt-12">
+  <div class="max-w-7xl mx-auto px-4 pt-12 pb-6">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-10 mb-10">
+      <div>
+        {% include "includes/logo.html" with inverted=True %}
+        {% comment %}
+        Akapit o portalu jedzie z ustawień („Stopka → o portalu"), a nie z szablonu.
+        Stało tu zdanie zbudowane z trzech haseł na przecinkach — układ, po którym
+        poznaje się tekst pisany maszynowo (uwaga Szymona z 2026-08-03).
+        {% endcomment %}
+        <p class="text-gray-300 text-[14px] mt-4 leading-relaxed">{{ site.footer_about }}</p>
+        {% comment %}
+        Cztery kwadraty jak w szablonie, ale z godłami serwisów zamiast kodów
+        literowych. Godła są z zestawu Simple Icons (CC0), bo Lucide nie ma ikon
+        marek. Kolor podświetlenia to barwa firmowa danego serwisu.
+
+        Dopóki adres profilu nie jest wpisany w panelu, kwadrat jest sam znakiem —
+        nie udajemy odnośnika, który nigdzie nie prowadzi. Po wpisaniu adresu ten
+        sam kwadrat staje się odnośnikiem.
+        {% endcomment %}
+        <div class="flex gap-2.5 mt-5">
+          {% for social in footer_socials %}
+            {% if social.url %}
+              <a href="{{ social.url }}" rel="noopener" title="{{ social.title }}"
+                 class="w-9 h-9 bg-white/8 flex items-center justify-center text-gray-500 {{ social.hover_class }} hover:text-white transition-all border border-white/5">{% ikona_marki social.icon opis=social.title %}</a>
+            {% else %}
+              <span title="Adres profilu {{ social.title }} ustawia się w panelu administratora"
+                    class="w-9 h-9 bg-white/8 flex items-center justify-center text-gray-500 {{ social.hover_class }} hover:text-white transition-all border border-white/5">{% ikona_marki social.icon opis=social.title %}</span>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <div>
+        <h3 style="font-family: 'Outfit', sans-serif;" class="text-white font-black text-[12px] mb-4 uppercase tracking-[0.15em]">Serwis</h3>
+        <ul class="space-y-2.5">
+          {% if features.news %}<li><a href="{% url 'core:home' %}" class="dotyk text-gray-300 hover:text-white text-[14px] transition-colors">Wiadomości</a></li>{% endif %}
+          {% if features.sport %}<li><a href="{% url 'sport:list' %}" class="dotyk text-gray-300 hover:text-white text-[14px] transition-colors">Sport</a></li>{% endif %}
+          {% if features.gallery %}<li><a href="{% url 'gallery:list' %}" class="dotyk text-gray-300 hover:text-white text-[14px] transition-colors">Galeria</a></li>{% endif %}
+        </ul>
+      </div>
+
+      <div>
+        <h3 style="font-family: 'Outfit', sans-serif;" class="text-white font-black text-[12px] mb-4 uppercase tracking-[0.15em]">Usługi</h3>
+        <ul class="space-y-2.5">
+          {% if features.directory %}<li><a href="{% url 'directory:list' %}" class="dotyk text-gray-300 hover:text-white text-[14px] transition-colors">Firmy i usługi</a></li>{% endif %}
+          {% if features.listings %}<li><a href="{% url 'listings:list' %}" class="dotyk text-gray-300 hover:text-white text-[14px] transition-colors">Ogłoszenia</a></li>{% endif %}
+          {% if features.events %}<li><a href="{% url 'events:list' %}" class="dotyk text-gray-300 hover:text-white text-[14px] transition-colors">Kalendarz</a></li>{% endif %}
+          {% if features.forum %}<li><a href="{% url 'forum:list' %}" class="dotyk text-gray-300 hover:text-white text-[14px] transition-colors">Forum</a></li>{% endif %}
+        </ul>
+      </div>
+
+      <div>
+        <h3 style="font-family: 'Outfit', sans-serif;" class="text-white font-black text-[12px] mb-4 uppercase tracking-[0.15em]">Informacje</h3>
+        <ul class="space-y-2.5">
+          {% for page in footer_pages %}
+            <li><a href="{{ page.get_absolute_url }}" class="dotyk text-gray-300 hover:text-white text-[14px] transition-colors">{{ page.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="bg-white/4 border border-white/8 p-6 mb-8">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+        <div>
+          <h3 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-white text-[18px]">Newsletter {{ site.site_name }}</h3>
+          <p class="text-gray-300 text-[14px] mt-0.5">{{ site.newsletter_note }}</p>
+        </div>
+        {% comment %}
+        Pole adresu bierze całą wolną szerokość wiersza (`flex-1`), a nie stałe
+        15 rem — w stopce jest na to miejsce. Na telefonie formularz układa się
+        w pionie, więc pole i tak jest pełnej szerokości.
+        {% endcomment %}
+        <form action="{% url 'core:newsletter' %}" method="post" class="flex flex-col sm:flex-row gap-2 sm:ml-auto w-full sm:flex-1 sm:max-w-xl">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <input name="email" placeholder="adres e-mail" type="email" required aria-label="Adres e-mail"
+                 class="flex-1 min-w-0 bg-white/8 border border-white/12 px-4 py-2.5 text-white placeholder-gray-600 text-[14px] focus:outline-none focus:border-[#D0021B] transition-colors">
+          <button type="submit" class="bg-[#D0021B] text-white px-5 py-2.5 font-bold text-[14px] whitespace-nowrap hover:bg-red-800 transition-colors">Zapisz się</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="border-t border-white/8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[12px] text-gray-600">
+      {% comment %}
+      🔴 Stało tu „Made with ♥ in Banino" — podpis z gotowych szablonów i najbardziej
+      rozpoznawalny ślad strony złożonej maszynowo. Zamiast niego jest to, co w prasie
+      lokalnej stoi w tym miejscu: kto wydaje i gdzie siedzi redakcja. Dane z ustawień
+      portalu, więc redakcja poprawia je z panelu.
+      {% endcomment %}
+      <span>© {% now "Y" %} {{ site.site_name }}</span>
+      <span>Banino · Gmina Żukowo · Woj. pomorskie</span>
+      <span>Redakcja: {{ site.contact_address }}</span>
+      {% comment %}
+      Wydawca i redaktor naczelny wchodzą tylko wtedy, gdy są wpisane w panelu. Nie jest to
+      ozdoba: na tych danych stoi wyjątek z art. 50 ust. 4 rozporządzenia (UE) 2024/1689 —
+      tekst przygotowany maszynowo nie wymaga oznaczenia, dopóki przechodzi przez redakcję
+      i **ktoś** ponosi odpowiedzialność redakcyjną za publikację. Puste pole = brak wpisu,
+      a nie „Wydawca:" bez nazwy.
+      {% endcomment %}
+      {% if site.publisher_name %}<span>Wydawca: {{ site.publisher_name }}</span>{% endif %}
+      {% if site.editor_in_chief %}<span>Redaktor naczelny: {{ site.editor_in_chief }}</span>{% endif %}
+    </div>
+  </div>
+</footer>

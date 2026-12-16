@@ -1,0 +1,47 @@
+{% comment %}
+Przyciski decyzji o artykule: zaakceptuj albo odrzuć do poprawy.
+
+Jeden komponent, dwa miejsca użycia — belka podglądu na portalu i kolejka na ekranie
+asystenta. Dwie kopie rozjechałyby się przy pierwszej zmianie zasad.
+
+Wymaga w kontekście `artykul` oraz `powrot` (adres, na który wrócić po decyzji).
+Odrzucenie pyta o powód, bo bez niego „do poprawy" nie mówi **co** poprawić. Pole jest
+krótkie i nieobowiązkowe: wymóg wypełnienia kończy się wpisywaniem kropki.
+
+Formularze są osobne, bo to dwa różne działania — jeden przycisk wysyłający dwie decyzje
+zależnie od `value` działa, dopóki ktoś nie doda trzeciej.
+{% endcomment %}
+<span class="flex items-center gap-2 flex-wrap"
+      x-data="{ pytaOPowod: false }">
+  <form method="post" action="{% url 'admin:artykul-decyzja' artykul.pk %}" class="inline">
+    {% csrf_token %}
+    <input type="hidden" name="decyzja" value="zaakceptuj">
+    <input type="hidden" name="powrot" value="{{ powrot }}">
+    <button type="submit"
+            class="bg-green-700 text-white text-xs font-semibold px-3 py-1.5 rounded dotyk hover:bg-green-800">
+      Zaakceptuj i opublikuj
+    </button>
+  </form>
+
+  <button type="button" x-show="!pytaOPowod" @click="pytaOPowod = true"
+          class="border border-red-700 text-red-800 text-xs font-semibold px-3 py-1.5 rounded dotyk hover:bg-red-50">
+    Odrzuć do poprawy
+  </button>
+
+  <form method="post" action="{% url 'admin:artykul-decyzja' artykul.pk %}"
+        class="flex items-center gap-2 flex-wrap" x-show="pytaOPowod" x-cloak>
+    {% csrf_token %}
+    <input type="hidden" name="decyzja" value="odrzuc">
+    <input type="hidden" name="powrot" value="{{ powrot }}">
+    <label class="sr-only" for="powod-{{ artykul.pk }}">Co poprawić</label>
+    <input type="text" name="powod" id="powod-{{ artykul.pk }}" maxlength="500"
+           placeholder="Co poprawić? (nieobowiązkowe)"
+           class="border border-gray-300 px-2 py-1.5 text-xs rounded w-64 max-w-full">
+    <button type="submit"
+            class="bg-red-700 text-white text-xs font-semibold px-3 py-1.5 rounded dotyk hover:bg-red-800">
+      Odrzuć
+    </button>
+    <button type="button" @click="pytaOPowod = false"
+            class="text-xs text-gray-600 underline underline-offset-2 dotyk">Anuluj</button>
+  </form>
+</span>

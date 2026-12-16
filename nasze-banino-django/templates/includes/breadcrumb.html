@@ -1,0 +1,16 @@
+{% comment %}
+Ścieżka nawigacyjna — odpowiednik `Breadcrumb`. Oczekuje listy `crumbs`
+z pozycjami zawierającymi `label` i opcjonalny `url`.
+{% endcomment %}
+<nav class="flex items-center gap-2 text-[13px] text-gray-600 mb-6">
+  {% for crumb in crumbs %}
+    <span class="flex items-center gap-2">
+      {% if not forloop.first %}<span>›</span>{% endif %}
+      {% if crumb.url %}
+        <a href="{{ crumb.url }}" class="dotyk hover:text-[#D0021B] transition-colors">{{ crumb.label }}</a>
+      {% else %}
+        <span class="text-gray-600 font-medium">{{ crumb.label }}</span>
+      {% endif %}
+    </span>
+  {% endfor %}
+</nav>

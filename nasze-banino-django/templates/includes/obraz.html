@@ -1,0 +1,22 @@
+{% load ikony %}{% comment %}
+Obrazek ze zastępnikiem. Jedno miejsce dla wszystkich zdjęć w portalu.
+
+Dwa przypadki, jedna odpowiedź:
+  · w bazie nie ma adresu — zastępnik idzie od razu z serwera,
+  · adres jest, ale plik nie przychodzi (usunięty z dysku, zdjęty przez zewnętrzny
+    serwis, padła sieć) — zastępnik odsłania modułem `obrazy.ts`.
+
+Wcześniej brak zdjęcia oznaczał brak całego kafla albo połamaną ikonkę przeglądarki
+w układzie strony. Apteka bez zdjęcia wyglądała jak błąd portalu, a nie jak wpis
+bez zdjęcia.
+
+Parametry:
+  src     — adres obrazka (puste = od razu zastępnik),
+  alt     — opis dla czytnika ekranu i dla wyszukiwarki; wymagany,
+  tytul   — podpowiedź pod kursorem (opcjonalna),
+  klasa   — klasy układu, te same dla obrazka i dla zastępnika,
+  ikona   — rozmiar znaku w zastępniku (domyślnie 28 px).
+
+Zastępnik jest opisany tym samym tekstem co obrazek (`aria-label`), bo dla kogoś
+korzystającego z czytnika ekranu nic się nie zmienia — treść jest ta sama.
+{% endcomment %}{% if src %}<img src="{{ src }}" alt="{{ alt }}"{% if tytul %} title="{{ tytul }}"{% endif %} class="{{ klasa }}" data-obraz>{% endif %}<div data-obraz-zastepczy{% if src %} hidden{% endif %} class="{{ klasa }} bg-gray-100 flex items-center justify-center text-gray-600" role="img" aria-label="{{ alt }}">{% ikona "image-off" rozmiar=ikona|default:28 %}</div>

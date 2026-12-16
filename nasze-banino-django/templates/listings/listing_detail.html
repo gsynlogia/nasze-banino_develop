@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load ikony %}
+{% comment %}
+Szczegóły ogłoszenia — 1:1 z komponentu `AdDetailPage`. Numer telefonu jest ukryty
+do kliknięcia, tak jak w szablonie; odsłonięcie obsługuje Alpine, bez własnego skryptu.
+{% endcomment %}
+
+{% block title %}{{ listing.title }} — Ogłoszenia — {{ site.site_name }}{% endblock %}
+{% block meta_description %}{{ listing.description|truncatewords:30 }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+  {% include "includes/breadcrumb.html" with crumbs=crumbs %}
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+    <div class="lg:col-span-2">
+      <div class="flex items-center gap-2 mb-3">
+        {% with category=listing.categories.first %}
+          {% if category %}
+            <span class="bg-orange-50 text-orange-600 text-[11px] font-bold px-3 py-1 uppercase tracking-wide">{{ category.name }}</span>
+          {% endif %}
+        {% endwith %}
+        {% if listing.is_promoted %}
+          <span class="bg-amber-700 text-white text-[10px] font-black px-2 py-0.5 uppercase tracking-wide">{% ikona "star" rozmiar=10 %} {{ listing.package.badge_label|default:"Polecane" }}</span>
+        {% endif %}
+      </div>
+      <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-2xl text-[#0A1628] mb-2 leading-tight">{{ listing.title }}</h1>
+      <div class="flex items-center gap-4 text-[13px] text-gray-500 mb-6">
+        <span>{% ikona "map-pin" %} {{ listing.location }}</span><span>·</span><span>{% ikona "calendar" %} {{ listing.published_at|date:"j M" }}</span>
+      </div>
+
+      {% for photo in listing.photos.all %}
+        <div class="mb-6 overflow-hidden bg-gray-200" style="height: 320px;">
+          {% include "includes/obraz.html" with src=photo.display_image alt=photo.seo_alt tytul=photo.seo_title klasa="w-full h-full object-cover" ikona=40 %}
+        </div>
+      {% endfor %}
+
+      {% if listing.latitude and listing.longitude %}
+        <div class="mb-5">
+          {% include "includes/map.html" with szerokosc=listing.latitude dlugosc=listing.longitude podpis=listing.location wysokosc="h-56" %}
+        </div>
+      {% endif %}
+      <div class="bg-white p-6 shadow-sm border border-gray-100 mb-5">
+        <h2 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-lg text-[#0A1628] mb-4">Opis</h2>
+        <p class="text-[15px] text-gray-700 leading-[1.75] whitespace-pre-line">{{ listing.description }}</p>
+      </div>
+    </div>
+
+    <div class="space-y-5">
+      <div class="bg-white shadow-sm border border-gray-100 p-5" x-data="{ phoneShown: {% if user.is_authenticated %}true{% else %}false{% endif %} }">
+        <div class="text-3xl font-black text-[#D0021B] mb-4" style="font-family: 'Outfit', sans-serif;">{{ listing.price_label }}</div>
+        <div x-show="phoneShown" class="bg-gray-50 border border-gray-200 p-3 text-center mb-4">
+          <div class="text-[12px] text-gray-500 mb-1">Telefon sprzedającego</div>
+          <div class="font-black text-xl text-[#0A1628]" style="font-family: 'Outfit', sans-serif;">{{ listing.contact_phone }}</div>
+        </div>
+        <button type="button" x-show="!phoneShown" @click="phoneShown = true"
+                class="w-full bg-[#0A1628] text-white py-3 font-bold text-[15px] hover:bg-blue-950 transition-colors mb-4">
+          {% ikona "phone" rozmiar=15 %} Pokaż numer telefonu
+        </button>
+        <a href="mailto:{{ site.contact_email }}?subject={{ listing.title|urlencode }}"
+           class="w-full border border-gray-200 text-gray-700 py-2.5 font-bold text-[14px] hover:bg-gray-50 transition-colors mb-3 block text-center">
+          {% ikona "mail" rozmiar=14 %} Wyślij wiadomość
+        </a>
+        <div class="text-[13px] text-gray-500 text-center">Sprzedaje: <span class="font-bold text-[#0A1628]">{{ listing.seller_label }}</span></div>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 p-4 text-[13px] text-amber-800">
+        <strong>Uwaga:</strong> Zawsze sprawdzaj towar przed zakupem. {{ site.site_name }} nie odpowiada za transakcje.
+      </div>
+      {% include "includes/banner_rectangle.html" with banner=banner_rectangle %}
+    </div>
+  </div>
+</div>
+{% endblock %}

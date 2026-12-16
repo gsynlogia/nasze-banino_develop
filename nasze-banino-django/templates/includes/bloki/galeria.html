@@ -1,0 +1,26 @@
+{% load odmiana %}{% comment %}
+Dział „Galeria" — mozaika: pierwszy album na całą wysokość z lewej, pozostałe w słupku
+z prawej. Równa siatka trzech kwadratów wyglądała jak katalog, a nie jak galeria.
+{% endcomment %}
+<section class="max-w-7xl mx-auto px-4 py-10">
+  {% include "includes/section_head.html" with color="bg-[#8A0413]" title=blok.naglowek more_url=blok.adres_wiecej more_label=blok.etykieta_wiecej %}
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    {% for album in blok.pozycje %}
+      {% comment %}
+      Podpis w przepływie, nie przyklejony bezwzględnie — kadr rośnie, gdy nazwa albumu
+      jest długa, zamiast wypuszczać ją poza zdjęcie.
+      {% endcomment %}
+      <a href="{{ album.get_absolute_url }}"
+         class="relative flex flex-col justify-end group overflow-hidden bg-gray-200 {% if forloop.first %}lg:row-span-2 min-h-[260px]{% else %}min-h-[180px]{% endif %}">
+        {% include "includes/obraz.html" with src=album.display_cover alt=album.seo_alt tytul=album.seo_title klasa="absolute inset-0 w-full h-full object-cover" ikona=32 %}
+        <span class="absolute inset-0 kadr-cien-lekki group-hover:opacity-80 transition-opacity"></span>
+        <span class="absolute top-0 left-0 bg-[#8A0413] text-white text-[10px] font-black px-2.5 py-1 uppercase tracking-[0.18em]">{{ album.tag }}</span>
+        <span class="relative p-4">
+          <span class="block text-white font-bold leading-snug {% if forloop.first %}text-[20px]{% else %}text-[16px]{% endif %}"
+                style="font-family: 'Outfit', sans-serif;">{{ album.title }}</span>
+          <span class="block text-white/75 text-[12px] mt-1 tabular-nums">{{ album.photo_count }} {{ album.photo_count|odmien:"zdjęcie,zdjęcia,zdjęć" }}</span>
+        </span>
+      </a>
+    {% endfor %}
+  </div>
+</section>

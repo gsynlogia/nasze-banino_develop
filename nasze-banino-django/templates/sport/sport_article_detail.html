@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load ikony tresc odmiana %}
+{% comment %}Artykuł sportowy — 1:1 z komponentu `SportArticlePage`.{% endcomment %}
+
+{% block title %}{{ article.title }} — Sport — {{ site.site_name }}{% endblock %}
+{% block meta_description %}{{ article.excerpt }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+  {% include "includes/belka_szkicu.html" %}
+  {% include "includes/breadcrumb.html" with crumbs=crumbs %}
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+    <div class="lg:col-span-2">
+      <div class="inline-block bg-red-700 text-white text-[11px] font-black px-3 py-1 uppercase tracking-widest mb-4">Sport</div>
+      <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900; font-size: clamp(1.6rem, 3vw, 2.4rem);"
+          class="text-[#0A1628] leading-tight mb-4">{{ article.title }}</h1>
+      <div class="flex items-center gap-4 text-[13px] text-gray-500 mb-6 pb-6 border-b border-gray-100">
+        <span>{% ikona "pen-line" %}️ {{ article.author }}</span><span>·</span>
+        <span>{% ikona "calendar" %} {{ article.published_at|date:"j E Y" }}</span><span>·</span>
+        <span>{% ikona "eye" %} {{ article.view_count }} {{ article.view_count|odmien:"odsłona,odsłony,odsłon" }}</span>
+      </div>
+      {% comment %}Podpis stoi pod kadrem, nie w nim: obraz jest kadrowany do 16/9 i napis
+      w środku zostałby przycięty razem ze zdjęciem. Odstęp trzyma wspólne opakowanie.{% endcomment %}
+      <figure class="mb-7">
+        <div class="aspect-[16/9] overflow-hidden bg-gray-200">
+          {% include "includes/obraz.html" with src=article.display_image alt=article.seo_alt tytul=article.seo_title klasa="w-full h-full object-cover" ikona=40 %}
+        </div>
+        {% include "includes/podpis_obrazu.html" with obiekt=article %}
+      </figure>
+      <div class="space-y-5 text-[16px] text-gray-700 leading-[1.75]">
+        {% comment %}
+        Akapity bierzemy z widoku (`pelna_tresc`), a nie wprost z artykułu. O tym, ile
+        treści wolno pokazać, decyduje model — szablon tylko wyświetla to, co dostał.
+        Gdyby liczył sam, ograniczenie dałoby się obejść w każdym nowym szablonie.
+        {% endcomment %}
+        {% for akapit in pelna_tresc %}<div class="tresc">{{ akapit|tresc }}</div>{% endfor %}
+        {% include "includes/sciana_logowania.html" %}
+
+        {% if punkty %}
+          <div class="mt-6">
+            <h2 class="font-bold text-[15px] text-[#0A1628] mb-2" style="font-family: 'Outfit', sans-serif;">Gdzie to jest</h2>
+            {% include "includes/mapa_punktow.html" %}
+          </div>
+        {% endif %}
+      </div>
+
+      {% if table_rows %}
+        <div class="mt-8 bg-white shadow-sm border border-gray-100">
+          <div class="bg-[#0A1628] text-white px-4 py-3">
+            <div class="font-black text-[15px]" style="font-family: 'Outfit', sans-serif;">IV Liga Pomorska — Aktualna tabela</div>
+          </div>
+          <table class="w-full text-[13px]">
+            <tbody>
+              {% for row in table_rows %}
+                <tr class="border-b border-gray-100 {% if row.is_highlighted %}bg-red-50{% endif %}">
+                  <td class="px-4 py-2.5 text-gray-500 font-bold">{{ row.position }}</td>
+                  <td class="px-4 py-2.5 font-bold {% if row.is_highlighted %}text-[#D0021B]{% else %}text-[#0A1628]{% endif %}">{{ row.team }}</td>
+                  <td class="px-4 py-2.5 text-gray-600">{{ row.points }} pkt</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="space-y-6">
+      {% if home_team %}
+        <div class="bg-red-700 text-white p-5">
+          <div class="font-black text-lg mb-1" style="font-family: 'Outfit', sans-serif;">{{ home_team.team }}</div>
+          <div class="text-red-300 text-sm mb-3">IV Liga Pomorska · Sezon 2026/27</div>
+          <div class="grid grid-cols-3 gap-2 mb-4">
+            <div class="bg-white/10 py-2 text-center">
+              <div class="font-black text-2xl" style="font-family: 'Outfit', sans-serif;">{{ home_team.played }}</div>
+              <div class="text-red-300 text-[10px] uppercase">Mecze</div>
+            </div>
+            <div class="bg-white/10 py-2 text-center">
+              <div class="font-black text-2xl" style="font-family: 'Outfit', sans-serif;">{{ home_team.won }}</div>
+              <div class="text-red-300 text-[10px] uppercase">Wygrane</div>
+            </div>
+            <div class="bg-white/10 py-2 text-center">
+              <div class="font-black text-2xl" style="font-family: 'Outfit', sans-serif;">{{ home_team.points }}</div>
+              <div class="text-red-300 text-[10px] uppercase">Pkt</div>
+            </div>
+          </div>
+          <a href="{% url 'sport:list' %}" class="bg-white text-red-700 font-bold w-full py-2 text-sm block text-center">
+            Więcej w Sport {% ikona "arrow-right" rozmiar=14 %}
+          </a>
+        </div>
+      {% endif %}
+      {% include "includes/banner_rectangle.html" with banner=banner_rectangle %}
+    </div>
+  </div>
+</div>
+{% endblock %}

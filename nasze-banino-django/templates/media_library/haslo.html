@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% comment %}
+Formularz hasła do folderu chronionego.
+
+Rozkaz Szymona z 2026-08-05: „jak komuś wyślę link, to za nic w świecie nie będzie mógł
+się zalogować, dopóki tego hasła nie wprowadzi".
+
+Odpowiedź ma kod **401**, nie 200: to nie jest zwykła strona, a odmowa dostępu z prośbą
+o uwierzytelnienie. Dzięki temu wyszukiwarki i narzędzia nie traktują jej jako treści.
+Odblokowanie zapisuje się w **sesji**, nie w adresie — adres z hasłem wyciekłby przez
+historię przeglądarki, nagłówek `Referer` i dziennik serwera.
+{% endcomment %}
+
+{% block title %}Folder chroniony — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-4 py-16">
+  <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 1.5rem;" class="mb-2">
+    {{ folder.name }}
+  </h1>
+  <p class="text-gray-600 mb-6">
+    Ten folder jest chroniony hasłem. Podaj hasło, które dostałeś od redakcji.
+  </p>
+  {% if blad %}
+    <p class="border-l-4 border-red-700 bg-red-50 px-4 py-3 text-sm text-red-900 mb-4" role="alert">
+      {{ blad }}
+    </p>
+  {% endif %}
+  <form method="post" class="flex flex-col gap-3">
+    {% csrf_token %}
+    <label for="haslo" class="text-sm font-semibold">Hasło</label>
+    <input type="password" name="haslo" id="haslo" required autocomplete="off"
+           class="border border-gray-300 px-3 py-2.5">
+    <button type="submit" class="bg-primary text-white font-semibold px-5 py-2.5 dotyk">
+      Otwórz folder
+    </button>
+  </form>
+</div>
+{% endblock %}

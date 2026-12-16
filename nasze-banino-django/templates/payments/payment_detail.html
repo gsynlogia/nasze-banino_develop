@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% load ikony tresc %}
+{% comment %}
+Płatność za ogłoszenie — przeniesiona 1:1 z komponentu `PaymentPage`: wskaźnik
+czterech kroków, podsumowanie zamówienia, dane do potwierdzenia i zakładki
+BLIK / karta / przelew.
+
+Kroki prowadzi Alpine, ale wszystko, co się liczy, jedzie jednym formularzem na
+serwer: dane nabywcy, wybrany kanał i kod BLIK.
+
+Jedno świadome odstępstwo: w zakładce karty nie ma pól na numer karty. Szablon
+React je rysował, ale przyjmowanie numerów kart na własnym serwerze wymaga
+zgodności z PCI DSS. Dane karty zbiera bezpieczny formularz Tpay, a my
+przekazujemy tylko wybór kanału.
+
+Zamówienie widzi wyłącznie jego właściciel — sam numer w adresie nie wystarcza.
+{% endcomment %}
+
+{% block title %}Płatność {{ payment.reference }} — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-8"
+     x-data="{ krok: {{ initial_step }}, kanal: '{{ initial_channel }}' }">
+
+  <div class="flex items-center mb-10">
+    {% for label in step_labels %}
+      <div class="flex items-center flex-1 last:flex-none">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 flex items-center justify-center font-black text-sm transition-colors"
+               :class="{{ forloop.counter }} < krok ? 'bg-green-600 text-white' : ({{ forloop.counter }} === krok ? 'bg-[#D0021B] text-white' : 'bg-gray-200 text-gray-500')">
+            {% comment %} Jak w rejestracji: ikona i numer to dwa elementy, nie łańcuch. {% endcomment %}
+            <span x-show="{{ forloop.counter }} < krok" x-cloak>{% ikona "check" rozmiar=14 %}</span>
+            <span x-show="{{ forloop.counter }} >= krok">{{ forloop.counter }}</span>
+          </div>
+          <span class="text-[13px] font-bold hidden sm:block"
+                :class="{{ forloop.counter }} === krok ? 'text-[#0A1628]' : 'text-gray-600'">{{ label }}</span>
+        </div>
+        {% if not forloop.last %}
+          <div class="flex-1 h-px mx-3" :class="{{ forloop.counter }} < krok ? 'bg-green-400' : 'bg-gray-200'"></div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if payment.status == "paid" %}
+    <div class="text-center">
+      <div class="w-20 h-20 bg-green-100 flex items-center justify-center text-green-600 text-4xl mx-auto mb-5">{% ikona "check" rozmiar=36 %}</div>
+      <h2 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628] mb-3">Płatność przyjęta!</h2>
+      <p class="text-gray-600 text-[16px] leading-relaxed mb-6">
+        Twoje ogłoszenie zostało aktywowane z pakietem {{ payment.package.name }}.<br>
+        Pojawi się na liście w ciągu kilku minut.
+      </p>
+      <div class="bg-amber-50 border border-amber-200 p-5 mb-6 text-left">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-amber-500 font-black text-xl">{% ikona "star" rozmiar=20 %}</span>
+          <span class="font-black text-amber-800 text-[16px]">Pakiet {{ payment.package.name }} aktywny przez {{ payment.package.duration_days }} dni</span>
+        </div>
+        <ul class="text-[14px] text-amber-700 space-y-1">
+          {% for line in payment.package.feature_lines %}
+            <li class="flex items-center gap-2"><span>{% ikona "check" %}</span>{{ line }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <a href="{{ payment.listing.get_absolute_url }}"
+         class="bg-[#0A1628] text-white px-8 py-3.5 font-bold text-[15px] hover:bg-blue-950 transition-colors inline-block">
+        Zobacz ogłoszenie {% ikona "arrow-right" rozmiar=15 %}
+      </a>
+    </div>
+  {% else %}
+    <form action="{% url 'payments:tpay_start' reference=payment.reference %}" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="channel" value="{{ initial_channel }}" :value="kanal">
+
+      <div x-show="krok === 1" class="bg-white shadow-sm border border-gray-100 p-6">
+        <h2 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-xl text-[#0A1628] mb-6">Podsumowanie zamówienia</h2>
+        <div class="border border-amber-200 bg-amber-50 p-4 mb-6">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="bg-amber-700 text-white text-[10px] font-black px-2 py-0.5 uppercase">{% ikona "star" rozmiar=10 %} {{ payment.package.badge_label|default:payment.package.name }}</span>
+            <span class="font-bold text-[#0A1628]">{{ payment.listing.title }}</span>
+          </div>
+          <ul class="text-[13px] text-gray-700 space-y-1">
+            {% for line in payment.package.feature_lines %}
+              <li class="flex items-center gap-2"><span class="text-amber-500">{% ikona "star" %}</span>{{ line }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div class="flex items-center justify-between py-4 border-t border-gray-100">
+          <span class="font-bold text-gray-700">Pakiet {{ payment.package.name }} ({{ payment.package.duration_days }} dni)</span>
+          <span class="font-black text-2xl text-[#0A1628]" style="font-family: 'Outfit', sans-serif;">{{ amount_label }}</span>
+        </div>
+        <p class="text-[12px] text-gray-600">Numer zamówienia: <span class="font-mono text-gray-500">{{ payment.reference }}</span></p>
+        <button type="button" @click="krok = 2"
+                class="w-full bg-[#D0021B] text-white py-3.5 font-black text-[16px] hover:bg-red-800 transition-colors mt-4"
+                style="font-family: 'Outfit', sans-serif;">
+          Przejdź dalej {% ikona "arrow-right" %}
+        </button>
+      </div>
+
+      <div x-show="krok === 2" x-cloak class="bg-white shadow-sm border border-gray-100 p-6">
+        <h2 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-xl text-[#0A1628] mb-6">Dane do faktury (opcjonalne)</h2>
+        <div class="space-y-4">
+          <div>
+            <label for="pole-nabywca" class="block text-[14px] font-bold text-gray-700 mb-1.5">Imię i nazwisko</label>
+            <input id="pole-nabywca" name="buyer_name" value="{{ payment.buyer_name }}" placeholder="Jan Kowalski" maxlength="160"
+                   class="w-full px-4 py-3 border border-gray-200 text-[15px] focus:outline-none focus:border-[#D0021B] transition-colors">
+          </div>
+          <div>
+            <label for="pole-email" class="block text-[14px] font-bold text-gray-700 mb-1.5">Adres e-mail do potwierdzenia</label>
+            <input id="pole-email" type="email" name="buyer_email" value="{{ payment.buyer_email|default:user.email }}" placeholder="jan@email.pl"
+                   class="w-full px-4 py-3 border border-gray-200 text-[15px] focus:outline-none focus:border-[#D0021B] transition-colors">
+          </div>
+          <div>
+            <label for="pole-nip" class="block text-[14px] font-bold text-gray-700 mb-1.5">NIP (jeśli firma)</label>
+            <input id="pole-nip" name="buyer_tax_id" value="{{ payment.buyer_tax_id }}" placeholder="123-456-78-90" maxlength="20"
+                   class="w-full px-4 py-3 border border-gray-200 text-[15px] focus:outline-none focus:border-[#D0021B] transition-colors">
+          </div>
+        </div>
+        <div class="flex gap-3 mt-6">
+          <button type="button" @click="krok = 1" class="flex-1 border border-gray-200 text-gray-700 py-3 font-bold text-[15px] hover:bg-gray-50 transition-colors">{% ikona "arrow-left" rozmiar=15 %} Wróć</button>
+          <button type="button" @click="krok = 3" class="flex-1 bg-[#D0021B] text-white py-3 font-black text-[15px] hover:bg-red-800 transition-colors">Dalej {% ikona "arrow-right" rozmiar=15 %}</button>
+        </div>
+      </div>
+
+      <div x-show="krok === 3" x-cloak class="bg-white shadow-sm border border-gray-100 p-6">
+        <h2 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-xl text-[#0A1628] mb-6">Wybierz metodę płatności</h2>
+        <div class="flex gap-3 mb-6">
+          {% for value, label in channel_choices %}
+            <button type="button" @click="kanal = '{{ value }}'"
+                    class="flex-1 py-3 font-bold text-[14px] border-2 transition-colors"
+                    :class="kanal === '{{ value }}' ? 'border-[#D0021B] bg-red-50 text-[#D0021B]' : 'border-gray-200 text-gray-600 hover:border-gray-400'">
+              {{ label }}
+            </button>
+          {% endfor %}
+        </div>
+
+        {% if tpay_available or tpay_enabled_but_unconfigured %}
+          <div x-show="kanal === 'blik'" x-cloak>
+            <label for="pole-blik" class="block text-[14px] font-bold text-gray-700 mb-2">Kod BLIK (6 cyfr)</label>
+            <input id="pole-blik" name="blik_code" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="000 000"
+                   class="w-full px-4 py-4 border-2 border-gray-200 text-[28px] text-center font-black tracking-[0.5em] text-[#0A1628] focus:outline-none focus:border-[#D0021B] transition-colors"
+                   style="font-family: 'Outfit', sans-serif;">
+            <p class="text-[13px] text-gray-500 mt-2 text-center">Otwórz aplikację banku i wygeneruj kod BLIK</p>
+          </div>
+
+          <div x-show="kanal === 'card'" x-cloak class="space-y-4">
+            <div class="bg-gray-50 border border-gray-200 p-4 text-[14px] text-gray-700 leading-relaxed">
+              <div class="font-bold text-[#0A1628] mb-1">Dane karty wpisujesz w formularzu Tpay</div>
+              Numeru karty nie przyjmujemy na naszym serwerze — po kliknięciu poniżej przechodzisz
+              do bezpiecznego, szyfrowanego formularza operatora płatności.
+            </div>
+          </div>
+        {% endif %}
+
+        {% if bank_transfer_available %}
+          <div x-show="kanal === 'transfer'" x-cloak class="bg-gray-50 border border-gray-200 p-4">
+            <div class="text-[14px] font-bold text-[#0A1628] mb-3">Dane do przelewu</div>
+            <div class="flex gap-3 mb-2 text-[14px]">
+              <span class="text-gray-500 w-24 flex-shrink-0">Odbiorca:</span>
+              <span class="font-bold text-[#0A1628]">{{ config.bank_account_holder }}</span>
+            </div>
+            <div class="flex gap-3 mb-2 text-[14px]">
+              <span class="text-gray-500 w-24 flex-shrink-0">Nr konta:</span>
+              <span class="font-bold text-[#0A1628]">{{ config.bank_account_number }}</span>
+            </div>
+            {% if config.bank_name %}
+              <div class="flex gap-3 mb-2 text-[14px]">
+                <span class="text-gray-500 w-24 flex-shrink-0">Bank:</span>
+                <span class="font-bold text-[#0A1628]">{{ config.bank_name }}</span>
+              </div>
+            {% endif %}
+            <div class="flex gap-3 mb-2 text-[14px]">
+              <span class="text-gray-500 w-24 flex-shrink-0">Kwota:</span>
+              <span class="font-bold text-[#0A1628]">{{ payment.amount }} PLN</span>
+            </div>
+            <div class="flex gap-3 mb-2 text-[14px]">
+              <span class="text-gray-500 w-24 flex-shrink-0">Tytuł:</span>
+              <span class="font-bold text-[#0A1628]">{{ payment.transfer_title }}</span>
+            </div>
+            <div class="tresc text-[12px] text-gray-500 mt-3">{{ config.bank_transfer_instructions|tresc }}</div>
+          </div>
+        {% endif %}
+
+        {% if tpay_enabled_but_unconfigured %}
+          <div class="bg-amber-50 border border-amber-200 p-4 mt-4 text-[14px] text-amber-900">
+            <strong>Płatność online czeka na klucze.</strong>
+            Bramka Tpay uruchomi się, gdy administrator wpisze klucze w panelu.
+            {% if bank_transfer_available %}Do tego czasu skorzystaj z przelewu tradycyjnego.{% endif %}
+          </div>
+        {% endif %}
+
+        {% if not tpay_available and not bank_transfer_available and not tpay_enabled_but_unconfigured %}
+          <div class="bg-red-50 border-l-4 border-[#D0021B] p-5 text-[14px] text-red-900">
+            Żaden sposób płatności nie jest w tej chwili włączony. Skontaktuj się z redakcją:
+            <a href="mailto:{{ site.contact_email }}" class="font-bold underline">{{ site.contact_email }}</a>.
+          </div>
+        {% endif %}
+
+        <div class="flex gap-3 mt-6">
+          <button type="button" @click="krok = 2" class="flex-1 border border-gray-200 text-gray-700 py-3 font-bold text-[15px] hover:bg-gray-50 transition-colors">{% ikona "arrow-left" rozmiar=15 %} Wróć</button>
+          <button type="submit" style="font-family: 'Outfit', sans-serif;"
+                  class="flex-1 bg-[#D0021B] text-white py-3 font-black text-[15px] hover:bg-red-800 transition-colors disabled:opacity-60"
+                  ><span x-text="kanal === 'transfer' ? 'Potwierdzam przelew' : 'Zapłać {{ amount_label }}'">Zapłać {{ amount_label }}</span>{% ikona "arrow-right" rozmiar=15 klasa="inline-block ml-1.5 align-[-2px]" %}</button>
+        </div>
+        <p class="text-[12px] text-gray-600 text-center mt-3">{% ikona "lock" rozmiar=12 %} Płatność jest bezpieczna i szyfrowana (SSL)</p>
+      </div>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% load formularze %}{% comment %}
+Wspólne rysowanie pól formularza w stylistyce portalu. Jedno miejsce zamiast
+powtarzania tych samych klas w każdym formularzu.
+
+Dwa przypadki szczególne:
+· pole ukryte idzie bez etykiety — inaczej formularz miałby podpis nad pustką
+  (tak trafiają współrzędne z mapy),
+· pole oznaczone jako adres dostaje podpowiedzi z mapy i podgląd punktu.
+{% endcomment %}
+{% if form.non_field_errors %}
+  <div class="bg-red-50 border-l-4 border-[#D0021B] p-3 text-[14px] text-red-900">
+    {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+  </div>
+{% endif %}
+{% for field in form %}
+  {% if field.is_hidden %}
+    {{ field }}
+  {% elif field|ma_atrybut:"data-map-pole-adresu" %}
+    {% include "includes/map_pole_adresu.html" with pole=field %}
+  {% else %}
+  <div>
+    <label for="{{ field.id_for_label }}" class="block font-bold text-[13px] text-[#0A1628] mb-1.5 uppercase tracking-wide">
+      {{ field.label }}{% if field.field.required %} <span class="text-[#D0021B]">*</span>{% endif %}
+    </label>
+    {{ field }}
+    {% if field.help_text %}<p class="text-[12px] text-gray-500 mt-1">{{ field.help_text }}</p>{% endif %}
+    {% for error in field.errors %}
+      <p class="text-[12px] text-[#D0021B] font-semibold mt-1">{{ error }}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endfor %}

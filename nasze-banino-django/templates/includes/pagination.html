@@ -1,0 +1,19 @@
+{% comment %}
+Stronicowanie wspólne dla wszystkich list. Zachowuje parametry filtrowania,
+żeby przejście na kolejną stronę nie gubiło wybranej kategorii ani zapytania.
+{% endcomment %}
+{% if is_paginated %}
+  <nav class="flex items-center justify-center gap-2 mt-8">
+    {% if page_obj.has_previous %}
+      <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}"
+         class="px-3 py-2 bg-white border border-gray-200 text-[13px] font-semibold text-gray-700 hover:text-[#D0021B]">‹ Poprzednia</a>
+    {% endif %}
+    <span class="px-3 py-2 text-[13px] text-gray-500">
+      Strona {{ page_obj.number }} z {{ page_obj.paginator.num_pages }}
+    </span>
+    {% if page_obj.has_next %}
+      <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}"
+         class="px-3 py-2 bg-white border border-gray-200 text-[13px] font-semibold text-gray-700 hover:text-[#D0021B]">Następna ›</a>
+    {% endif %}
+  </nav>
+{% endif %}

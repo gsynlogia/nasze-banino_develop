@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load ikony odmiana %}
+{% comment %}
+Album ze zdjęciami — przeniesiony 1:1 z komponentu `GalleryAlbumPage`: kwadratowe
+kafelki z podpisem pod spodem, a w podglądzie pełnoekranowym granatowy pasek
+podpisu z licznikiem i pasek miniatur.
+
+Podgląd obsługuje moduł `lightbox.ts`. Bez JavaScriptu kliknięcie otwiera pełne
+zdjęcie w nowej karcie, więc album pozostaje użyteczny.
+{% endcomment %}
+
+{% block title %}{{ album.title }} — Galeria — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+  {% include "includes/breadcrumb.html" with crumbs=crumbs %}
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <span class="bg-[#D0021B] text-white text-[11px] font-bold px-2 py-0.5 uppercase inline-block mb-2">{{ album.tag }}</span>
+      <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-2xl text-[#0A1628]">{{ album.title }}</h1>
+      <p class="text-gray-500 text-[14px] mt-1">{{ photos|length }} {{ photos|length|odmien:"zdjęcie,zdjęcia,zdjęć" }} w albumie</p>
+    </div>
+    <a href="{% url 'gallery:list' %}"
+       class="border border-gray-200 text-gray-600 px-4 py-2 font-bold text-[13px] hover:bg-gray-50 transition-colors">
+      {% ikona "arrow-left" rozmiar=13 %} Galeria
+    </a>
+  </div>
+
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+    {% for photo in photos %}
+      <a href="{{ photo.display_image }}" target="_blank" rel="noopener"
+         data-lightbox-open data-caption="{{ photo.caption }}"
+         class="group cursor-pointer w-full block">
+        <div class="relative overflow-hidden aspect-square bg-gray-200">
+          {% include "includes/obraz.html" with src=photo.display_image alt=photo.seo_alt tytul=photo.seo_title klasa="w-full h-full object-cover" %}
+          <div class="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+            <div class="text-white text-2xl opacity-0 group-hover:opacity-100 transition-opacity">{% ikona "search" rozmiar=24 %}</div>
+          </div>
+        </div>
+        <p class="text-[12px] text-gray-500 mt-1.5 text-left px-0.5 line-clamp-1">{{ photo.caption }}</p>
+        {% include "includes/podpis_obrazu.html" with obiekt=photo %}
+      </a>
+    {% empty %}
+      <p class="text-gray-500">Ten album nie ma jeszcze zdjęć.</p>
+    {% endfor %}
+  </div>
+</div>
+
+{% if photos %}
+  <div data-lightbox hidden class="fixed inset-0 bg-black/95 z-[100] flex items-center justify-center">
+    <div data-lightbox-panel class="relative max-w-5xl w-full mx-4">
+      <button type="button" data-lightbox-close aria-label="Zamknij"
+              class="absolute -top-12 right-0 text-white text-3xl font-light hover:text-gray-300 transition-colors z-10">{% ikona "x" rozmiar=30 %}</button>
+      <button type="button" data-lightbox-prev aria-label="Poprzednie zdjęcie"
+              class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-14 text-white text-4xl hover:text-gray-300 transition-colors z-10">‹</button>
+      <button type="button" data-lightbox-next aria-label="Następne zdjęcie"
+              class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-14 text-white text-4xl hover:text-gray-300 transition-colors z-10">›</button>
+      <img data-lightbox-image src="" alt="{{ album.seo_alt }}" title="{{ album.seo_title }}" class="w-full max-h-[75vh] object-contain">
+      <div class="bg-[#0A1628] text-white px-5 py-3 flex items-center justify-between">
+        <p data-lightbox-caption class="text-[14px] leading-snug"></p>
+        <span data-lightbox-counter class="text-gray-600 text-[13px] flex-shrink-0 ml-4"></span>
+      </div>
+      <div class="flex gap-1.5 mt-2 overflow-x-auto pb-1">
+        {% for photo in photos %}
+          <button type="button" data-lightbox-thumb aria-label="Zdjęcie {{ forloop.counter }}"
+                  class="flex-shrink-0 w-14 h-14 overflow-hidden border-2 transition-all border-transparent opacity-50 hover:opacity-80">
+            {% include "includes/obraz.html" with src=photo.display_image alt=photo.seo_alt tytul=photo.seo_title klasa="w-full h-full object-cover" ikona=16 %}
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

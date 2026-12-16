@@ -1,0 +1,11 @@
+# Do obrazu nie wchodzą rzeczy, które w nim powstają albo tam nie należą.
+.venv/
+frontend/node_modules/
+static/dist/
+staticfiles/
+db.sqlite3
+media/
+.coverage
+tools/
+__pycache__/
+*.pyc

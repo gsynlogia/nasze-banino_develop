@@ -1,0 +1,42 @@
+{% load ikony %}{% comment %}
+Baner formatu belki (728×90) — kreacja z szablonu, ale w oparciu o dane.
+
+🔴 Na telefonie belka **nie jest belką**. Uwaga Szymona z 2026-08-03: nazwa firmy była
+ucięta w połowie liter, a „Dowóz GRATIS od…" nie było widać wcale. Powód: wysokość
+wpisana na sztywno (`h-24`) razem z `overflow-hidden`, więc treść, która na 390 px
+potrzebuje trzech wierszy, była przycinana do 96 px. Reklama nieczytelna to reklama,
+której nie ma — a za nią ktoś płaci.
+
+Dlatego:
+· wysokość jest swobodna do szerokości `sm`, a od niej w górę wraca sztywne 96 px
+  (na komputerze belka trzyma format, jaki kupuje reklamodawca),
+· na wąskim ekranie treść układa się w pionie: znak i nazwa, opis, na końcu cena
+  z przyciskiem — nic nie stoi obok siebie w kolumnach szerokości pół centymetra,
+· przycinanie zostaje tylko tam, gdzie wysokość jest sztywna.
+{% endcomment %}
+{% if banner %}
+<div class="relative sm:h-24 sm:overflow-hidden" data-baner-belka>
+  <a href="{{ banner.target_url|default:'#' }}"
+     class="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 h-full {% if banner.container_class %}{{ banner.container_class }}{% else %}px-4{% endif %} py-3 sm:py-0 {{ banner.background_class }} {{ banner.text_class }} sm:overflow-hidden">
+    <div class="flex items-center gap-3 sm:gap-4 w-full sm:w-auto sm:flex-1 min-w-0">
+      {% if banner.icon %}<div class="{{ banner.icon_class }} flex-shrink-0">{% ikona banner.icon rozmiar=32 %}</div>{% endif %}
+      <div class="flex-1 min-w-0">
+        <div class="font-black text-[15px] sm:text-lg leading-tight" style="font-family: 'Outfit', sans-serif;">{{ banner.headline }}</div>
+        <div class="{{ banner.accent_class }} text-[13px] sm:text-sm leading-snug">{{ banner.body }}</div>
+      </div>
+    </div>
+    {% comment %}
+    Cena, przycisk i dopisek: na telefonie w jednym zawijanym wierszu na całą szerokość,
+    na komputerze w kolumnie przy prawej krawędzi — tak jak w kupionym formacie.
+    {% endcomment %}
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 w-full sm:w-auto sm:flex-shrink-0 {% if banner.price_label %}sm:py-3 sm:flex-col sm:items-end sm:justify-center sm:gap-1{% endif %}">
+      {% if banner.price_prefix %}<div class="{{ banner.accent_class }} text-[11px] uppercase tracking-wide">{{ banner.price_prefix }}</div>{% endif %}
+      {% if banner.price_label %}<div class="font-black text-lg sm:text-xl leading-none" style="font-family: 'Outfit', sans-serif;">{{ banner.price_label }}</div>{% endif %}
+      {% if banner.call_to_action %}
+        <div class="{{ banner.cta_class }} {% if banner.price_label %}px-5 py-2 text-xs sm:mt-1{% else %}px-4 py-2 text-sm{% endif %}">{{ banner.call_to_action }}</div>
+      {% endif %}
+      {% if banner.note and not banner.price_label %}<div class="{{ banner.note_class }} text-xs">{{ banner.note }}</div>{% endif %}
+    </div>
+  </a>
+</div>
+{% endif %}

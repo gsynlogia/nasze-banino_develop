@@ -1,0 +1,36 @@
+{% comment %}
+Logo portalu. `inverted` włącza wariant na ciemnym tle (stopka), tak jak `inv`
+w komponencie React — jedno miejsce zamiast dwóch kopii znaku.
+
+Napisy pochodzą z konfiguracji portalu, więc zmienia się je z panelu, a nie
+w szablonie. Szablon React miał nad znakiem „nasza”, choć portal nazywa się
+Nasze Banino — tutaj domyślną wartością jest „nasze”.
+
+Na telefonie znak jest o oczko mniejszy (`md:` przywraca rozmiar). To nie kaprys:
+w nagłówku stoi obok niego przycisk dodawania ogłoszenia i przycisk menu, a przy
+pełnym rozmiarze cały rząd nie mieścił się na ekranie 360 px i menu wychodziło
+za prawą krawędź.
+{% endcomment %}
+<div class="flex items-center gap-2 md:gap-2.5 cursor-pointer select-none">
+  <div class="w-9 h-9 md:w-10 md:h-10 bg-[#D0021B] flex items-center justify-center flex-shrink-0">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2L3 9V22H9V15H15V22H21V9L12 2Z" fill="white" fill-opacity="0.95" />
+    </svg>
+  </div>
+  <div class="leading-none">
+    <div class="text-[9px] tracking-[0.28em] uppercase mb-[3px] {% if inverted %}text-gray-500{% else %}text-gray-600{% endif %}"
+         style="font-family: 'Outfit', sans-serif; font-weight: 400;">
+      {{ site.logo_overline }}
+    </div>
+    <div class="flex items-baseline gap-[1px]">
+      <span class="text-[19px] md:text-[22px] leading-none tracking-tighter {% if inverted %}text-white{% else %}text-[#0A1628]{% endif %}"
+            style="font-family: 'Outfit', sans-serif; font-weight: 900;">
+        {{ site.logo_word }}
+      </span>
+      <span class="text-[#8A0413] text-[13px] leading-none"
+            style="font-family: 'Outfit', sans-serif; font-weight: 700;">
+        {{ site.logo_suffix }}
+      </span>
+    </div>
+  </div>
+</div>

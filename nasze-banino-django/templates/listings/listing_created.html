@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load ikony %}
+{% comment %}
+Potwierdzenie dodania ogłoszenia — przeniesione 1:1 z ekranu `step === 'submitted'`
+komponentu `AddListingPage`.
+
+W szablonie React był to stan w pamięci przeglądarki. Tutaj ekran ma własny adres,
+więc odświeżenie strony niczego nie wysyła po raz drugi.
+{% endcomment %}
+
+{% block title %}Ogłoszenie dodane — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-16 text-center">
+  {% comment %}
+  Dwa warianty tej samej strony. Ogłoszenie dodane bez potwierdzonego adresu nie
+  jest jeszcze widoczne — obiecywanie „już jest na liście" byłoby nieprawdą, a to
+  jest dokładnie ten moment, w którym trzeba powiedzieć, czego jeszcze brakuje.
+  {% endcomment %}
+  {% if listing.is_awaiting_email %}
+    <div class="text-7xl mb-5">{% ikona "mail-check" rozmiar=72 %}</div>
+    <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628] mb-3">Zajrzyj do skrzynki</h1>
+    <p class="text-gray-600 text-[16px] leading-relaxed mb-4">
+      Ogłoszenie „{{ listing.title }}” jest zapisane. Zostało jedno kliknięcie:
+      wysłaliśmy link na <strong class="text-[#0A1628]">{{ listing.owner.email }}</strong>.
+    </p>
+    <div class="bg-amber-50 border-l-4 border-amber-500 px-5 py-4 mb-6 text-left">
+      <p class="text-[14px] text-amber-900 leading-relaxed">
+        Ogłoszenie pojawi się na portalu w chwili, gdy potwierdzisz adres. Robimy to,
+        żeby na liście nie lądowały ogłoszenia wystawione na cudzy albo nieistniejący adres.
+      </p>
+    </div>
+    <form action="{% url 'accounts:resend_confirmation' %}" method="post" class="mb-8">
+      {% csrf_token %}
+      <button type="submit" class="text-[14px] text-gray-500 hover:text-[#D0021B] underline transition-colors">
+        Nie dostałeś wiadomości? Wyślij link ponownie
+      </button>
+    </form>
+  {% else %}
+    <div class="text-7xl mb-5">{% ikona "party-popper" rozmiar=72 %}</div>
+    <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628] mb-3">Ogłoszenie dodane!</h1>
+    <p class="text-gray-600 text-[16px] leading-relaxed mb-6">
+      Ogłoszenie „{{ listing.title }}” zostało dodane i jest widoczne na liście ogłoszeń
+      {% if listing.expires_at %}do {{ listing.expires_at|date:"j E Y" }}{% endif %}.
+    </p>
+  {% endif %}
+  <div class="flex gap-3 justify-center flex-wrap">
+    {% if listing.is_awaiting_email %}
+      {% comment %}
+      Publiczny adres ogłoszenia daje jeszcze 404, więc odsyłamy do panelu, gdzie
+      właściciel swoje ogłoszenie widzi. Odnośnik prowadzący w pustkę byłby gorszy
+      niż jego brak.
+      {% endcomment %}
+      <a href="{% url 'accounts:listings' %}"
+         class="bg-[#0A1628] text-white px-6 py-3 font-bold text-[15px] hover:bg-blue-950 transition-colors">
+        Moje ogłoszenia
+      </a>
+    {% else %}
+      <a href="{{ listing.get_absolute_url }}"
+         class="bg-[#0A1628] text-white px-6 py-3 font-bold text-[15px] hover:bg-blue-950 transition-colors">
+        Zobacz ogłoszenie
+      </a>
+    {% endif %}
+    <a href="{% url 'listings:list' %}"
+       class="border border-gray-200 text-gray-700 px-6 py-3 font-bold text-[15px] hover:bg-gray-50 transition-colors">
+      Przeglądaj ogłoszenia
+    </a>
+    <a href="{% url 'listings:create' %}"
+       class="border border-gray-200 text-gray-700 px-6 py-3 font-bold text-[15px] hover:bg-gray-50 transition-colors">
+      Dodaj kolejne
+    </a>
+  </div>
+</div>
+{% endblock %}

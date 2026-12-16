@@ -1,0 +1,158 @@
+{% extends "admin/base_site.html" %}{% comment %}
+Kolejka zatwierdzania treści od klientów — jedno miejsce dla ogłoszeń, zgłoszonych
+wydarzeń, wątków i odpowiedzi na forum, ocen firm i komentarzy pod artykułami.
+
+Filtrowanie po stanie i rodzaju oraz wyszukiwarka idą **adresem** (GET), więc każde
+zestawienie da się podać linkiem i odtworzyć w teście. Decyzje idą POST-em z tokenem
+CSRF, bo zmieniają stan portalu.
+{% endcomment %}
+
+{% block breadcrumbs %}
+  <div class="px-4">
+    <div class="container mb-6 mx-auto -my-3">
+      <ul class="flex flex-wrap gap-2">
+        <li><a href="{% url 'admin:index' %}" class="text-primary-600">Panel</a></li>
+        <li>›</li>
+        <li>Zatwierdzanie treści</li>
+      </ul>
+    </div>
+  </div>
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div>
+    <h1 class="font-semibold text-xl mb-1">Zatwierdzanie treści</h1>
+    <p class="text-base-500 text-sm">
+      Wszystko, co dodają klienci portalu. Treść pokazuje się na stronie dopiero po
+      zatwierdzeniu.
+      {% if czekajace %}Czeka na decyzję: <strong>{{ czekajace }}</strong>.{% else %}Nic nie czeka na decyzję.{% endif %}
+    </p>
+  </div>
+
+  <form method="get" class="bg-white border border-base-200 rounded-default p-4 flex flex-wrap gap-3 items-end dark:bg-base-800 dark:border-base-700">
+    <div>
+      <label for="stan" class="block text-xs font-semibold uppercase tracking-wide mb-1">Stan</label>
+      <select name="stan" id="stan" class="border border-base-200 rounded-default px-3 py-2 dark:bg-base-900 dark:border-base-700">
+        {% for wartosc, etykieta in filtry_stanu %}
+          <option value="{{ wartosc }}" {% if wartosc == stan %}selected{% endif %}>{{ etykieta }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="rodzaj" class="block text-xs font-semibold uppercase tracking-wide mb-1">Rodzaj</label>
+      <select name="rodzaj" id="rodzaj" class="border border-base-200 rounded-default px-3 py-2 dark:bg-base-900 dark:border-base-700">
+        <option value="">Wszystkie rodzaje</option>
+        {% for pozycja in rodzaje %}
+          <option value="{{ pozycja.klucz }}" {% if pozycja.klucz == rodzaj %}selected{% endif %}>{{ pozycja.etykieta_mnoga }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="grow min-w-52">
+      <label for="szukaj" class="block text-xs font-semibold uppercase tracking-wide mb-1">Szukaj w treści</label>
+      <input type="search" name="szukaj" id="szukaj" value="{{ szukaj }}" placeholder="tytuł, treść, autor…"
+             class="w-full border border-base-200 rounded-default px-3 py-2 dark:bg-base-900 dark:border-base-700">
+    </div>
+    <button type="submit" class="bg-primary-600 text-white font-semibold px-5 py-2 rounded-default cursor-pointer hover:bg-primary-700">
+      Pokaż
+    </button>
+    <a href="{% url 'admin:moderacja' %}" class="px-4 py-2 rounded-default border border-base-200 dark:border-base-700">
+      Wyczyść
+    </a>
+  </form>
+
+  {% if ucieta %}
+    {% comment %}
+    Ucięcie mówimy wprost. Lista bez tego zdania czytałaby się jak „to wszystko",
+    a przy tysiącach zaakceptowanych treści nie byłaby to prawda.
+    {% endcomment %}
+    <p class="text-sm text-amber-700 dark:text-amber-400">
+      Pokazuję {{ pozycje|length }} z {{ razem }} pasujących pozycji. Zawęź stan, rodzaj
+      albo użyj wyszukiwarki, żeby zobaczyć pozostałe.
+    </p>
+  {% endif %}
+
+  {% if pozycje %}
+    <div class="flex flex-col gap-3">
+      {% for pozycja in pozycje %}
+        <div class="bg-white border border-base-200 rounded-default p-4 dark:bg-base-800 dark:border-base-700" data-moderacja-pozycja>
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="text-xs font-semibold uppercase tracking-wide text-base-400">{{ pozycja.rodzaj_etykieta }}</span>
+                {% if pozycja.status == "nowe" %}
+                  <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">Nowe</span>
+                {% elif pozycja.status == "zaakceptowane" %}
+                  <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-green-100 text-green-800 dark:bg-green-500/20 dark:text-green-300">Zaakceptowane</span>
+                {% else %}
+                  <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-800 dark:bg-red-500/20 dark:text-red-300">Odrzucone</span>
+                {% endif %}
+              </div>
+              <p class="font-semibold">{{ pozycja.tytul }}</p>
+              {% if pozycja.wyciag %}<p class="text-sm text-base-500 mt-1">{{ pozycja.wyciag }}</p>{% endif %}
+              <p class="text-xs text-base-400 mt-1">
+                {% if pozycja.autor %}{{ pozycja.autor }} · {% endif %}{{ pozycja.dodano|date:"j E Y, H:i" }}
+              </p>
+              {% if pozycja.powod %}
+                <p class="text-xs text-red-700 mt-1 dark:text-red-400">Powód odrzucenia: {{ pozycja.powod }}</p>
+              {% endif %}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              {% if pozycja.adres_panelu %}
+                <a href="{{ pozycja.adres_panelu }}" class="px-3 py-2 rounded-default border border-base-200 text-sm dark:border-base-700">Otwórz</a>
+              {% endif %}
+              {% if pozycja.adres_publiczny and pozycja.status == "zaakceptowane" %}
+                <a href="{{ pozycja.adres_publiczny }}" target="_blank" rel="noopener" class="px-3 py-2 rounded-default border border-base-200 text-sm dark:border-base-700">Na portalu</a>
+              {% endif %}
+
+              {% if pozycja.status != "zaakceptowane" %}
+                <form method="post" class="contents">
+                  {% csrf_token %}
+                  <input type="hidden" name="rodzaj" value="{{ pozycja.rodzaj }}">
+                  <input type="hidden" name="id" value="{{ pozycja.identyfikator }}">
+                  <input type="hidden" name="decyzja" value="zatwierdz">
+                  <input type="hidden" name="powrot" value="1">
+                  <input type="hidden" name="stan" value="{{ stan }}">
+                  <input type="hidden" name="rodzaj_filtra" value="{{ rodzaj }}">
+                  <input type="hidden" name="szukaj" value="{{ szukaj }}">
+                  <button type="submit" class="bg-green-600 text-white text-sm font-semibold px-4 py-2 rounded-default cursor-pointer hover:bg-green-700">
+                    Zatwierdź
+                  </button>
+                </form>
+              {% endif %}
+
+              {% if pozycja.status != "odrzucone" %}
+                <form method="post" class="flex items-center gap-2">
+                  {% csrf_token %}
+                  <input type="hidden" name="rodzaj" value="{{ pozycja.rodzaj }}">
+                  <input type="hidden" name="id" value="{{ pozycja.identyfikator }}">
+                  <input type="hidden" name="decyzja" value="odrzuc">
+                  <input type="hidden" name="powrot" value="1">
+                  <input type="hidden" name="stan" value="{{ stan }}">
+                  <input type="hidden" name="rodzaj_filtra" value="{{ rodzaj }}">
+                  <input type="hidden" name="szukaj" value="{{ szukaj }}">
+                  <input type="text" name="powod" placeholder="powód (opcjonalnie)"
+                         class="border border-base-200 rounded-default px-3 py-2 text-sm w-44 dark:bg-base-900 dark:border-base-700">
+                  <button type="submit" class="bg-red-600 text-white text-sm font-semibold px-4 py-2 rounded-default cursor-pointer hover:bg-red-700">
+                    Odrzuć
+                  </button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="bg-white border border-base-200 rounded-default p-8 text-center text-base-500 dark:bg-base-800 dark:border-base-700">
+      {% if szukaj or stan or rodzaj %}
+        Nic nie pasuje do tych warunków.
+      {% else %}
+        Nic tu nie ma — klienci nie dodali jeszcze żadnej treści.
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

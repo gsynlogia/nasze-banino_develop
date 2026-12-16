@@ -1,0 +1,417 @@
+/* Dostępność czytania: rozmiar tekstu, wzmocniony kontrast, motyw jasny i ciemny.
+   Sterowane atrybutami `data-skala`, `data-kontrast` i `data-motyw` na `<html>`,
+   które wpisuje serwer z ciasteczka (`apps/core/dostepnosc.py`).
+
+   ── Dlaczego to jest jeden arkusz, a nie warianty `dark:` w szablonach ──────────
+   Portal ma ponad pięćdziesiąt szablonów i ponad tysiąc klas kolorów. Dopisanie do
+   każdej z nich odpowiednika `dark:` to tysiące zmian w plikach, w których wygląd ma
+   pozostać zgodny z szablonem React — każda taka zmiana to okazja do rozjazdu.
+   Zamiast tego podmieniamy **wartości** kolorów w jednym miejscu.
+
+   ── Dlaczego `var(--token, var(--color-…))` ────────────────────────────────────
+   Druga wartość to dokładnie ta, którą wstawia Tailwind. Dopóki token nie jest
+   ustawiony (motyw jasny, kontrast zwykły), przeglądarka wylicza **identyczny**
+   kolor co bez tego arkusza — wygląd 1:1 z szablonem zostaje nienaruszony i nie
+   trzeba go pilnować w dwóch miejscach. Motyw ciemny i wzmocniony kontrast tylko
+   ustawiają tokeny.
+
+   Reguły są poza `@layer`, więc wygrywają z warstwą `utilities` Tailwinda
+   niezależnie od kolejności w pliku wynikowym. */
+
+/* ── Rozmiar tekstu ─────────────────────────────────────────────────────────────
+   Skalujemy sam tekst, a nie całą stronę (`zoom`), bo o to prosi WCAG 1.4.4:
+   powiększenie treści bez powiększania układu i obrazów.
+
+   Szablon używa rozmiarów podanych w pikselach (`text-[14px]`), a piksele nie
+   reagują na `font-size` korzenia — dlatego każdy używany rozmiar ma tu swoje
+   przeliczenie. Lista pochodzi z przeglądu szablonów; nowy rozmiar w szablonie
+   trzeba tu dopisać, i pilnuje tego test `test_dostepnosc.py`. */
+:root {
+  --skala-tekstu: 1;
+}
+:root[data-skala='90'] {
+  --skala-tekstu: 0.9;
+}
+:root[data-skala='115'] {
+  --skala-tekstu: 1.15;
+}
+:root[data-skala='130'] {
+  --skala-tekstu: 1.3;
+}
+:root[data-skala='150'] {
+  --skala-tekstu: 1.5;
+}
+
+.text-\[8px\]  { font-size: calc(8px * var(--skala-tekstu)); }
+.text-\[9px\]  { font-size: calc(9px * var(--skala-tekstu)); }
+.text-\[10px\] { font-size: calc(10px * var(--skala-tekstu)); }
+.text-\[11px\] { font-size: calc(11px * var(--skala-tekstu)); }
+.text-\[12px\] { font-size: calc(12px * var(--skala-tekstu)); }
+.text-\[13px\] { font-size: calc(13px * var(--skala-tekstu)); }
+.text-\[14px\] { font-size: calc(14px * var(--skala-tekstu)); }
+.text-\[15px\] { font-size: calc(15px * var(--skala-tekstu)); }
+.text-\[16px\] { font-size: calc(16px * var(--skala-tekstu)); }
+.text-\[17px\] { font-size: calc(17px * var(--skala-tekstu)); }
+.text-\[18px\] { font-size: calc(18px * var(--skala-tekstu)); }
+.text-\[19px\] { font-size: calc(19px * var(--skala-tekstu)); }
+.text-\[20px\] { font-size: calc(20px * var(--skala-tekstu)); }
+.text-\[22px\] { font-size: calc(22px * var(--skala-tekstu)); }
+.text-\[24px\] { font-size: calc(24px * var(--skala-tekstu)); }
+.text-\[26px\] { font-size: calc(26px * var(--skala-tekstu)); }
+.text-\[28px\] { font-size: calc(28px * var(--skala-tekstu)); }
+
+/* ── Próg czytelności na telefonie ───────────────────────────────────────────────
+   🔴 Na ekranie telefonu **żaden napis nie schodzi poniżej 11 px**. Rozkaz Szymona
+   z 2026-08-03: „zobacz, czy na wersji mobilnej rzeczywiście wszystkie elementy są
+   na 100% czytelne". Audyt (`tools/audyt_mobilny.mjs`) znalazł 72 różne napisy po
+   9–10 px: plakietki działów, „Pilne", „REKLAMA", „PREMIUM", podpisy w kalendarzu,
+   drobny napis nad znakiem portalu.
+
+   Rozmiar podnosimy tutaj, a nie w kilkudziesięciu szablonach: to jedno miejsce,
+   nie rusza wyglądu na komputerze i mnoży się razem ze skalą tekstu z ustawień
+   dostępności, więc powiększanie dalej działa.
+
+   Granica 640 px to `sm` Tailwinda — ta sama, od której belka reklamowa wraca do
+   formatu 728×90. */
+@media (max-width: 639px) {
+  .text-\[8px\],
+  .text-\[9px\],
+  .text-\[10px\] { font-size: calc(11px * var(--skala-tekstu)); }
+}
+
+/* Rozmiary nazwane Tailwinda. Wysokość wiersza zostaje jego — jest podana
+   współczynnikiem, więc rośnie razem z tekstem. */
+.text-xs   { font-size: calc(0.75rem * var(--skala-tekstu)); }
+.text-sm   { font-size: calc(0.875rem * var(--skala-tekstu)); }
+.text-base { font-size: calc(1rem * var(--skala-tekstu)); }
+.text-lg   { font-size: calc(1.125rem * var(--skala-tekstu)); }
+.text-xl   { font-size: calc(1.25rem * var(--skala-tekstu)); }
+.text-2xl  { font-size: calc(1.5rem * var(--skala-tekstu)); }
+.text-3xl  { font-size: calc(1.875rem * var(--skala-tekstu)); }
+.text-4xl  { font-size: calc(2.25rem * var(--skala-tekstu)); }
+.text-5xl  { font-size: calc(3rem * var(--skala-tekstu)); }
+
+/* ── Kolory sterowane tokenami ──────────────────────────────────────────────────
+   Każda reguła podaje jako wartość zapasową to, co wstawia Tailwind. Bez
+   ustawionego tokenu nic się nie zmienia. */
+
+body {
+  background-color: var(--tlo-strony, #f2f4f8);
+  color: var(--tekst-tresci, inherit);
+}
+
+.bg-white { background-color: var(--tlo-karty, var(--color-white)); }
+.bg-gray-50 { background-color: var(--tlo-karty-2, var(--color-gray-50)); }
+.bg-gray-100 { background-color: var(--tlo-karty-3, var(--color-gray-100)); }
+.bg-gray-200 { background-color: var(--tlo-plyta, var(--color-gray-200)); }
+
+.border-gray-50 { border-color: var(--obwodka-1, var(--color-gray-50)); }
+.border-gray-100 { border-color: var(--obwodka-1, var(--color-gray-100)); }
+.border-gray-200 { border-color: var(--obwodka-2, var(--color-gray-200)); }
+.border-gray-300 { border-color: var(--obwodka-3, var(--color-gray-300)); }
+.border-gray-400 { border-color: var(--obwodka-3, var(--color-gray-400)); }
+
+.text-gray-700 { color: var(--tekst-tresci, var(--color-gray-700)); }
+.text-gray-600 { color: var(--tekst-tresci-2, var(--color-gray-600)); }
+.text-gray-500 { color: var(--tekst-slaby, var(--color-gray-500)); }
+.text-gray-400 { color: var(--tekst-slaby-2, var(--color-gray-400)); }
+.placeholder-gray-400::placeholder { color: var(--tekst-slaby-2, var(--color-gray-400)); }
+
+/* Granat portalu — nagłówki i bloki. Na ciemnej stronie blok musi być o ton
+   jaśniejszy od tła, inaczej znika. */
+.text-\[\#0A1628\] { color: var(--tekst-naglowka, #0a1628); }
+.bg-\[\#0A1628\] { background-color: var(--navy-blok, #0a1628); }
+.border-\[\#0A1628\] { border-color: var(--navy-blok, #0a1628); }
+
+/* Delikatne tła informacyjne i ciemne teksty, które na nich stoją. */
+.bg-red-50 { background-color: var(--tlo-czerwone, var(--color-red-50)); }
+.bg-amber-50 { background-color: var(--tlo-bursztyn, var(--color-amber-50)); }
+.bg-amber-100 { background-color: var(--tlo-bursztyn, var(--color-amber-100)); }
+.bg-sky-50 { background-color: var(--tlo-blekit, var(--color-sky-50)); }
+.bg-blue-50 { background-color: var(--tlo-niebieskie, var(--color-blue-50)); }
+.bg-emerald-50 { background-color: var(--tlo-zielone, var(--color-emerald-50)); }
+.bg-green-50 { background-color: var(--tlo-zielone, var(--color-green-50)); }
+.bg-green-100 { background-color: var(--tlo-zielone, var(--color-green-100)); }
+.bg-orange-50 { background-color: var(--tlo-pomaranczowe, var(--color-orange-50)); }
+.bg-orange-100 { background-color: var(--tlo-pomaranczowe, var(--color-orange-100)); }
+.bg-violet-50 { background-color: var(--tlo-fiolet, var(--color-violet-50)); }
+
+.text-red-900 { color: var(--tekst-czerwony, var(--color-red-900)); }
+.text-red-700 { color: var(--tekst-czerwony, var(--color-red-700)); }
+.text-red-600 { color: var(--tekst-czerwony, var(--color-red-600)); }
+.text-amber-900 { color: var(--tekst-bursztyn, var(--color-amber-900)); }
+.text-amber-800 { color: var(--tekst-bursztyn, var(--color-amber-800)); }
+.text-amber-700 { color: var(--tekst-bursztyn, var(--color-amber-700)); }
+.text-amber-600 { color: var(--tekst-bursztyn, var(--color-amber-600)); }
+.text-sky-900 { color: var(--tekst-blekit, var(--color-sky-900)); }
+.text-sky-800 { color: var(--tekst-blekit, var(--color-sky-800)); }
+.text-sky-700 { color: var(--tekst-blekit, var(--color-sky-700)); }
+.text-emerald-950 { color: var(--tekst-zielony, var(--color-emerald-950)); }
+.text-emerald-900 { color: var(--tekst-zielony, var(--color-emerald-900)); }
+.text-emerald-800 { color: var(--tekst-zielony, var(--color-emerald-800)); }
+.text-emerald-700 { color: var(--tekst-zielony, var(--color-emerald-700)); }
+.text-green-700 { color: var(--tekst-zielony, var(--color-green-700)); }
+.text-green-600 { color: var(--tekst-zielony, var(--color-green-600)); }
+.text-orange-700 { color: var(--tekst-pomaranczowy, var(--color-orange-700)); }
+.text-orange-600 { color: var(--tekst-pomaranczowy, var(--color-orange-600)); }
+.text-blue-700 { color: var(--tekst-niebieski, var(--color-blue-700)); }
+.text-blue-600 { color: var(--tekst-niebieski, var(--color-blue-600)); }
+.text-violet-700 { color: var(--tekst-fiolet, var(--color-violet-700)); }
+.text-violet-600 { color: var(--tekst-fiolet, var(--color-violet-600)); }
+
+/* ── Motyw ciemny ───────────────────────────────────────────────────────────────
+   Ten sam zestaw tokenów obowiązuje przy wyborze „ciemny" oraz przy wyborze
+   „jak w systemie", gdy system prosi o ciemny. Powtórzony jest sam zestaw
+   wartości — reguły kolorów wyżej są wspólne. */
+:root[data-motyw='ciemny'] {
+  color-scheme: dark;
+  --tlo-strony: #070c14;
+  --tlo-karty: #111a2b;
+  --tlo-karty-2: #0e1626;
+  --tlo-karty-3: #18233a;
+  --tlo-plyta: #1d2942;
+  --obwodka-1: #1e293b;
+  --obwodka-2: #26334c;
+  --obwodka-3: #33415e;
+  --tekst-naglowka: #e9effa;
+  --tekst-tresci: #c9d5e8;
+  --tekst-tresci-2: #b7c4d8;
+  --tekst-slaby: #97a5ba;
+  --tekst-slaby-2: #8794a8;
+  --navy-blok: #16233d;
+  --tlo-czerwone: #2b1016;
+  --tlo-bursztyn: #2b2007;
+  --tlo-blekit: #062232;
+  --tlo-niebieskie: #0d1c35;
+  --tlo-zielone: #06231a;
+  --tlo-pomaranczowe: #2c1806;
+  --tlo-fiolet: #1d1136;
+  --tekst-czerwony: #fca5a5;
+  --tekst-bursztyn: #fcd34d;
+  --tekst-blekit: #7dd3fc;
+  --tekst-zielony: #6ee7b7;
+  --tekst-pomaranczowy: #fdba74;
+  --tekst-niebieski: #93c5fd;
+  --tekst-fiolet: #c4b5fd;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-motyw='systemowy'] {
+    color-scheme: dark;
+    --tlo-strony: #070c14;
+    --tlo-karty: #111a2b;
+    --tlo-karty-2: #0e1626;
+    --tlo-karty-3: #18233a;
+    --tlo-plyta: #1d2942;
+    --obwodka-1: #1e293b;
+    --obwodka-2: #26334c;
+    --obwodka-3: #33415e;
+    --tekst-naglowka: #e9effa;
+    --tekst-tresci: #c9d5e8;
+    --tekst-tresci-2: #b7c4d8;
+    --tekst-slaby: #97a5ba;
+    --tekst-slaby-2: #8794a8;
+    --navy-blok: #16233d;
+    --tlo-czerwone: #2b1016;
+    --tlo-bursztyn: #2b2007;
+    --tlo-blekit: #062232;
+    --tlo-niebieskie: #0d1c35;
+    --tlo-zielone: #06231a;
+    --tlo-pomaranczowe: #2c1806;
+    --tlo-fiolet: #1d1136;
+    --tekst-czerwony: #fca5a5;
+    --tekst-bursztyn: #fcd34d;
+    --tekst-blekit: #7dd3fc;
+    --tekst-zielony: #6ee7b7;
+    --tekst-pomaranczowy: #fdba74;
+    --tekst-niebieski: #93c5fd;
+    --tekst-fiolet: #c4b5fd;
+  }
+}
+
+/* ── Wzmocniony kontrast ────────────────────────────────────────────────────────
+   Szare napisy pomocnicze idą na kolor tekstu głównego, obwódki przestają być
+   ledwie widoczne, a odnośniki w treści dostają podkreślenie — bo sam kolor nie
+   jest wystarczającym wyróżnikiem (WCAG 1.4.1).
+
+   Stoi PO motywie ciemnym, więc przy obu włączonych wygrywa kontrast. */
+:root[data-kontrast='wysoki'] {
+  --tekst-tresci: #111827;
+  --tekst-tresci-2: #111827;
+  --tekst-slaby: #1f2937;
+  --tekst-slaby-2: #374151;
+  --obwodka-1: #9ca3af;
+  --obwodka-2: #6b7280;
+  --obwodka-3: #4b5563;
+  --tekst-czerwony: #7f1d1d;
+  --tekst-bursztyn: #713f12;
+  --tekst-blekit: #0c4a6e;
+  --tekst-zielony: #064e3b;
+  --tekst-pomaranczowy: #7c2d12;
+  --tekst-niebieski: #1e3a8a;
+  --tekst-fiolet: #4c1d95;
+}
+
+:root[data-kontrast='wysoki'][data-motyw='ciemny'] {
+  --tekst-tresci: #ffffff;
+  --tekst-tresci-2: #ffffff;
+  --tekst-slaby: #f1f5f9;
+  --tekst-slaby-2: #e2e8f0;
+  --obwodka-1: #64748b;
+  --obwodka-2: #94a3b8;
+  --obwodka-3: #cbd5e1;
+  --tekst-czerwony: #fecaca;
+  --tekst-bursztyn: #fde68a;
+  --tekst-blekit: #bae6fd;
+  --tekst-zielony: #a7f3d0;
+  --tekst-pomaranczowy: #fed7aa;
+  --tekst-niebieski: #bfdbfe;
+  --tekst-fiolet: #ddd6fe;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-kontrast='wysoki'][data-motyw='systemowy'] {
+    --tekst-tresci: #ffffff;
+    --tekst-tresci-2: #ffffff;
+    --tekst-slaby: #f1f5f9;
+    --tekst-slaby-2: #e2e8f0;
+    --obwodka-1: #64748b;
+    --obwodka-2: #94a3b8;
+    --obwodka-3: #cbd5e1;
+    --tekst-czerwony: #fecaca;
+    --tekst-bursztyn: #fde68a;
+    --tekst-blekit: #bae6fd;
+    --tekst-zielony: #a7f3d0;
+    --tekst-pomaranczowy: #fed7aa;
+    --tekst-niebieski: #bfdbfe;
+    --tekst-fiolet: #ddd6fe;
+  }
+}
+
+:root[data-kontrast='wysoki'] main a:not([class*='bg-']),
+:root[data-kontrast='wysoki'] footer a {
+  text-decoration: underline;
+}
+
+/* ── Kalendarz imprez ───────────────────────────────────────────────────────────
+   FullCalendar wnosi swój wygląd: zaokrąglenia, własną paletę i własny krój
+   przycisków. Portal ma kanty proste i dwa kolory, więc siatkę doprowadzamy do
+   jego wyglądu tutaj — w jednym miejscu, zamiast walczyć z tym w szablonie.
+
+   Przyciski paska sterowania są nasze (`kalendarz-przycisk`), bo pasek FullCalendara
+   rysuje strzałki krojem pisma z adresu `data:`, którego polityka bezpieczeństwa
+   treści nie wpuszcza. */
+.kalendarz-przycisk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--obwodka-2, var(--color-gray-200));
+  color: var(--tekst-tresci, var(--color-gray-700));
+  background-color: var(--tlo-karty, var(--color-white));
+  transition: border-color 150ms, color 150ms, background-color 150ms;
+}
+.kalendarz-przycisk:hover {
+  border-color: #d0021b;
+  color: #d0021b;
+}
+.kalendarz-przycisk.kalendarz-wybrany {
+  background-color: var(--navy-blok, #0a1628);
+  border-color: var(--navy-blok, #0a1628);
+  color: #ffffff;
+}
+
+.fc {
+  --fc-border-color: var(--obwodka-2, #e5e7eb);
+  --fc-page-bg-color: var(--tlo-karty, #ffffff);
+  --fc-neutral-bg-color: var(--tlo-karty-2, #f9fafb);
+  --fc-today-bg-color: var(--tlo-bursztyn, #fffbeb);
+  --fc-list-event-hover-bg-color: var(--tlo-karty-2, #f9fafb);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+}
+.fc .fc-col-header-cell-cushion,
+.fc .fc-daygrid-day-number,
+.fc .fc-list-day-text,
+.fc .fc-list-day-side-text {
+  color: var(--tekst-tresci, #364153);
+  text-decoration: none;
+}
+.fc .fc-col-header-cell-cushion {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+/* Kanty proste — portal nie ma ani jednego zaokrąglenia. */
+.fc .fc-event,
+.fc .fc-daygrid-event,
+.fc .fc-event-main,
+.fc .fc-list-table td {
+  border-radius: 0;
+}
+.fc .fc-daygrid-event {
+  padding: 1px 3px;
+  font-size: 11px;
+}
+
+/* ── Ustawienia dostępności widoczne w pasku ─────────────────────────────────────
+   Uwaga Szymona z 2026-08-02: WCAG każe trzymać te ustawienia **w widocznym
+   miejscu**, a poprzednia wersja chowała je za przyciskiem „Dostępność". Teraz
+   przełączniki stoją wprost w czerwonym pasku, więc muszą być czytelne na czerwieni
+   i wyraźnie pokazywać, co jest wybrane.
+
+   Barwy podajemy wprost, a nie tokenami motywu: pasek jest czerwony w każdym
+   motywie, więc kontrast liczy się względem czerwieni, nie względem tła strony. */
+.dostepnosc-pasek-opcja {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  min-height: 1.5rem;
+  padding-inline: 0.35rem;
+  border-radius: 0.3rem;
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+  transition: background-color 150ms ease, color 150ms ease, transform 120ms ease;
+}
+.dostepnosc-pasek-opcja:hover {
+  background: rgb(255 255 255 / 0.32);
+}
+.dostepnosc-pasek-opcja:active {
+  transform: scale(0.94);
+}
+.dostepnosc-pasek-opcja:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+/* Wybrane ustawienie: odwrócone barwy, żeby dało się je poznać jednym spojrzeniem
+   i bez polegania na samym odcieniu (kontrast, nie tylko kolor). */
+.dostepnosc-pasek-wybrana,
+.dostepnosc-pasek-wybrana:hover {
+  background: #fff;
+  color: #0a1628;
+  font-weight: 700;
+}
+.dostepnosc-pasek-wartosc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.6rem;
+  min-height: 1.5rem;
+  border-radius: 0.3rem;
+  background: rgb(255 255 255 / 0.14);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dostepnosc-pasek-opcja {
+    transition: none;
+  }
+  .dostepnosc-pasek-opcja:active {
+    transform: none;
+  }
+}

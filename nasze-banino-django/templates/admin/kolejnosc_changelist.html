@@ -1,0 +1,10 @@
+{% extends "admin/change_list.html" %}
+{% comment %}
+Lista panelu z kolejnością ustawianą przeciąganiem. Dokłada tylko adres zapisu —
+resztę robi `dist/panel.js`, a wygląd `panel/panel.css` — oba wchodzą na każdą
+stronę panelu przez `UNFOLD` w ustawieniach.
+{% endcomment %}
+{% block content %}
+  <div data-adres-kolejnosci="{{ adres_kolejnosci }}" hidden></div>
+  {{ block.super }}
+{% endblock %}

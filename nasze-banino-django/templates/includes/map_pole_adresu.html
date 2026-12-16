@@ -1,0 +1,47 @@
+{% load static %}{% comment %}
+Pole adresu z podpowiedziami z mapy i podglądem punktu.
+
+Jak to działa: piszesz adres, portal pyta o niego wyszukiwarkę miejsc (przez własny
+serwer, nie wprost z przeglądarki), pokazuje listę podpowiedzi, a po wybraniu jednej
+mapa **dojeżdża** do punktu i stawia tam pineskę. Współrzędne lądują w polach
+ukrytych i zapisują się razem z formularzem — dzięki temu portal nie musi pytać
+o ten sam adres przy każdym wyświetleniu strony.
+
+Nazwy są ogólne („map"), a nie nazwą dostawcy — dostawcę zmienia się w panelu.
+
+Parametry:
+  pole            — pole formularza Django z adresem,
+  pole_szerokosc  — ukryte pole na szerokość geograficzną,
+  pole_dlugosc    — ukryte pole na długość geograficzną.
+{% endcomment %}
+<div data-map-obszar class="relative">
+  <label for="{{ pole.id_for_label }}" class="block font-bold text-[13px] text-[#0A1628] mb-1.5 uppercase tracking-wide">
+    {{ pole.label }}{% if pole.field.required %} <span class="text-[#D0021B]">*</span>{% endif %}
+  </label>
+  <div class="relative">
+    {{ pole }}
+    <div data-map-podpowiedzi hidden
+         class="absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 shadow-xl z-40 max-h-64 overflow-y-auto"></div>
+  </div>
+  {% if pole.errors %}<p class="text-[13px] text-[#D0021B] mt-1">{{ pole.errors.0 }}</p>{% endif %}
+  {% if pole.help_text %}<p class="text-[12px] text-gray-500 mt-1">{{ pole.help_text }}</p>{% endif %}
+
+  {% if map_config %}
+    <div class="mt-3 bg-white shadow-sm border border-gray-100 overflow-hidden">
+      <div class="h-56 w-full bg-gray-100"
+           data-map
+           data-map-latitude="{{ pole_szerokosc.value|default:map_config.default_latitude|stringformat:'s' }}"
+           data-map-longitude="{{ pole_dlugosc.value|default:map_config.default_longitude|stringformat:'s' }}"
+           data-map-zoom="{{ map_config.default_zoom }}"
+           data-map-max-zoom="{{ map_config.max_zoom }}"
+           data-map-tiles="{{ map_config.tile_url }}"
+           data-map-attribution="{{ map_config.tile_attribution }}"
+           data-map-label=""
+           role="img" aria-label="Podgląd wybranego miejsca na mapie"></div>
+    </div>
+    <p class="text-[12px] text-gray-500 mt-1.5">
+      Zacznij pisać adres — podpowiedzi przyjdą z mapy, a wybrany punkt zostanie zapamiętany.
+    </p>
+    <script src="{% static 'dist/map.js' %}" defer></script>
+  {% endif %}
+</div>

@@ -1,0 +1,24 @@
+# Portal na serwerze DEV (OVH vps-61d3b038).
+#
+# Uruchamiać **zawsze** z jawną nazwą projektu i bez `--remove-orphans` — na tym
+# serwerze stoją obok siebie inne serwisy (radsas, gitea, apios, sklep, GS), których
+# nie wolno tknąć:
+#
+#   docker compose -p nasze-banino-django -f deploy/compose.dev.yml up -d --build
+#
+# Zmienne środowiskowe siedzą w /home/ubuntu/nasze-banino.env (poza repozytorium,
+# bo są tam sekrety). Port jest wystawiony tylko na pętli lokalnej — ruch z internetu
+# wchodzi przez Nginx Proxy Manager (kontener npm-ovh w sieci hosta).
+services:
+  portal:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: nasze-banino-django:latest
+    container_name: nasze-banino-django
+    restart: unless-stopped
+    env_file: /home/ubuntu/nasze-banino.env
+    ports:
+      - "127.0.0.1:3111:8000"
+    volumes:
+      - /home/ubuntu/nasze-banino-dane:/dane

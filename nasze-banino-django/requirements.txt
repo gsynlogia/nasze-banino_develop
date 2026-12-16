@@ -1,0 +1,11 @@
+# Wersje zgodne z środowiskiem, w którym projekt był budowany i testowany.
+# Odtworzenie: .venv/bin/pip freeze | grep -i -E 'django|pillow|whitenoise|gunicorn|requests|cryptography'
+Django==6.0.7
+cryptography==50.0.0
+django-htmx==1.28.0
+django-unfold==0.102.0
+gunicorn==26.0.0
+pillow==12.3.0
+requests==2.34.2
+whitenoise==6.12.0
+nh3==0.3.6

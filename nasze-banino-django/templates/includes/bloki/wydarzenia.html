@@ -1,0 +1,29 @@
+{% load ikony %}{% comment %}
+Dział „Nadchodzące wydarzenia" — ciemny pas z datą w czerwonym kwadracie.
+Jedyny dział na ciemnym tle, dlatego przerywa kolumnę bieli i porządkuje stronę.
+{% endcomment %}
+<section class="bg-[#0A1628] py-10">
+  <div class="max-w-7xl mx-auto px-4">
+    {% include "includes/section_head.html" with color="bg-[#D0021B]" title=blok.naglowek more_url=blok.adres_wiecej more_label=blok.etykieta_wiecej on_dark=True %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {% for event in blok.pozycje %}
+        <a href="{{ event.get_absolute_url }}"
+           class="bg-white/5 border border-white/10 p-4 text-left hover:bg-white/10 transition-colors group block">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="bg-[#D0021B] text-white text-center px-3 py-2 flex-shrink-0">
+              <div class="text-[11px] font-bold">{{ event.starts_at|date:"M" }}</div>
+              <div class="font-black text-xl tabular-nums" style="font-family: 'Outfit', sans-serif;">{{ event.starts_at|date:"j" }}</div>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold text-gray-700 uppercase tracking-wide truncate">{{ event.category.name }}</div>
+              <h3 class="font-bold text-white text-[15px] leading-snug group-hover:text-[#D0021B] transition-colors"
+                  style="font-family: 'Outfit', sans-serif;">{{ event.title }}</h3>
+            </div>
+          </div>
+          <div class="text-gray-700 text-[13px]">{% ikona "map-pin" rozmiar=13 %} {{ event.location }}</div>
+          <div class="text-[12px] font-bold mt-1 {% if event.is_free %}text-green-400{% else %}text-amber-400{% endif %}">{{ event.price_label }}</div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>

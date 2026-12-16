@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load ikony tresc odmiana %}
+{% comment %}Artykuł — 1:1 z komponentu `ArticlePage`.{% endcomment %}
+
+{% block title %}{{ article.title }} — {{ site.site_name }}{% endblock %}
+{% block meta_description %}{{ article.excerpt }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+  {% include "includes/belka_szkicu.html" %}
+  {% include "includes/breadcrumb.html" with crumbs=crumbs %}
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+    <div class="lg:col-span-2">
+      <div class="inline-block {{ article.category.badge_class }} text-white text-[11px] font-black px-3 py-1 uppercase tracking-widest mb-4">{{ article.category.name }}</div>
+      <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900; font-size: clamp(1.6rem, 3vw, 2.4rem);"
+          class="text-[#0A1628] leading-tight mb-4">{{ article.title }}</h1>
+      <div class="flex items-center gap-4 text-[13px] text-gray-500 mb-6 pb-6 border-b border-gray-100">
+        <span>{% ikona "pen-line" %}️ {{ article.author }}</span><span>·</span>
+        <span>{% ikona "calendar" %} {{ article.published_at|date:"j E Y" }}</span><span>·</span>
+        <span>{% ikona "eye" %} {{ article.view_count }} {{ article.view_count|odmien:"odsłona,odsłony,odsłon" }}</span>
+      </div>
+      {% comment %}Podpis stoi pod kadrem, nie w nim: obraz jest kadrowany do 16/9 i napis
+      w środku zostałby przycięty razem ze zdjęciem. Odstęp trzyma wspólne opakowanie.{% endcomment %}
+      <figure class="mb-7">
+        <div class="aspect-[16/9] overflow-hidden bg-gray-200">
+          {% include "includes/obraz.html" with src=article.display_image alt=article.seo_alt tytul=article.seo_title klasa="w-full h-full object-cover" ikona=40 %}
+        </div>
+        {% include "includes/podpis_obrazu.html" with obiekt=article %}
+      </figure>
+      <div class="space-y-5 text-[16px] text-gray-700 leading-[1.75]">
+        {% comment %}
+        Akapity bierzemy z widoku (`pelna_tresc`), a nie wprost z artykułu. O tym, ile
+        treści wolno pokazać, decyduje model — szablon tylko wyświetla to, co dostał.
+        Gdyby liczył sam, ograniczenie dałoby się obejść w każdym nowym szablonie.
+        {% endcomment %}
+        {% for akapit in pelna_tresc %}<div class="tresc">{{ akapit|tresc }}</div>{% endfor %}
+        {% include "includes/sciana_logowania.html" %}
+
+        {% comment %}
+        Mapa miejsc opisanych w artykule. Pojawia się tylko, gdy redakcja (albo asystent AI)
+        postawiła choć jedną pinezkę — pusta mapa nic nie mówi.
+        {% endcomment %}
+        {% if punkty %}
+          <div class="mt-6">
+            <h2 class="font-bold text-[15px] text-[#0A1628] mb-2" style="font-family: 'Outfit', sans-serif;">Gdzie to jest</h2>
+            {% include "includes/mapa_punktow.html" %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="mt-10 pt-6 border-t border-gray-100">
+        {% include "includes/section_head.html" with color="bg-gray-300" title=comments_title %}
+        {% for comment in comments %}
+          <div class="flex gap-3 mb-5 pb-5 border-b border-gray-100 last:border-0">
+            <div class="w-9 h-9 bg-[#0A1628] flex items-center justify-center text-white font-black text-sm flex-shrink-0"
+                 style="font-family: 'Outfit', sans-serif;">{{ comment.author_label|first|upper }}</div>
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="font-bold text-[14px] text-[#0A1628]">{{ comment.author_label }}</span>
+                <span class="text-gray-600 text-[12px]">{{ comment.created_at|timesince }} temu</span>
+              </div>
+              <p class="text-[14px] text-gray-600 leading-relaxed">{{ comment.content }}</p>
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-gray-500 text-[14px]">Brak komentarzy. Bądź pierwszy.</p>
+        {% endfor %}
+
+        {% if user.is_authenticated and user.is_client %}
+          <form action="{% url 'news:comment' slug=article.slug %}" method="post" class="mt-6">
+            {% csrf_token %}
+            <textarea name="content" rows="3" required maxlength="2000"
+                      placeholder="Twój komentarz..."
+                      class="w-full border border-gray-200 p-3 text-[14px] focus:outline-none focus:border-[#D0021B]"></textarea>
+            <button type="submit" class="mt-2 bg-[#D0021B] text-white px-5 py-2.5 font-bold text-[14px] hover:bg-red-800 transition-colors">
+              Dodaj komentarz
+            </button>
+          </form>
+        {% else %}
+          <p class="mt-6 text-[13px] text-gray-500">
+            <a href="{% url 'accounts:login' %}" class="text-[#D0021B] font-semibold hover:underline">Zaloguj się</a>,
+            aby dodać komentarz.
+          </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="space-y-6">
+      <div>
+        {% include "includes/section_head.html" with color="bg-gray-300" title="Powiązane" %}
+        {% for related in related_articles %}
+          <a href="{{ related.get_absolute_url }}"
+             class="w-full flex gap-3 mb-4 pb-4 border-b border-gray-100 text-left hover:opacity-80 transition-opacity">
+            {% include "includes/obraz.html" with src=related.display_image alt=related.seo_alt tytul=related.seo_title klasa="w-20 h-16 object-cover flex-shrink-0 bg-gray-200" ikona=18 %}
+            <div>
+              <h4 class="font-bold text-[14px] text-[#0A1628] leading-snug hover:text-[#D0021B] transition-colors"
+                  style="font-family: 'Outfit', sans-serif;">{{ related.title }}</h4>
+              <p class="text-[12px] text-gray-600 mt-1">{{ related.published_at|date:"j E Y" }}</p>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+      {% include "includes/banner_rectangle.html" with banner=banner_rectangle %}
+    </div>
+  </div>
+</div>
+{% endblock %}

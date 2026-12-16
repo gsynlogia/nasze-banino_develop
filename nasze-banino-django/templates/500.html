@@ -1,0 +1,25 @@
+{% load static %}<!doctype html>
+{% comment %}
+Strona błędu serwera. Świadomie NIE dziedziczy z `base.html` — przy błędzie 500
+kontekst szablonu może być niedostępny, a strona błędu nie może wywalić się sama.
+{% endcomment %}
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Błąd serwera — Nasze Banino</title>
+  <link rel="stylesheet" href="{% static 'dist/portal.css' %}">
+</head>
+<body class="min-h-screen flex items-center justify-center">
+  <div class="max-w-xl mx-auto px-4 py-20 text-center">
+    <div class="font-black text-[#D0021B] mb-4" style="font-family: 'Outfit', sans-serif; font-size: 5rem; line-height: 1;">500</div>
+    <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628] mb-3">Coś się zepsuło po naszej stronie</h1>
+    <p class="text-gray-600 text-[15px] mb-8">
+      Redakcja została powiadomiona. Spróbuj ponownie za chwilę.
+    </p>
+    <a href="/" class="bg-[#D0021B] text-white px-6 py-3 font-bold text-[15px] hover:bg-red-800 transition-colors inline-block">
+      Wróć na stronę główną
+    </a>
+  </div>
+</body>
+</html>

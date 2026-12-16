@@ -1,0 +1,120 @@
+{% load ikony %}{% comment %}
+Menu na telefonie — szuflada wysuwana z prawej krawędzi.
+
+Rozkaz Szymona z 2026-08-03: menu ma wyjeżdżać z prawej do lewej, animowane, i ma
+**nie** być tym, co widać na każdej stronie internetowej. Dlatego działy stoją tu
+jak spis treści w gazecie: numer działu czerwoną cyfrą, nazwa dużym pismem, a nie
+rządek ikon z podpisami. Aktywny dział poznaje się po czerwonej sztabie przy
+krawędzi, nie po tle.
+
+Co jest tu poza wyglądem (i czego gotowe szuflady zwykle nie mają):
+· strona pod szufladą nie przewija się razem z nią,
+· tabulator krąży wewnątrz szuflady i nie wychodzi na zasłoniętą stronę,
+· po zamknięciu ognisko wraca na przycisk, z którego wyszło,
+· zamyka się klawiszem Escape, kliknięciem w kurtynę **i** przesunięciem palca w prawo,
+· zamknięta jest `inert`, więc czytnik ekranu jej nie czyta.
+
+Zawartość: szukanie, wszystkie działy, kontakt do redakcji i konto. Dodawanie
+ogłoszenia jest w nagłówku, żeby było widoczne bez otwierania menu.
+{% endcomment %}
+<div class="md:hidden" x-data="menuMobilne" @keydown.window="naKlawisz($event)">
+  <button type="button" class="menu-przycisk" @click="przelacz()"
+          :aria-expanded="otwarte ? 'true' : 'false'" aria-controls="menu-mobilne"
+          aria-label="Menu portalu">
+    {% ikona "menu" rozmiar=20 %}
+  </button>
+
+  {% comment %} Kurtyna przygasza stronę i sama zamyka szufladę. {% endcomment %}
+  <div class="menu-kurtyna" :class="otwarte && 'menu-kurtyna--widoczna'"
+       @click="zamknij()" aria-hidden="true"></div>
+
+  <aside id="menu-mobilne" data-menu-panel role="dialog" aria-modal="true"
+         aria-label="Menu portalu"
+         class="menu-szuflada"
+         :class="{ 'menu-szuflada--otwarta': otwarte, 'menu-bez-przejscia': przesuniecie > 0 }"
+         :inert="!otwarte"
+         :style="`--menu-przesuniecie: ${przesuniecie}px`"
+         @touchstart.passive="dotkniecieStart($event)"
+         @touchmove.passive="dotkniecieRuch($event)"
+         @touchend="dotkniecieKoniec()">
+
+    <div class="menu-gora">
+      <a href="{% url 'core:home' %}">{% include "includes/logo.html" with inverted=True %}</a>
+      <button type="button" class="menu-zamknij" @click="zamknij()" aria-label="Zamknij menu">
+        {% ikona "x" rozmiar=18 %}
+      </button>
+    </div>
+
+    {% comment %}
+    Wiersz „dziś" — data i odczyt pogody z serwera. Stoi tu z dwóch powodów: bo tak
+    zaczyna się każde lokalne wydanie, i bo pasek z pogodą na komputerze jest
+    `hidden md:flex`, więc na telefonie tej informacji nie było wcale. Odczyt jest
+    ten, który serwer wysłał z tą stroną — świeży przychodzi z następnym wejściem.
+    {% endcomment %}
+    {% if features.weather and weather.temperature is not None %}
+      <p class="menu-dzis">
+        {% ikona weather.icon rozmiar=13 %}
+        <span>{% now "l, j E" %}</span>
+        <span class="menu-dzis-temp">{{ weather.temperature }}°C</span>
+        <span>{{ weather.condition|lower }}</span>
+      </p>
+    {% endif %}
+
+    {% if features.search %}
+      {% comment %}
+      Pole szukania podkreślone jedną kreską, nie wsadzone w szary kafelek — tak samo
+      jak w formularzach prasowych. Podpowiedzi zostają na pasku komputerowym: dwa
+      pola HTMX o tym samym celu w jednym dokumencie musiałyby dzielić identyfikator.
+      {% endcomment %}
+      <form action="{% url 'search:results' %}" method="get" class="menu-szukanie">
+        <label class="sr-only" for="menu-szukaj">Szukaj w portalu</label>
+        <input id="menu-szukaj" name="q" value="{{ request.GET.q|default:'' }}"
+               autocomplete="off" placeholder="Szukaj w portalu">
+        <button type="submit" aria-label="Szukaj">{% ikona "search" rozmiar=16 %}</button>
+      </form>
+    {% endif %}
+
+    <nav class="menu-spis" aria-label="Działy portalu">
+      {% for item in nav_items %}
+        <a href="{% url item.url_name %}" style="--i: {{ forloop.counter0 }}"
+           class="menu-pozycja{% if item.label == active_nav_label %} menu-pozycja--tu{% endif %}"
+           {% if item.label == active_nav_label %}aria-current="page"{% endif %}>
+          <span class="menu-numer">{{ forloop.counter|stringformat:"02d" }}</span>
+          <span class="menu-nazwa">{{ item.label }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+
+    {% comment %}
+    Kontakt do redakcji z możliwością wybrania numeru jednym dotknięciem. Na pasku
+    komputerowym go nie ma, bo tam nie ma czego dotykać — telefon jest jedynym
+    miejscem, gdzie `tel:` naprawdę coś robi. Dane z ustawień portalu, nie z szablonu.
+    {% endcomment %}
+    <div class="menu-redakcja">
+      <p class="menu-redakcja-podpis">Redakcja</p>
+      <a href="tel:{{ site.contact_phone|cut:" " }}">{% ikona "phone" rozmiar=13 %}{{ site.contact_phone }}</a>
+      <a href="mailto:{{ site.contact_email }}">{% ikona "mail" rozmiar=13 %}{{ site.contact_email }}</a>
+    </div>
+
+    {% comment %}
+    Dodawania ogłoszenia tu nie ma — stoi w nagłówku, obok przycisku menu (rozkaz
+    Szymona z 2026-08-03: „ma być bardzo czytelny"). Dwie drogi do tego samego
+    w jednym widoku tylko rozmywają, która jest właściwa.
+    {% endcomment %}
+    <div class="menu-dol">
+      {% if user.is_authenticated and user.is_client %}
+        <p class="menu-konto-podpis">Zalogowany: <strong>{{ user.public_name }}</strong></p>
+        <a href="{% url 'accounts:listings' %}" class="menu-konto">Moje ogłoszenia</a>
+        <form action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}
+          <button type="submit" class="menu-konto menu-konto--wyjscie">Wyloguj się</button>
+        </form>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" class="menu-konto">Zaloguj się</a>
+        {% if features.registration %}
+          <a href="{% url 'accounts:register' %}" class="menu-konto">Załóż konto</a>
+        {% endif %}
+      {% endif %}
+      <p class="menu-stopka">Banino · Gmina Żukowo</p>
+    </div>
+  </aside>
+</div>

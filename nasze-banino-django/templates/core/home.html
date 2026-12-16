@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% load ikony %}
+{% comment %}
+Strona główna — przeniesiona 1:1 z komponentu `HomePage` w szablonie React.
+Treści pochodzą z bazy, więc redakcja zmienia je z panelu, a nie w kodzie.
+{% endcomment %}
+
+{% block content %}
+  {% if hero_article %}
+    {% comment %}
+    Czoło strony: najnowszy wyróżniony artykuł na dużym zdjęciu, obok do trzech
+    miniatur pozostałych wyróżnionych — razem najwyżej cztery (rozkaz Szymona
+    z 2026-08-03). Miniatura prowadzi **wprost do artykułu**, nie przewija czoła:
+    Szymon świadomie odrzucił slajder, a badania użyteczności są w tej sprawie
+    zgodne — poza pierwszym slajdem prawie nikt nie zagląda.
+
+    Dwie rzeczy zmieniły się wobec pierwotnego projektu, oba świadomie:
+
+    1. Zdjęcie trzyma się **szerokości treści**, tej od znaku portalu do przycisku
+       rejestracji, a nie szerokości okna. Wcześniej tekst był w kadrze, a fotografia
+       rozlewała się na cały monitor i żyła własnym życiem.
+    2. Miniatury są widoczne **na każdym ekranie**. Miały klasę `hidden lg:flex`,
+       więc na telefonie i tablecie wyróżnienie artykułu nie robiło nic — a to tam
+       portal czyta się najczęściej. Na wąskim ekranie schodzą pod zdjęcie.
+    {% endcomment %}
+    <section class="max-w-7xl mx-auto px-4">
+      <div class="flex flex-col lg:flex-row gap-3 bg-[#0A1628]">
+        <a href="{{ hero_article.get_absolute_url }}" class="czolo-zdjecie relative flex-1 min-w-0 block group">
+          {% include "includes/obraz.html" with src=hero_article.display_image alt=hero_article.seo_alt tytul=hero_article.seo_title klasa="absolute inset-0 w-full h-full object-cover" ikona=48 %}
+          <div class="absolute inset-0 bg-[#0A1628]/70 group-hover:bg-[#0A1628]/60 transition-colors"></div>
+          <div class="relative h-full flex flex-col justify-center p-6 sm:p-8">
+            <div class="flex items-center gap-2 mb-4">
+              <div class="w-1 h-6 bg-[#D0021B]"></div>
+              <span class="text-[#D0021B] font-bold text-xs uppercase tracking-[0.2em]">Najważniejsze dzisiaj</span>
+            </div>
+            <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900; font-size: clamp(1.75rem, 3.4vw, 3rem);"
+                class="text-white leading-[1.05] mb-4 tracking-tight max-w-xl">
+              {{ hero_article.title }}
+            </h1>
+            <p class="text-gray-300 text-[15px] sm:text-[16px] leading-relaxed mb-6 max-w-md">
+              {{ hero_article.excerpt }}
+            </p>
+            <span class="bg-[#D0021B] text-white px-6 py-3 font-bold text-[15px] group-hover:bg-red-800 transition-colors self-start">
+              Czytaj całość
+            </span>
+          </div>
+        </a>
+
+        {% if hot_articles %}
+          <div class="lg:w-80 lg:flex-shrink-0 flex flex-col gap-px lg:gap-2 p-3 lg:py-3 lg:pr-3 lg:pl-0">
+            {% for article in hot_articles %}
+              <a href="{{ article.get_absolute_url }}"
+                 class="flex items-stretch gap-3 bg-white/8 border border-white/12 p-2.5 hover:bg-white/16 hover:border-white/25 transition-colors group lg:flex-1">
+                {% comment %}
+                🔴 Kadr miniatury bierze wysokość z wiersza (`self-stretch`), a nie ma jej
+                „auto". Bez tego `h-full` na obrazku nie ma się do czego odnieść, zdjęcie
+                wchodzi w naturalnym rozmiarze i strona puchnie — zmierzone: 17 406 px
+                wysokości zamiast 3 257.
+                {% endcomment %}
+                <span class="w-24 sm:w-28 self-stretch flex-shrink-0 overflow-hidden bg-white/10">
+                  {% include "includes/obraz.html" with src=article.display_image alt=article.seo_alt tytul=article.seo_title klasa="w-full h-full object-cover" ikona=20 %}
+                </span>
+                <span class="min-w-0 flex flex-col justify-center">
+                  {% comment %}
+                  Barwa działu jako kreska przy nazwie, nie jako tło napisu: na granacie
+                  przygaszone tony palety (morska głębia, śliwka, grafit) dałyby napis
+                  ledwie czytelny, a kreska nosi tę samą informację i nie rusza kontrastu.
+                  {% endcomment %}
+                  <span class="flex items-center gap-2 mb-1.5">
+                    <span class="w-0.5 h-3 flex-shrink-0 {{ article.category.badge_class }}"></span>
+                    <span class="text-[10px] font-black text-white/90 uppercase tracking-[0.16em] truncate">{{ article.category.name }}</span>
+                  </span>
+                  <span class="block text-white font-bold text-[14px] leading-snug line-clamp-3" style="font-family: 'Outfit', sans-serif;">{{ article.title }}</span>
+                  <span class="block text-gray-700 text-[12px] mt-1 tabular-nums">{{ article.published_at|date:"j E Y" }}</span>
+                </span>
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if banner_leaderboard %}
+    <div class="max-w-7xl mx-auto px-4 pt-5">
+      {% include "includes/banner_leaderboard.html" with banner=banner_leaderboard %}
+    </div>
+  {% endif %}
+
+  {% comment %}
+  Dalsza część strony głównej to **działy ustawiane w panelu** (Portal — rdzeń →
+  Działy strony głównej). Rekord działu decyduje o kolejności, nagłówku i liczbie
+  pozycji; skąd bierze treść, jak wygląda i **w której strefie stoi**, mówi rejestr
+  `apps/core/bloki_strony.py`.
+
+  Trzy strefy, tak jak w portalach lokalnych:
+  · `glowna` — szeroka kolumna z lewej, duże kadry ze zdjęciami,
+  · `boczna` — węższy pasek z prawej: moduły z miniaturami i reklama,
+  · `pelna` — sekcje na całą szerokość pod tym wszystkim.
+
+  Uwaga Szymona z 2026-08-03: „człowiek kupuje wzrokiem". Pierwsza wersja tych działów
+  była zbiorem list z suchym tekstem i została odrzucona — każdy kafelek ma teraz
+  zdjęcie albo barwny znak działu.
+  {% endcomment %}
+  {% if bloki.glowna or bloki.boczna %}
+    <section class="max-w-7xl mx-auto px-4 py-10">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        <div class="lg:col-span-2 space-y-10 min-w-0">
+          {% for blok in bloki.glowna %}
+            {% include blok.szablon %}
+          {% endfor %}
+        </div>
+        <aside class="space-y-6 min-w-0">
+          {% for blok in bloki.boczna %}
+            {% include blok.szablon %}
+          {% endfor %}
+          {% comment %}
+          Reklama w pasku z prawej — tam, gdzie stoi w każdym serwisie informacyjnym.
+          Puste miejsca nie zostawiają dziury: szablony baneru same się nie rysują,
+          gdy nie ma czego pokazać.
+          {% endcomment %}
+          {% include "includes/banner_rectangle.html" %}
+          {% include "includes/banner_half_page.html" %}
+        </aside>
+      </div>
+    </section>
+  {% endif %}
+
+  {% for blok in bloki.pelna %}
+    {% include blok.szablon %}
+  {% endfor %}
+
+  {% if banner_leaderboard %}
+    <div class="max-w-7xl mx-auto px-4 pb-8">
+      {% include "includes/banner_leaderboard.html" with banner=banner_leaderboard_secondary|default:banner_leaderboard %}
+    </div>
+  {% endif %}
+{% endblock %}

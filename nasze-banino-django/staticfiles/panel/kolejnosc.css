@@ -1,0 +1,20 @@
+/* Kolejność przeciąganiem w panelu — sygnały dla oka.
+
+   Plik pisany ręcznie (nie generowany): dotyczy panelu administratora, który nie
+   korzysta z arkusza portalu. */
+.panel-wiersz-przeciagany {
+  cursor: grab;
+}
+.panel-wiersz-przeciagany:active {
+  cursor: grabbing;
+}
+.panel-w-ruchu {
+  opacity: 0.45;
+  outline: 2px dashed #d0021b;
+}
+#result_list.panel-kolejnosc-zapisana {
+  box-shadow: 0 0 0 2px rgb(5 150 105 / 0.45);
+}
+#result_list.panel-kolejnosc-bledna {
+  box-shadow: 0 0 0 2px rgb(208 2 27 / 0.6);
+}

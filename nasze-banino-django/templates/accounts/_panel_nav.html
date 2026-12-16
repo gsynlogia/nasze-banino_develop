@@ -1,0 +1,10 @@
+{% comment %}Nawigacja panelu klienta — jedno miejsce dla wszystkich jego stron.{% endcomment %}
+<nav class="bg-white shadow-sm border border-gray-100 p-2 flex flex-wrap gap-1 mb-6">
+  <a href="{% url 'accounts:dashboard' %}"
+     class="px-4 py-2 text-[13px] font-bold {% if request.resolver_match.url_name == 'dashboard' %}bg-[#0A1628] text-white{% else %}text-gray-600 hover:text-[#D0021B]{% endif %}">Pulpit</a>
+  <a href="{% url 'accounts:listings' %}"
+     class="px-4 py-2 text-[13px] font-bold {% if request.resolver_match.url_name == 'listings' %}bg-[#0A1628] text-white{% else %}text-gray-600 hover:text-[#D0021B]{% endif %}">Moje ogłoszenia</a>
+  <a href="{% url 'accounts:profile' %}"
+     class="px-4 py-2 text-[13px] font-bold {% if request.resolver_match.url_name == 'profile' %}bg-[#0A1628] text-white{% else %}text-gray-600 hover:text-[#D0021B]{% endif %}">Moje dane</a>
+  <a href="{% url 'listings:create' %}" class="ml-auto px-4 py-2 text-[13px] font-bold bg-orange-700 text-white hover:bg-orange-800 transition-colors">+ Dodaj ogłoszenie</a>
+</nav>

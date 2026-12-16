@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load ikony odmiana %}
+{% comment %}
+Galeria — przeniesiona 1:1 z komponentu `GalleryPage`: rząd przycisków znaczników,
+kafelki w proporcji 4:3 z plakietką znacznika i licznikiem zdjęć, podpis pod
+kafelkiem, a na końcu belka reklamowa.
+
+Filtr znaczników jedzie w adresie, więc widok da się podać linkiem i sprawdzić.
+{% endcomment %}
+
+{% block title %}Galeria Banino — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+  <h1 style="font-family: 'Outfit', sans-serif; font-weight: 900;" class="text-3xl text-[#0A1628] mb-1">Galeria Banino</h1>
+  <p class="text-gray-500 text-[14px] mb-7">Zdjęcia z życia Banina i gminy Żukowo · {{ album_total }} albumów</p>
+
+  <div class="flex flex-wrap gap-2 mb-7">
+    {% for tag in tags %}
+      <a href="{% if forloop.first %}{% url 'gallery:list' %}{% else %}?znacznik={{ tag|urlencode }}{% endif %}"
+         class="px-4 py-2 text-[14px] font-bold transition-colors border {% if tag == active_tag %}bg-[#0A1628] text-white border-[#0A1628]{% else %}bg-white text-gray-600 border-gray-200 hover:bg-gray-50{% endif %}">
+        {{ tag }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    {% for album in albums %}
+      <a href="{{ album.get_absolute_url }}" class="group cursor-pointer text-left w-full block">
+        <div class="relative overflow-hidden aspect-[4/3] bg-gray-200">
+          {% include "includes/obraz.html" with src=album.display_cover alt=album.seo_alt tytul=album.seo_title klasa="w-full h-full object-cover" %}
+          <div class="absolute inset-0 bg-black/30 group-hover:bg-black/50 transition-colors"></div>
+          <div class="absolute inset-0 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+            <div class="text-white text-3xl mb-2">{% ikona "search" rozmiar=30 %}</div>
+            <div class="text-white text-sm font-bold">Otwórz album</div>
+          </div>
+          <div class="absolute top-3 left-3">
+            <span class="bg-[#D0021B] text-white text-[10px] font-bold px-2 py-0.5 uppercase">{{ album.tag }}</span>
+          </div>
+          <div class="absolute bottom-3 right-3">
+            <span class="bg-black/60 text-white text-[11px] font-bold px-2 py-0.5">{% ikona "camera" rozmiar=11 %} {{ album.photo_count }}</span>
+          </div>
+        </div>
+        <div class="mt-2.5 px-1">
+          <h3 class="font-bold text-[#0A1628] text-[14px] group-hover:text-[#D0021B] transition-colors" style="font-family: 'Outfit', sans-serif;">
+            {{ album.title }}
+          </h3>
+          <p class="text-[12px] text-gray-600 mt-0.5">{{ album.photo_count }} {{ album.photo_count|odmien:"zdjęcie,zdjęcia,zdjęć" }}</p>
+        </div>
+      </a>
+    {% empty %}
+      <p class="text-gray-500">Brak albumów z tym znacznikiem.</p>
+    {% endfor %}
+  </div>
+
+  {% if banner_leaderboard %}
+    <div class="mt-8">{% include "includes/banner_leaderboard.html" with banner=banner_leaderboard %}</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% load ikony l10n %}{% comment %}
+Linia czasu imprez — jeden dzień, jedna oś godzin, wydarzenia jako paski.
+
+Po co: lista mówi, co się dzieje, ale nie mówi, co po czym. Tutaj widać wprost,
+że koncert kończy się o dziewiętnastej, a potyczka drużyn zaczyna o dwudziestej —
+i że na obie da się zdążyć. Wydarzenia, które się nachodzą, stoją w osobnych
+pasmach jedno pod drugim.
+
+Rachunek pozycji jest na serwerze (`apps/events/services.py`), więc ten widok
+działa bez JavaScriptu. FullCalendar ma swoją linię czasu, ale w wersji płatnej —
+ta jest własna.
+
+`unlocalize` przy liczbach jest konieczne: polski zapis stawia przecinek dziesiętny,
+a `left: 12,5%` nie jest poprawnym stylem i pasek wylądowałby przy lewej krawędzi.
+{% endcomment %}
+{% for dzien in timeline_days %}
+  <div class="bg-white shadow-sm border border-gray-100 mb-5">
+    <div class="bg-[#0A1628] text-white px-4 py-2.5 flex items-center gap-2">
+      {% ikona "calendar" rozmiar=14 %}
+      <span class="font-black text-[14px]" style="font-family: 'Outfit', sans-serif;">{{ dzien.data|date:"l, j E Y" }}</span>
+      <span class="ml-auto text-blue-300 text-[12px]">{{ dzien.paski|length }} wydarz.</span>
+    </div>
+
+    <div class="p-4 overflow-x-auto">
+      <div class="min-w-[42rem]">
+        <div class="flex border-b border-gray-200 pb-1 mb-3">
+          {% for godzina in dzien.godziny %}
+            <div class="flex-1 text-[11px] text-gray-600 tabular-nums {% if not forloop.last %}border-r border-gray-100{% endif %}">{{ godzina }}:00</div>
+          {% endfor %}
+        </div>
+
+        <div class="relative" style="height: calc({{ dzien.liczba_pasm }} * 3.25rem)">
+          {% for pasek in dzien.paski %}
+            <a href="{{ pasek.wydarzenie.get_absolute_url }}"
+               class="absolute h-11 px-2.5 flex flex-col justify-center overflow-hidden text-white transition-colors {% if pasek.wydarzenie.is_free %}bg-[#1B5E4B] hover:bg-[#D0021B]{% else %}bg-[#0A1628] hover:bg-[#D0021B]{% endif %}"
+               style="left: {{ pasek.lewo|unlocalize }}%; width: {{ pasek.szerokosc|unlocalize }}%; top: calc({{ pasek.pasmo }} * 3.25rem)"
+               title="{{ pasek.wydarzenie.title }} · {{ pasek.godzina_od }}–{{ pasek.godzina_do }}{% if pasek.koniec_szacowany %} (koniec szacowany){% endif %} · {{ pasek.wydarzenie.location }}">
+              <span class="text-[12px] font-bold leading-tight truncate">{{ pasek.wydarzenie.title }}</span>
+              {% comment %}
+              Sam napis „szac.", bez ikony: przy tym rozmiarze kreska ikony jest
+              nieczytelna, a znaczenie skrótu wyjaśnia legenda pod osią.
+              {% endcomment %}
+              <span class="text-[10px] opacity-80 leading-tight truncate">
+                {{ pasek.godzina_od }}–{{ pasek.godzina_do }}{% if pasek.koniec_szacowany %} (koniec szac.){% endif %}
+              </span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="px-4 pb-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-gray-500">
+      <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-[#1B5E4B] inline-block"></span>Wstęp wolny</span>
+      <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-[#0A1628] inline-block"></span>Wstęp płatny</span>
+      <span class="flex items-center gap-1.5">{% ikona "hourglass" rozmiar=11 %}Koniec szacowany — organizator nie podał godziny zakończenia</span>
+    </div>
+  </div>
+{% empty %}
+  <p class="text-gray-500 text-[14px]">Brak wydarzeń w wybranym okresie.</p>
+{% endfor %}
